@@ -14,7 +14,7 @@ struct PaywallView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Image(systemName: "photo.stack").font(.system(size: 44)).foregroundStyle(.yellow)
+                    Image(systemName: "photo.stack").font(.system(size: 44)).foregroundStyle(Color.accent)
                     Text("paywall.title").font(.title2.bold())
                     Text("paywall.body").foregroundStyle(.secondary)
                     if let next = store.nextExampleSlot {
@@ -87,7 +87,7 @@ private struct ProductButton: View {
                 Text(product.displayPrice).font(.headline.monospacedDigit())
             }
             .padding(14)
-            .background(product.id == ProductID.lifetime ? Color.yellow : Color.white, in: RoundedRectangle(cornerRadius: 12))
+            .background(product.id == ProductID.lifetime ? Color.accent : Color.white, in: RoundedRectangle(cornerRadius: 12))
             .foregroundStyle(.black)
         }
         .disabled(isBusy)

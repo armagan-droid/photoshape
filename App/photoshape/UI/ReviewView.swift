@@ -16,10 +16,14 @@ struct ReviewView: View {
             VStack {
                 Spacer(minLength: 0)
                 if let image = UIImage(contentsOfFile: capture.shareURL.path) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .accessibilityIdentifier("reviewImage")
+                    if let example = capture.exampleThumbnail {
+                        comparison(example: example, yours: image)
+                    } else {
+                        Image(uiImage: image)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .accessibilityIdentifier("reviewImage")
+                    }
                 }
                 if hint.isVisible {
                     Text("review.revertHint")
@@ -78,6 +82,38 @@ struct ReviewView: View {
 }
 
 extension ReviewView {
+    /// "Örnek ve seninki" (spec 08 Hikâye 4): side by side in the app only; what is shared is the user's photo alone.
+    func comparison(example: UIImage, yours: UIImage) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 10) {
+                panel(example, label: "review.example", highlighted: false).accessibilityIdentifier("reviewExample")
+                panel(yours, label: "review.yours", highlighted: true).accessibilityIdentifier("reviewImage")
+            }
+            if let match = capture.match, match.overall > 0 {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("match.percent \(Int((match.overall * 100).rounded()))")
+                        .font(.display(.largeTitle))
+                        .accessibilityIdentifier("reviewMatch")
+                    FlowNotes(keys: match.notes)
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private func panel(_ image: UIImage, label: LocalizedStringKey, highlighted: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image(uiImage: image).resizable().aspectRatio(4.0 / 5.0, contentMode: .fill)
+                .frame(maxWidth: .infinity)
+                .aspectRatio(4.0 / 5.0, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(highlighted ? Color.accent : .clear, lineWidth: 2))
+            Text(label).font(.footnote.weight(highlighted ? .semibold : .regular))
+                .foregroundStyle(highlighted ? Color.accent : .secondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     var alternatives: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
@@ -158,5 +194,27 @@ struct PermissionDeniedView: View {
         .padding(32)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("cameraDenied")
+    }
+}
+
+/// The match notes as small capsules that wrap (spec 08 Hikâye 4.1).
+private struct FlowNotes: View {
+    let keys: [String]
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { chips }
+            VStack(alignment: .leading, spacing: 8) { chips }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("reviewNotes")
+    }
+
+    @ViewBuilder private var chips: some View {
+        ForEach(keys, id: \.self) { key in
+            Text(LocalizedStringKey(key)).font(.footnote)
+                .foregroundStyle(key.hasSuffix(".off") ? .secondary : .primary)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(Capsule().fill(.white.opacity(0.1)))
+        }
     }
 }

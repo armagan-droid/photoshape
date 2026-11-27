@@ -85,7 +85,7 @@ struct ExampleCardView: View {
                 Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
                     .frame(width: 48, height: 60).clipShape(RoundedRectangle(cornerRadius: 8))
             }
-            Text("card.title").font(.title3.bold()).fixedSize(horizontal: false, vertical: true)
+            Text("card.title").font(.display(.title)).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -95,7 +95,7 @@ struct ExampleCardView: View {
             ForEach(Array(keys.enumerated()), id: \.offset) { index, key in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text("\(index + 1)").font(.subheadline.monospacedDigit().bold())
-                        .frame(width: 24, height: 24).background(Circle().fill(.yellow)).foregroundStyle(.black)
+                        .frame(width: 24, height: 24).background(Circle().fill(Color.accent)).foregroundStyle(.black)
                     Text(LocalizedStringKey(key)).fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
@@ -133,7 +133,7 @@ private struct LineRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol).font(.title3).frame(width: 28).foregroundStyle(.yellow)
+            Image(systemName: symbol).font(.title3).frame(width: 28).foregroundStyle(Color.accent)
             VStack(alignment: .leading, spacing: 2) {
                 // A plain String variable: an interpolated literal would become the format key "reading.topic.%@".
                 Text(LocalizedStringKey(titleKey)).font(.caption.weight(.semibold))

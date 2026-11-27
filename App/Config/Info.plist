@@ -14,6 +14,20 @@
 	<!-- Spec 07b: whether the quota and paywall are on (v1: NO). -->
 	<key>PhotoshapePaywall</key>
 	<string>$(PAYWALL_ENABLED)</string>
+	<!-- Spec 08 Hikâye 1: the share extension opens the app with photoshape://shared. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>photoshape</string>
+			</array>
+		</dict>
+	</array>
+	<key>PhotoshapeAppGroup</key>
+	<string>$(APP_GROUP)</string>
 	<key>PhotoshapePrivacyPolicyURL</key>
 	<string>$(PRIVACY_POLICY_URL)</string>
 </dict>

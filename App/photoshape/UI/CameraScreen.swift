@@ -32,8 +32,11 @@ struct CameraScreen: View {
         .preferredColorScheme(.dark)
         .task {
             await injectTestReferenceIfAsked()
+            await model.references.takeShared()
             await model.activate()
         }
+        // The share extension opens photoshape://shared after leaving the picture (spec 08 Hikâye 1.1).
+        .onOpenURL { _ in Task { await model.references.takeShared() } }
         .sheet(isPresented: $model.showingReferences, onDismiss: {
             if cardAfterReferences { cardAfterReferences = false; if model.references.current != nil { model.showingCard = true } }
         }) { ReferencesSheet(store: model.references) }
@@ -56,7 +59,8 @@ struct CameraScreen: View {
         }
         .onChange(of: scenePhase) { _, phase in
             Task {
-                if phase == .active { await model.activate() } else if phase == .background { await model.deactivate() }
+                if phase == .active { await model.references.takeShared(); await model.activate() }
+                else if phase == .background { await model.deactivate() }
             }
         }
         .sheet(item: $model.reviewing) { capture in
@@ -89,6 +93,10 @@ struct CameraScreen: View {
     /// drive the system photo picker reliably).
     private func injectTestReferenceIfAsked() async {
         #if DEBUG
+        if let shared = UserDefaults.standard.string(forKey: "UITestSharedSample"),
+           let dir = try? LookCatalog.bundled().directory, let data = try? Data(contentsOf: dir.appendingPathComponent(shared)) {
+            SharedInbox.put(data)
+        }
         guard let name = UserDefaults.standard.string(forKey: "UITestReference"),
               let dir = try? LookCatalog.bundled().directory,
               var data = try? Data(contentsOf: dir.appendingPathComponent(name)) else { return }
@@ -193,7 +201,7 @@ struct CameraScreen: View {
         GeometryReader { _ in
             if let marker = model.focusMarker {
                 RoundedRectangle(cornerRadius: 4)
-                    .stroke(Color.yellow, lineWidth: 1.5)
+                    .stroke(Color.accent, lineWidth: 1.5)
                     .frame(width: 70, height: 70)
                     .position(marker.location)
                     .transition(.opacity)
@@ -226,7 +234,7 @@ struct CameraScreen: View {
             .animation(.spring(duration: 0.3), value: model.lastCapture?.id)
 
             Spacer()
-            ShutterButton(isReady: model.isReady, action: model.shutter)
+            ShutterButton(isReady: model.isReady, match: model.match == nil ? nil : model.matchValue, action: model.shutter)
             Spacer()
             // Örneklerim in one tap (spec 05 "Yerleşim" 2).
             Button { model.showingReferences = true } label: {
@@ -281,15 +289,24 @@ struct FrameMask: View {
 
 struct ShutterButton: View {
     var isLocked = false
-    /// Thin "ready" ring when the shot matches the example (spec 04 Hikâye 5.3).
+    /// The shot matches the example (spec 04 Hikâye 5.3): the ring is full.
     var isReady = false
+    /// How close the shot is to the example, 0…1 (spec 08 Hikâye 3); nil without an example subject.
+    var match: Double? = nil
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             ZStack {
-                Circle().stroke(isReady ? Color.green : .white, lineWidth: 4).frame(width: 76, height: 76)
-                    .animation(.easeInOut(duration: 0.25), value: isReady)
+                Circle().stroke(.white.opacity(match == nil ? 1 : 0.22), lineWidth: 4).frame(width: 76, height: 76)
+                if let match {
+                    Circle().trim(from: 0, to: isReady ? 1 : match)
+                        .stroke(Color.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .frame(width: 76, height: 76)
+                        .animation(.easeOut(duration: 0.3), value: match)
+                        .animation(.easeInOut(duration: 0.25), value: isReady)
+                }
                 Circle().fill(.white.opacity(isLocked ? 0.5 : 1)).frame(width: 62, height: 62)
                 if isLocked {
                     Image(systemName: "lock.fill").font(.title2).foregroundStyle(.black)
@@ -297,9 +314,30 @@ struct ShutterButton: View {
             }
         }
         .buttonStyle(ShutterPressStyle())
+        .overlay(alignment: .bottom) {
+            // Under the shutter, outside its frame, so the row's layout does not move (Hikâye 3.1).
+            if let match, match > 0 {
+                Text("match.percent \(Int((match * 100).rounded()))")
+                    .font(.footnote.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Color.accent)
+                    .fixedSize()
+                    .offset(y: 22)
+                    .accessibilityHidden(true)
+            }
+        }
         .accessibilityLabel(Text(isLocked ? "camera.shutterLocked" : "camera.shutter"))
         .accessibilityIdentifier("shutter")
-        .accessibilityValue(Text(isReady ? "camera.ready" : ""))
+        .accessibilityValue(accessibilityValue)
+    }
+
+    private var accessibilityValue: Text {
+        let percent = match.map { Text("match.percent \(Int(($0 * 100).rounded()))") }
+        switch (isReady, percent) {
+        case (true, let p?): return Text("camera.ready") + Text(verbatim: ", ") + p
+        case (true, nil): return Text("camera.ready")
+        case (false, let p?): return p
+        case (false, nil): return Text(verbatim: "")
+        }
     }
 }
 
@@ -322,7 +360,7 @@ struct LensPicker: View {
                 Button { select(option) } label: {
                     Text(label(for: option.kind))
                         .font(.footnote.weight(isSelected ? .semibold : .regular))
-                        .foregroundStyle(isSelected ? Color.yellow : .white)
+                        .foregroundStyle(isSelected ? Color.accent : .white)
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         .background(Capsule().fill(.black.opacity(isSelected ? 0.55 : 0.35)))
                 }

@@ -87,9 +87,16 @@ public enum CompositionGuide {
     /// The single most different body part (spec 04 K2.1): arms, legs, torso lean, head tilt. Each difference is
     /// measured against its own threshold, and the one furthest past it is named. Left and right are the person's own.
     static func poseInstruction(live: BodyPose, example: BodyPose, thresholds t: Thresholds = .init()) -> GuidanceInstruction? {
+        poseDifferences(live: live, example: example, thresholds: t).filter { $0.score > 1 }
+            .max { $0.score < $1.score }?.instruction
+    }
+
+    /// Every compared body part with its difference measured in its own threshold (1 = at the threshold).
+    /// The guide names the largest one past 1; the match score (spec 08) uses the largest one overall.
+    static func poseDifferences(live: BodyPose, example: BodyPose, thresholds t: Thresholds = .init())
+        -> [(score: CGFloat, instruction: GuidanceInstruction)] {
         var candidates: [(score: CGFloat, instruction: GuidanceInstruction)] = []
         func add(_ score: CGFloat, _ name: String, _ action: String, _ direction: GuidanceInstruction.Direction?) {
-            guard score > 1 else { return }
             candidates.append((score, GuidanceInstruction(kind: "pose.\(name).\(action)", direction: direction, priority: 3,
                                                           phraseKey: "guide.\(name).\(action)")))
         }
@@ -108,7 +115,7 @@ public enum CompositionGuide {
         if let l = headTilt(live), let e = headTilt(example) {
             add(abs(e - l) / t.headTilt, "head", e > l ? "left" : "right", nil)
         }
-        return candidates.max { $0.score < $1.score }?.instruction
+        return candidates
     }
 
     static func poseInstruction(live: BodyPose, example: BodyPose, threshold: CGFloat) -> GuidanceInstruction? {

@@ -41,7 +41,7 @@ struct GhostOverlay: View {
                             path.addLine(to: CGPoint(x: region.minX + q.x * region.width, y: region.minY + q.y * region.height))
                         }
                     }
-                    .stroke(Color.yellow.opacity(isReady ? 0.25 : 0.8), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(Color.accent.opacity(isReady ? 0.25 : 0.8), style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 }
                 if let live = debugLive {
                     let b = live.box

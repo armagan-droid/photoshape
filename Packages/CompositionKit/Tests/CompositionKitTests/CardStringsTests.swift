@@ -37,6 +37,18 @@ struct CardStringsTests {
         }
     }
 
+    /// Spec 08 Hikâye 4.1: the review's match notes exist in both languages and stay short.
+    @Test func matchNotesAreShortInBothLanguages() throws {
+        let catalog = try Self.catalog()
+        for key in MatchScore.allPhraseKeys {
+            for lang in ["tr", "en"] {
+                let text = catalog[key]?[lang] ?? ""
+                #expect(!text.isEmpty, "\(key) \(lang) missing")
+                #expect(Self.words(text) <= 6, "\(key) \(lang): \(text)")
+            }
+        }
+    }
+
     @Test func everyKeyHasTurkishAndEnglish() throws {
         let catalog = try Self.catalog()
         let keys = ExampleReading.allPhraseKeys + ExampleReading.topicTitleKeys

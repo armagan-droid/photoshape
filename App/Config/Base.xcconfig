@@ -12,3 +12,5 @@ FACEBOOK_APP_ID =
 PAYWALL_ENABLED = NO
 // Privacy policy page, required on the paywall (spec 07 FR-006). Empty hides the link until there is one.
 PRIVACY_POLICY_URL =
+// Spec 08 Hikâye 1: the share extension hands a picture to the app through this App Group.
+APP_GROUP = group.com.armaganyaman.photoshape

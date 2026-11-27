@@ -27,10 +27,15 @@ final class CameraModel {
         /// The series' other frames (originals), kept for this session only (spec 06 FR-005).
         var alternatives: [Data] = []
         var alternativeThumbnails: [UIImage] = []
+        /// "Örnek ve seninki" (spec 08 Hikâye 4): the example's small image and the match at the press, in memory only.
+        var exampleThumbnail: UIImage?
+        var match: MatchScore?
 
-        init(thumbnail: UIImage, shareURL: URL, look: CaptureLook, alternatives: [Data] = [], alternativeThumbnails: [UIImage] = []) {
+        init(thumbnail: UIImage, shareURL: URL, look: CaptureLook, alternatives: [Data] = [], alternativeThumbnails: [UIImage] = [],
+             exampleThumbnail: UIImage? = nil, match: MatchScore? = nil) {
             self.thumbnail = thumbnail; self.shareURL = shareURL; self.look = look
             self.alternatives = alternatives; self.alternativeThumbnails = alternativeThumbnails
+            self.exampleThumbnail = exampleThumbnail; self.match = match
         }
     }
 
@@ -84,6 +89,10 @@ final class CameraModel {
     /// Incremented each time the shot becomes ready (light haptic).
     private(set) var readyCount = 0
     private var stabilizer = GuidanceStabilizer()
+    /// How close the shot is to the example (spec 08 Hikâye 3); nil without an example subject.
+    private(set) var match: MatchScore?
+    /// The ring's value, eased so it does not flicker (Hikâye 3.4).
+    private(set) var matchValue = 0.0
     private var analyzeTask: Task<Void, Never>?
     /// Example's brightness preference in stops, from the color matching (spec 05 FR-009).
     private var exampleOffset = 0.0
@@ -211,8 +220,16 @@ final class CameraModel {
 
     /// Guidance toward the example's framing, pose and light (spec 04).
     private func guide(live: Subject?, grid: LuminanceGrid?, now: TimeInterval) async {
+        #if DEBUG
+        // UI tests: a fixed match, so the ring and the review can be checked without a real scene.
+        if references.current != nil, let forced = UserDefaults.standard.string(forKey: "UITestMatch").flatMap(Double.init) {
+            match = MatchScore(overall: forced, parts: [.angle: 0.95, .framing: forced, .light: 1]); matchValue = forced
+            return
+        }
+        #endif
         guard let reference = references.current, let example = reference.subject, let aspect = reference.aspect else {
             guidance = nil; isReady = false; guidedReferenceID = nil; debugLiveSubject = nil
+            match = nil; matchValue = 0
             return
         }
         if guidedReferenceID != reference.id { stabilizer = GuidanceStabilizer(); guidedReferenceID = reference.id }
@@ -243,6 +260,12 @@ final class CameraModel {
         let ready = shown == nil && raw == nil && live != nil
         if ready && !isReady { readyCount += 1 }
         isReady = ready
+        let score = MatchScore.measure(live: liveInFrame, example: exampleInFrame, light: light,
+                                       phoneDownward: motion.downwardAngle, exampleAngle: exampleAngle)
+        match = score
+        let eased = matchValue + 0.35 * (score.overall - matchValue)
+        let next = abs(score.overall - eased) < 0.01 ? score.overall : eased
+        if abs(next - matchValue) >= 0.01 || next == score.overall { matchValue = next }
     }
 
     // MARK: - Saying what the app did (spec 02 FR-010)
@@ -393,6 +416,8 @@ final class CameraModel {
         var recipe: LookRecipe
         var gains: ChannelGains
         var reference: EditRecord.LookReference?
+        var exampleID: UUID?
+        var match: MatchScore?
     }
 
     private func captureLook() -> CaptureLook {
@@ -401,7 +426,7 @@ final class CameraModel {
             adjustments == .zero ? nil : EditRecord.LookReference(id: "reference:\(ref.id.uuidString)", version: ref.profile.version, strength: 1)
         } ?? (recipe.adjustments.temperature != 0 || !gains.isNeutral
               ? EditRecord.LookReference(id: "base:white-balance", version: 1, strength: 1) : nil)
-        return CaptureLook(recipe: recipe, gains: gains, reference: reference)
+        return CaptureLook(recipe: recipe, gains: gains, reference: reference, exampleID: references.current?.id, match: match)
     }
 
     /// Renders the look, writes the share copy and saves to Photos; `lastCapture` follows.
@@ -416,7 +441,8 @@ final class CameraModel {
             try processed.shareJPEG.write(to: url)
             let thumbs = await Task.detached(priority: .utility) { alternatives.compactMap(BurstChooser.thumbnail) }.value
             let capture = LastCapture(thumbnail: UIImage(cgImage: processed.thumbnail), shareURL: url, look: look,
-                                      alternatives: alternatives, alternativeThumbnails: thumbs.map(UIImage.init(cgImage:)))
+                                      alternatives: alternatives, alternativeThumbnails: thumbs.map(UIImage.init(cgImage:)),
+                                      exampleThumbnail: look.exampleID.flatMap(references.thumbnail), match: look.match)
             lastCapture = capture
             switch await PhotoLibrarySaver.save(processed, formatIdentifier: AppInfo.bundleIdentifier) {
             case .saved(let revertible, let assetID):

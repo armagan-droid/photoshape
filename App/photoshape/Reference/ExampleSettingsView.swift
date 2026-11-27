@@ -109,7 +109,7 @@ private struct SettingRow: View {
                 HStack(alignment: .firstTextBaseline) {
                     if let explanation { Text(LocalizedStringKey(explanation)).foregroundStyle(.white.opacity(0.6)) }
                     Spacer(minLength: 8)
-                    if let camera { Text(verbatim: camera).foregroundStyle(.yellow.opacity(0.9)) }
+                    if let camera { Text(verbatim: camera).foregroundStyle(Color.accent.opacity(0.9)) }
                 }
                 .font(.footnote)
             }

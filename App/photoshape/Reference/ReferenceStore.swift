@@ -98,6 +98,27 @@ final class ReferenceStore {
         saveIndex()
     }
 
+    /// A picture sent with "Paylaş → Photoshape" becomes the example, as if picked from the library (spec 08 Hikâye 1).
+    func takeShared() async {
+        guard !isAnalyzing, let data = SharedInbox.take() else { return }
+        Diagnostics.log("shared example received (\(data.count) bytes)")
+        await add(imageData: data)
+    }
+
+    /// The app's own examples offered on the first screen (spec 08 Hikâye 2).
+    static let sampleNames = ["01-morning-light.jpg", "02-coffee-break.jpg", "03-moody-table.jpg"]
+
+    static func sampleImage(_ name: String) -> UIImage? {
+        guard let dir = try? LookCatalog.bundled().directory else { return nil }
+        return UIImage(contentsOfFile: dir.appendingPathComponent(name).path)
+    }
+
+    func addSample(_ name: String) async {
+        guard let dir = try? LookCatalog.bundled().directory,
+              let data = try? Data(contentsOf: dir.appendingPathComponent(name)) else { return }
+        await add(imageData: data, sample: true)
+    }
+
     func thumbnail(_ id: UUID) -> UIImage? {
         if let cached = thumbnails[id] { return cached }
         let image = UIImage(contentsOfFile: thumbnailURL(id).path)
@@ -114,8 +135,9 @@ final class ReferenceStore {
     }
 
     /// Analyzes a picked image off the main thread, stores it and makes it current.
-    func add(imageData: Data) async {
-        guard mayAddExample else { paywallRequested = true; return }
+    /// - Parameter sample: one of the app's own examples ("Bunlarla dene"), not counted in the quota (spec 08 FR-005).
+    func add(imageData: Data, sample: Bool = false) async {
+        guard sample || mayAddExample else { paywallRequested = true; return }
         isAnalyzing = true
         failedToRead = false
         defer { isAnalyzing = false }
@@ -155,7 +177,7 @@ final class ReferenceStore {
         let profile = result.profile
         references.insert(reference, at: 0)
         saveIndex()
-        entitlements.didUse(.addExample)
+        if !sample { entitlements.didUse(.addExample) }
         select(reference.id)
         Diagnostics.log("reference added: meanL \(profile.stats.meanL), chroma \(profile.stats.meanChroma), neutralB \(profile.stats.neutralB ?? .nan), subject \(result.subject?.kind.rawValue ?? "none"), angle \(String(describing: result.angle)), light \(String(describing: result.light))")
         Diagnostics.log("settings: \(String(describing: result.settings))")

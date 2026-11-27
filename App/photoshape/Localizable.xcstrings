@@ -1038,6 +1038,159 @@
         }
       }
     },
+    "match.angle.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The angle was a little off"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açı biraz farklıydı"
+          }
+        }
+      }
+    },
+    "match.angle.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angle held"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açı tuttu"
+          }
+        }
+      }
+    },
+    "match.framing.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The framing could be closer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kadraj biraz daha yaklaşabilirdi"
+          }
+        }
+      }
+    },
+    "match.framing.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Framing held"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kadraj tuttu"
+          }
+        }
+      }
+    },
+    "match.light.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The light came from elsewhere"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Işık başka yönden geliyordu"
+          }
+        }
+      }
+    },
+    "match.light.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light held"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Işık tuttu"
+          }
+        }
+      }
+    },
+    "match.percent %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% like your example"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%%%lld benziyor"
+          }
+        }
+      }
+    },
+    "match.pose.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pose was a little different"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poz biraz farklıydı"
+          }
+        }
+      }
+    },
+    "match.pose.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pose held"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poz tuttu"
+          }
+        }
+      }
+    },
     "paywall.body": {
       "extractionState": "manual",
       "localizations": {
@@ -2092,6 +2245,57 @@
         }
       }
     },
+    "reference.sample.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try this example"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu örnekle dene"
+          }
+        }
+      }
+    },
+    "reference.samples": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or try one of these"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya da bunlarla dene"
+          }
+        }
+      }
+    },
+    "reference.shareHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saw it on Instagram or Pinterest? Take a screenshot and share it to Photoshape."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instagram ya da Pinterest'te mi gördün? Ekran görüntüsünü al, Paylaş menüsünden Photoshape'e gönder."
+          }
+        }
+      }
+    },
     "reference.skip": {
       "extractionState": "manual",
       "localizations": {
@@ -2177,6 +2381,23 @@
         }
       }
     },
+    "review.example": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Örnek"
+          }
+        }
+      }
+    },
     "review.otherFrames": {
       "extractionState": "manual",
       "localizations": {
@@ -2224,6 +2445,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tam kare de saklandı. Geri almak için Fotoğraflar'da aç, ⋯ > Özgüne Dön'e dokun."
+          }
+        }
+      }
+    },
+    "review.yours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yours"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seninki"
           }
         }
       }

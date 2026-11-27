@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		522469EEEF4DD683144A9F4A /* LookKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8CB61B6C36F11D75B6B36747 /* LookKit */; };
 		53F8ADED34EB22AA8750447C /* FrameKit in Frameworks */ = {isa = PBXBuildFile; productRef = F9D009BBAFD11BD07F47D7D5 /* FrameKit */; };
+		5A4E0000000000000000000B /* photoshapeShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A4E00000000000000000001 /* photoshapeShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A11CE55B0000000000000001 /* AccessKit in Frameworks */ = {isa = PBXBuildFile; productRef = A11CE55B0000000000000002 /* AccessKit */; };
 		BCEEEF6899C4AC30E1497242 /* CompositionKit in Frameworks */ = {isa = PBXBuildFile; productRef = A7B745198EBA6C1B00425BE1 /* CompositionKit */; };
 		EEAEB8E6591DF52A49A36A95 /* CaptureKit in Frameworks */ = {isa = PBXBuildFile; productRef = 29AB05B63C731CE7ED24B3D1 /* CaptureKit */; };
@@ -22,15 +23,42 @@
 			remoteGlobalIDString = 3D4C91345015A4DD0A099400;
 			remoteInfo = photoshape;
 		};
+		5A4E0000000000000000000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A4E00000000000000000003;
+			remoteInfo = photoshapeShare;
+		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		5A4E0000000000000000000A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A4E0000000000000000000B /* photoshapeShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		5A4E00000000000000000001 /* photoshapeShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = photoshapeShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5FE318CAEC410BF655BDF08E /* photoshapeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = photoshapeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7514D8840598FE686EE1772A /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		81918909E83595C8F4212CCC /* photoshape.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = photoshape.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		5A4E00000000000000000002 /* photoshapeShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = photoshapeShare;
+			sourceTree = "<group>";
+		};
 		5FE12A5E6AD84B4984B0FE4D /* photoshape */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = photoshape;
@@ -56,6 +84,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A4E00000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9D1756C68919C7F80C856227 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -71,6 +106,7 @@
 			children = (
 				81918909E83595C8F4212CCC /* photoshape.app */,
 				5FE318CAEC410BF655BDF08E /* photoshapeUITests.xctest */,
+				5A4E00000000000000000001 /* photoshapeShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -88,6 +124,7 @@
 			children = (
 				5FE12A5E6AD84B4984B0FE4D /* photoshape */,
 				E6849F4C265027F70CD0397B /* photoshapeUITests */,
+				5A4E00000000000000000002 /* photoshapeShare */,
 				7173545D75AC56744F55E81B /* Config */,
 				1BADDC1D73C1A20F347483E1 /* Products */,
 			);
@@ -103,10 +140,12 @@
 				DA10D9DD089DF2AFEBC5ED5A /* Sources */,
 				0248D6DB510EB0F7E9C05175 /* Frameworks */,
 				82A968CB662751220D4DFE2D /* Resources */,
+				5A4E0000000000000000000A /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5A4E0000000000000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				5FE12A5E6AD84B4984B0FE4D /* photoshape */,
@@ -122,6 +161,26 @@
 			productName = photoshape;
 			productReference = 81918909E83595C8F4212CCC /* photoshape.app */;
 			productType = "com.apple.product-type.application";
+		};
+		5A4E00000000000000000003 /* photoshapeShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A4E00000000000000000009 /* Build configuration list for PBXNativeTarget "photoshapeShare" */;
+			buildPhases = (
+				5A4E00000000000000000004 /* Sources */,
+				5A4E00000000000000000005 /* Frameworks */,
+				5A4E00000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5A4E00000000000000000002 /* photoshapeShare */,
+			);
+			name = photoshapeShare;
+			productName = photoshapeShare;
+			productReference = 5A4E00000000000000000001 /* photoshapeShare.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		BE49777E3E8080A9213E0E57 /* photoshapeUITests */ = {
 			isa = PBXNativeTarget;
@@ -157,6 +216,9 @@
 					3D4C91345015A4DD0A099400 = {
 						CreatedOnToolsVersion = 27.2;
 					};
+					5A4E00000000000000000003 = {
+						CreatedOnToolsVersion = 27.2;
+					};
 					BE49777E3E8080A9213E0E57 = {
 						CreatedOnToolsVersion = 27.2;
 						TestTargetID = 3D4C91345015A4DD0A099400;
@@ -187,11 +249,19 @@
 			targets = (
 				3D4C91345015A4DD0A099400 /* photoshape */,
 				BE49777E3E8080A9213E0E57 /* photoshapeUITests */,
+				5A4E00000000000000000003 /* photoshapeShare */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		5A4E00000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5F5390436FBBAD5171D3FC74 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -216,6 +286,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A4E00000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DA10D9DD089DF2AFEBC5ED5A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -231,6 +308,11 @@
 			target = 3D4C91345015A4DD0A099400 /* photoshape */;
 			targetProxy = 431387EB7262E1CFC79B125E /* PBXContainerItemProxy */;
 		};
+		5A4E0000000000000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A4E00000000000000000003 /* photoshapeShare */;
+			targetProxy = 5A4E0000000000000000000C /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -238,6 +320,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/photoshape.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -262,10 +345,59 @@
 			};
 			name = Release;
 		};
+		5A4E00000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Share.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/ShareInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Photoshape;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER).share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		5A4E00000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Share.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/ShareInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Photoshape;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER).share";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		72FB3ED29B4639D83EC5DB14 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/photoshape.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -373,6 +505,15 @@
 			buildConfigurations = (
 				FA9139DD8B03E3F922556BF8 /* Debug */,
 				FFE2104CCFAB79205AC64460 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A4E00000000000000000009 /* Build configuration list for PBXNativeTarget "photoshapeShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A4E00000000000000000007 /* Debug */,
+				5A4E00000000000000000008 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
