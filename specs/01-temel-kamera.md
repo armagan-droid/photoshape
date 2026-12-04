@@ -25,7 +25,7 @@ Kullanıcı "geniş / normal / yakın" düğmelerinden birine dokunur.
 
 **Kabul senaryoları**
 1. **Verilen:** cihazda ultra geniş lens var. **Olduğunda:** "geniş"e dokunulur. **O zaman:** görüntü ultra geniş lense geçer. Geçiş sırasında görüntü donmaz ya da kararmaz; en fazla kısa bir yumuşak geçiş olur.
-2. **Verilen:** cihazda telefoto lens yok (örneğin iPhone 12). **Olduğunda:** "yakın"a dokunulur. **O zaman:** ana kameradan yakınlaştırılmış görüntü kullanılır. Kullanıcıya fark hissettirilmez.
+2. **Verilen:** cihazda telefoto lens yok (örneğin iPhone 15). **Olduğunda:** "yakın"a dokunulur. **O zaman:** ana kameradan yakınlaştırılmış görüntü kullanılır. Kullanıcıya fark hissettirilmez.
 3. Düğmelerde sayı (0.5×, 2×) gösterilmez. Hangi seçeneğin aktif olduğu görsel olarak bellidir.
 
 ### Hikâye 3 — Dokunarak netler (P1)
@@ -80,7 +80,7 @@ Kullanıcı "geniş / normal / yakın" düğmelerinden birine dokunur.
 - **LensOption:** `wide`, `normal`, `close`; cihazdaki gerçek karşılığı.
 - **EditRecord:** Fotoğraflar uygulamasına yazılan, geri alınabilir düzenleme bilgisi.
 
-## Başarı kriterleri (iPhone 12'de ölçülür)
+## Başarı kriterleri (iPhone 15'te ölçülür)
 
 - **SC-001:** Soğuk açılıştan canlı görüntünün belirmesine kadar geçen süre ≤ 1,5 sn (20 denemenin medyanı).
 - **SC-002:** Deklanşöre basmaktan geri bildirime kadar geçen süre ≤ 150 ms. Basmaktan fotoğrafın galeride görünmesine kadar ≤ 2 sn.

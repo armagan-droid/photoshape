@@ -16,12 +16,14 @@ Kod adı: **photoshape** (ürün adı sonra belirlenecek). Spec dili Türkçe; k
 >
 > **Öncelik (2026-11-21, ikinci karar):** Bir fotoğrafı "o fotoğraf gibi" yapan şeylerin sırası: kompozisyon, poz, ışık, en son renk. v1'in merkezi bu yüzden **örneğe göre yönlendirmedir** (spec 04): örnekte kişi varsa poz + kompozisyon + ışık, yoksa konu kompozisyonu + ışık. Örneğin yarı saydam taslağı canlı görüntünün üstünde durur (Constitution 1.2.0). Poz yönlendirmesi v4'ten v1'e taşındı; cilt tonu koruma ve ön kamera v4'te kalır.
 
+> **Güncelleme (2026-12-04):** Seri çekim (06), Instagram paylaşımı (07a) ve ayırt edici akış (08) v1'de uygulandı. Ödeme ve kota (07b) kodda var, `PAYWALL_ENABLED = NO` ile v2'ye kadar kapalı. Geliştirilmiş özellikler daraltılmaz. En düşük cihaz iPhone 15 (Constitution 2.2.0).
+
 | Sürüm | İçerik | Kategori |
 |---|---|---|
 | Ön hazırlık | 00 Test seti ve etiketleme | kafe/yemek |
-| **v1 (MVP)**, tamamen ücretsiz | 01 Temel kamera · **05 Örnek fotoğraf (ana akış)** · **04 Örneğe göre kompozisyon, poz ve ışık yönlendirmesi** · 02 Akıllı pozlama ve beyaz dengesi (örneğe göre hedefler dahil) · 03 Tarif formatı ve renk motoru (arka planda) | kafe/yemek + kişiler |
-| **v2** | 07 Instagram paylaşımı, ödeme | kafe/yemek |
-| **v3** | 06 Seri çekim ve en iyi kare · seyahat/manzara kategorisi | + seyahat |
+| **v1 (MVP)**, tamamen ücretsiz | 01 Temel kamera · **05 Örnek fotoğraf (ana akış)** · **04 Örneğe göre kompozisyon, poz ve ışık yönlendirmesi** · 02 Akıllı pozlama ve beyaz dengesi (örneğe göre hedefler dahil) · 03 Tarif formatı ve renk motoru (arka planda) · 06 Seri çekim ve en iyi kare · 07a Instagram paylaşımı · 08 Paylaş menüsünden giriş, benzerlik halkası, örnek ve seninki | kafe/yemek + kişiler |
+| **v2** | 07b Ödeme ve kota (kodda hazır, kapalı) · görünüm paketleri | kafe/yemek |
+| **v3** | Seyahat/manzara kategorisi | + seyahat |
 | **v4** | Portre ayrıntıları: cilt tonu koruma, ön kamera, gruplarda göz kırpma | + portre |
 | İleride | Fotoğrafçı imzalı örnek paketleri (gelir paylaşımı) | — |
 
@@ -38,4 +40,5 @@ Seyahat ve portre kategorileri için spec'ler, o sürümlere gelindiğinde 04'ü
 - `specs/05-referanstan-tarif.md`
 - `specs/06-seri-cekim.md`
 - `specs/07-paylasim-ve-odeme.md`
+- `specs/08-ayirt-edici-akis.md`
 - `docs/ortak-kamera-paketi.md`

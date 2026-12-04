@@ -64,7 +64,7 @@ Her kare için aynı ada sahip bir etiket dosyası bulunur (örneğin `IMG_0012.
 | `burst_id` | hayır (2026-11-25) | metin | Aynı seri çekimin kareleri aynı değeri taşır. Spec 06 SC-001, SC-002 |
 | `eyes_closed_count` | hayır (2026-11-25) | 0 ve üstü tam sayı | Gözü kapalı görünen kişi sayısı. Spec 06 SC-002 |
 | `pair_id` | hayır | serbest | Aynı sahnenin farklı denemelerini bağlar (örneğin iyi ve kötü pozlanmış hali) |
-| `split` | hayır (öneri, 2026-12-04; açık soru 5) | `train`, `test` | Karenin bir modeli eğitmek için mi, ölçmek için mi kullanılacağı. Boşsa `test` sayılır. Eğitimde kullanılan kare hiçbir kabul kriterinin ölçümüne girmez (spec 04 FR-010) |
+| `split` | hayır (2026-12-04, açık soru 5 kararı) | `train`, `test` | Karenin bir modeli eğitmek için mi, ölçmek için mi kullanılacağı. Boşsa `test` sayılır. Eğitimde kullanılan kare hiçbir kabul kriterinin ölçümüne girmez (spec 04 FR-010) |
 | `notes` | hayır | serbest | — |
 
 ### Bölge etiketleri
@@ -93,7 +93,7 @@ Set aşağıdaki kotaları sağlamadan beyin spec'lerinin kabul kriterleri "öl�
 | `composition = bad` | 8; her `composition_issue` değerinden en az 1 |
 | `has_depth = true` | 10 |
 | Her `scene_type` değeri (`other` hariç) | 3 |
-| `pair_id` ile eşlenmiş iyi/kötü çift | 5 çift; bunların bir kısmı kompozisyon çifti (sayı: açık soru 6) |
+| `pair_id` ile eşlenmiş iyi/kötü çift | 5 çift; bunların en az 3'ü kompozisyon çifti (açık soru 6 kararı) |
 
 **Çift türleri (2026-12-04, plan "Kararlar" ile aynı tanım):** Aynı `pair_id`'yi taşıyan grupta en az bir kare `exposure = good` ve en az bir kare `exposure ≠ good` ise grup bir **pozlama çifti**dir. Aynı şey `composition` için geçerliyse grup bir **kompozisyon çifti**dir. Bir grup ikisi birden olabilir. Kapsam raporu iki türü ayrı sayar. Spec 04 SC-002 yalnızca kompozisyon çiftlerini, spec 02 ve spec 05 SC-015 yalnızca pozlama çiftlerini kullanır.
 
@@ -115,8 +115,8 @@ Yeni alanlar isteğe bağlıdır ve mevcut etiket dosyalarını bozmaz (FR-007).
 | Bölge etiketleri | v1 | `subject_region`, `neutral_region` | spec 02 SC-003, SC-004 | Şemada (2026-11-20) |
 | Okuma etiketleri | v1 | `camera_angle`, `light_direction`, `light_quality` | spec 05 SC-007..SC-009 | Şemada (2026-11-23) |
 | Seri çekim | spec 06 | `burst_id`, `eyes_closed_count`; seri içindeki her karede ayrıca `sharpness` | spec 06 SC-001, SC-002 | Şemada (2026-11-25) |
-| Ekran görüntüsü seti | spec 05 | öneri: ayrı bir alt dizin; her görüntüde `app` (`instagram`, `pinterest`, `other`), `theme` (`light`, `dark`), `carousel` (`true`/`false`), `photo_region` (tek dikdörtgen, bölge etiketleriyle aynı kurallar) | spec 05 SC-003 | Öneri; açık soru 7 ve spec 05 açık soru 1 (telif) |
-| Eğitim ayrımı | spec 04 | `split` | spec 04 FR-010 | Öneri; açık soru 5 |
+| Ekran görüntüsü seti | spec 05 | `TestSet/screenshots/` alt dizini; her görüntüde `app` (`instagram`, `pinterest`, `other`), `theme` (`light`, `dark`), `carousel` (`true`/`false`), `photo_region` (tek dikdörtgen, bölge etiketleriyle aynı kurallar) | spec 05 SC-003 | Karar verildi (açık soru 7); kod: 00 tasks T19 |
+| Eğitim ayrımı | spec 04 | `split` | spec 04 FR-010 | Karar verildi (açık soru 5); kod: 00 tasks T18 |
 
 **Sürüm notu:** README seri çekimi (spec 06) v3'e, paylaşım ve ödemeyi (spec 07) v2'ye koyuyor. Ama ikisi de kodda şimdiden var (spec 07'de ödeme kapalı). Etiketler bu yüzden şimdiden şemada. Çelişki docs/spec-inceleme.md'de raporlandı.
 
@@ -155,6 +155,6 @@ Yeni alanlar isteğe bağlıdır ve mevcut etiket dosyalarını bozmaz (FR-007).
 2. **Arka plandaki insanlar:** Kafede başka insanların yüzü kareye girebilir. Repo gizli olsa bile bu kareler sette kalmalı mı, yoksa çekimde kaçınılmalı mı?
 3. **Etiket tutarlılığı:** `exposure = good` gibi yargılar kişiseldir. Tek etiketleyici (sen) yeterli mi? Yoksa zor durumlarda ikinci bir kişinin görüşü alınmalı mı?
 4. Uygulama hazır olduğunda setin bir kısmı photoshape'in kendi kamerasıyla yeniden çekilmeli mi? Ham çekim meta verisi (uygulamanın verdiği pozlama kararı dahil) ancak o zaman elde edilir.
-5. **`split` alanı (2026-12-04, öneri):** Spec 04'ün sınıflandırıcısı Create ML ile eğitilirse eğitim verisi test verisinden ayrı olmalı (spec 04 FR-010). İki yol var: (a) aynı sette `split` alanı, (b) ayrı bir eğitim seti dizini. Öneri (a), çünkü etiketleme aracı ve şema aynı kalır. Spec 04 planından önce karar verilmeli. Sınıflandırıcı eğitilmezse (Vision'ın hazır sınıflandırması yeterse) alan gerekmez.
-6. **Kompozisyon çifti sayısı:** 5 çiftin kaçı kompozisyon çifti olmalı? Spec 04 SC-002'nin anlamlı olması için en az birkaç tane gerekir. İnceleme belgesi sayı vermiyor; karar bekliyor.
-7. **Ekran görüntüsü seti alanları:** Tablodaki öneri alanlar (`app`, `theme`, `carousel`, `photo_region`) uygun mu? Görüntüler aynı `TestSet/` altında ayrı bir dizinde mi, yoksa tamamen ayrı bir sette mi tutulmalı? Telif sorusu spec 05 açık soru 1'dedir.
+5. **`split` alanı — kapandı (2026-12-04): (a) aynı sette `split` alanı.** Gerekçe: etiketleme aracı ve şema aynı kalır. Soru: Spec 04'ün sınıflandırıcısı Create ML ile eğitilirse eğitim verisi test verisinden ayrı olmalı (spec 04 FR-010). İki yol var: (a) aynı sette `split` alanı, (b) ayrı bir eğitim seti dizini. Öneri (a), çünkü etiketleme aracı ve şema aynı kalır. Spec 04 planından önce karar verilmeli. Sınıflandırıcı eğitilmezse (Vision'ın hazır sınıflandırması yeterse) alan gerekmez.
+6. **Kompozisyon çifti sayısı — kapandı (2026-12-04): 5 çiftin en az 3'ü.** Spec 04 SC-002 en az 3 çiftle ölçülür; pozlama kriterleri için en az 2 pozlama çifti kalır. Bir grup iki türü birden sağlayabildiği için 5 grupla ikisi de karşılanabilir.
+7. **Ekran görüntüsü seti — kapandı (2026-12-04):** tablodaki alanlar (`app`, `theme`, `carousel`, `photo_region`), `TestSet/screenshots/` alt dizininde, aynı doğrulama aracıyla. Telif: spec 05 açık soru 1 (kendi hesabın ya da izinli hesaplar).

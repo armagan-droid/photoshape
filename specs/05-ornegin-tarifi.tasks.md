@@ -32,7 +32,7 @@
 ## Test setinde ölçülecek (birleştirmeden önce)
 - [ ] SC-007 açı · [ ] SC-008 ışık yönü · [ ] SC-009 yumuşak/sert · [ ] SC-010 `warm_cast` → sıcak
 
-## Elle (iPhone 12, iOS 18)
+## Elle (iPhone 15, iOS 18)
 - [ ] Yeni örnekte kart kendiliğinden açılıyor; Örneklerim'den başka örnek seçince açılıyor; uygulama açılışında açılmıyor
 - [ ] İkona dokununca kart açılıyor; "Örneği değiştir" ve "Örneksiz çek" çalışıyor
 - [ ] Türkçe ve İngilizce, büyük yazı boyutunda metin taşmıyor; okunamayan satır boş görünmüyor

@@ -24,7 +24,7 @@ App/photoshape/
 | Konu | Karar | Gerekçe |
 |---|---|---|
 | Tarif değerleri | Birimsiz, −1…1 arası normalize değerler (ör. `temperature: 0.15`). Fiziksel karşılıkları yalnızca `LookRenderer`'da. | Spec 05'in tarif çıkarması aynı ölçekte üretir; kullanıcıya sayı gösterilmez (II). |
-| Renk işleme | Noktasal kısımlar (pozlama, kontrast eğrisi, parlak/gölge, sıcaklık/ton, doygunluk, canlılık, renk aralıkları, soluk siyah) Swift'te saf fonksiyon olarak yazılır ve 33³'lük 3B LUT'a dökülür. Core Image `CIColorCubeWithColorSpace` uygular. | Tek geçiş, iPhone 12'de canlı önizleme için hızlı. Saf fonksiyon macOS'ta ayrıntılı test edilir; deterministik (FR-003). |
+| Renk işleme | Noktasal kısımlar (pozlama, kontrast eğrisi, parlak/gölge, sıcaklık/ton, doygunluk, canlılık, renk aralıkları, soluk siyah) Swift'te saf fonksiyon olarak yazılır ve 33³'lük 3B LUT'a dökülür. Core Image `CIColorCubeWithColorSpace` uygular. | Tek geçiş, iPhone 15'te canlı önizleme için hızlı. Saf fonksiyon macOS'ta ayrıntılı test edilir; deterministik (FR-003). |
 | Görünüm gücü | Güç `s` için tarifin bütün değerleri `s` ile ölçeklenir ve LUT yeniden üretilir (yaklaşık 2 ms, önbellekli). Kaydırma sırasında güç 0,05 adımla önbelleğe alınır. | Güç 0'da kimlik dönüşümü (SC-002); kademesiz geçiş. |
 | Gren ve vinyet | Görüntü boyutuna göre ölçeklenir. Gren deterministik desenle yapılır (`CIRandomGenerator` sabit). | Önizleme ile kayıt aynı görünür (SC-003); aynı girdi aynı çıktı. |
 | Bulanıklık | Derinlikten konu maskesi (odak düzlemine yakın = net) → `CIMaskedVariableBlur`. Önizlemede düşük çözünürlükte, kayıtta fotoğrafın kendi derinliğiyle. En son yapılır (karar 2). | Performans riski en yüksek parça. |
@@ -62,7 +62,7 @@ App/photoshape/
 
 ## Riskler
 
-- **iPhone 12'de 30 kare/sn:** Elimizde yalnızca iPhone 17 var. Performans iPhone 17'de ölçülür; iPhone 12 için bir test cihazı bulunana kadar SC-004 "kısmen ölçüldü" sayılır.
+- **iPhone 15'te 30 kare/sn:** Elimizde yalnızca iPhone 17 var. Performans iPhone 17'de ölçülür; iPhone 15 için bir test cihazı bulunana kadar SC-004 "kısmen ölçüldü" sayılır.
 - **Canlı derinlik:** Her lens ve mesafede gelmez. Gelmezse bulanıklık sessizce atlanır.
 - **Renk uzayı:** iPhone Display P3 çeker; LUT sRGB'de uygulanır. Çok doygun renklerde hafif kırpılma olabilir. Testte bantlanma/kırılma ölçülür (SC-001).
 

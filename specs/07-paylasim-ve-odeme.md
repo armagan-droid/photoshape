@@ -1,6 +1,6 @@
 # Spec 07 — Instagram'a paylaşım, ödeme ekranı ve görünüm paketleri
 
-> `/speckit.specify` girdisi. Sürüm: **v2** (spec 05 ile birlikte). Bağımlılık: 01, 03 (erişim hakkı soyutlaması), 05 (kota). Plan aşamasında bu spec ikiye bölünebilir: 07a paylaşım, 07b ödeme ve paketler.
+> `/speckit.specify` girdisi. Sürüm: **07a paylaşım v1** (uygulandı), **07b ödeme ve kota v2** (kodda hazır, `PAYWALL_ENABLED = NO` ile kapalı; README 2026-12-04). İlk yazıldığında tamamı v2 idi (spec 05 ile birlikte). Bağımlılık: 01, 03 (erişim hakkı soyutlaması), 05 (kota). Plan aşamasında bu spec ikiye bölünebilir: 07a paylaşım, 07b ödeme ve paketler.
 >
 > **Plan sırası (2026-12-04, docs/spec-inceleme.md 8):** Spec 05 ile karşılıklı bağımlılık (kota ↔ ödeme ekranı) erişim hakkı soyutlamasıyla kırılır; planda önce 07b'nin erişim hakkı kısmı gelir (spec 05 "Bağımlılık ve plan sırası"). Uygulandı.
 >

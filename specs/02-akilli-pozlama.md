@@ -108,7 +108,7 @@ Beyin kriterleri macOS'ta test setinde ölçülür:
 - **SC-004:** `backlit` etiketli karelerde `subject_region` etiketiyle (spec 00) işaretli konu bölgesinin ortalama parlaklığı, iOS otomatiğinin verdiği sonuca göre artar ve konuda patlamış alan oluşmaz.
 - **SC-005:** Işık sinyali (`dim`, `backlit`, `mixed`), etiketli kareler üzerinde ≥ %80 doğrulukla doğru durumu bulur.
 
-Telefonda (iPhone 12) ölçülenler:
+Telefonda (iPhone 15) ölçülenler:
 - **SC-006:** Kararın hesaplanması canlı görüntüyü 30 kare/sn'nin altına düşürmez.
 - **SC-007:** Loş ortamda (`dim`) elde çekilen 20 karenin ≥ 18'i net çıkar (`sharpness = sharp`).
 - **SC-008:** Kör karşılaştırmada, aynı sahneyi iOS Kamera uygulaması ve photoshape ile çekilmiş 10 zor durum çiftinde, değerlendiricilerin çoğunluğu en az 6 çiftte photoshape'i "daha iyi temel" olarak seçer.
@@ -127,5 +127,6 @@ Telefonda (iPhone 12) ölçülenler:
 2. **Gece modu:** Loş ortamda iOS'un kendi gece modu üçüncü taraf uygulamalara açık değil. Birden fazla kareyi birleştirerek gürültü azaltmak MVP kapsamında mı, yoksa spec 06 (seri çekim) ile mi gelmeli? Öneri: spec 06.
 3. **Tarifin pozlamaya etkisi (FR-004):** MVP'de gerekli mi, yoksa tüm tarifler aynı temeli mi kullanmalı? Öneri: alan tanımlansın ama MVP tariflerinde boş kalsın.
 4. **SC-008 değerlendiricileri:** Kim olacak? Yakın çevreden 5 kişi yeterli mi?
-5. **MVP kapsamı (öneri, karar değil; 2026-12-04):** Asıl değer önerisi örneğe göre yönlendirme (spec 04) ve renk eşleştirmedir (spec 03/05). Bu spec iPhone'un kendi otomatik pozlamasına göre daha az fark yaratabilir. Öneri: MVP'de kapsamı daraltmak, örneğin yalnızca bir tarif ya da örnek uygulanırken ek düzeltme yapmak; örneksiz çekimde iOS otomatiğine bırakmak.
+5. **MVP kapsamı — kapandı (2026-12-04, geliştiricinin kararı): daraltılmaz.** Geliştirilmiş özellikler olduğu gibi kalır. Önerinin metni kayıt için aşağıda.
+   Öneri: Asıl değer önerisi örneğe göre yönlendirme (spec 04) ve renk eşleştirmedir (spec 03/05). Bu spec iPhone'un kendi otomatik pozlamasına göre daha az fark yaratabilir. Öneri: MVP'de kapsamı daraltmak, örneğin yalnızca bir tarif ya da örnek uygulanırken ek düzeltme yapmak; örneksiz çekimde iOS otomatiğine bırakmak.
    **Çelişki notu:** Bu öneri bugünkü durumla uyuşmuyor. 2026-11-22 cihaz denemesinden sonra bu spec bilerek güçlendirildi (FR-009..FR-012). Bunlar kodda var ve örneksiz çekimde de çalışıyor (konuya göre ölçme, parlak alan koruması, karışık ışıkta konuya göre beyaz dengesi). Daraltmak, uygulanmış davranışı kaldırmak demek. Karar geliştiricinin.

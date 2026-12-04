@@ -24,7 +24,7 @@
 TestSetKit'e bu geçişte dokunulmadı. Kodda gerekecekler:
 
 - [ ] T16 `CoverageReport`: pozlama çiftlerini ve kompozisyon çiftlerini ayrı say (SC-004). Bir grup iki türün koşulunu da sağlıyorsa iki türde de sayılır. Testler: yalnız pozlama, yalnız kompozisyon, ikisi birden, tek kareli grup (çift değil).
-- [ ] T17 Kota tablosuna kompozisyon çifti satırı. Sayı spec 00 açık soru 6'ya bağlı; karar verilene kadar raporda yalnızca sayı gösterilir, kota denetlenmez.
-- [ ] T18 (açık soru 5 kararına bağlı) `LabelSchema`: isteğe bağlı `split` (`train` | `test`), geçersiz değer hatası; `TestSet` erişim noktasında varsayılan olarak yalnızca `test` (ve boş) kareler döner, eğitim kareleri ayrı bir çağrıyla istenir (FR-004). Testler: varsayılan filtre, açık `train` isteği, geçersiz değer, eski dosyaların `test` sayılması.
-- [ ] T19 (açık soru 7 kararına bağlı) Ekran görüntüsü seti: `photo_region` dahil şema, ayrı dizin, doğrulama (sınır, alan), `testset-labeler`'da bölge işaretleme; spec 05 SC-003 ölçümünün bu setten okunması.
+- [ ] T17 Kota tablosuna kompozisyon çifti satırı: 5 çiftin en az 3'ü (spec 00 açık soru 6 kararı).
+- [ ] T18 `LabelSchema`: isteğe bağlı `split` (`train` | `test`), geçersiz değer hatası; `TestSet` erişim noktasında varsayılan olarak yalnızca `test` (ve boş) kareler döner, eğitim kareleri ayrı bir çağrıyla istenir (FR-004). Testler: varsayılan filtre, açık `train` isteği, geçersiz değer, eski dosyaların `test` sayılması.
+- [ ] T19 Ekran görüntüsü seti (`TestSet/screenshots/`): `photo_region` dahil şema, ayrı dizin, doğrulama (sınır, alan), `testset-labeler`'da bölge işaretleme; spec 05 SC-003 ölçümünün bu setten okunması.
 - [ ] T20 `--json` çıktısına ve `TestSet/README.md`'ye yeni alanlar ve çift türleri.

@@ -174,7 +174,7 @@ macOS'ta, test setinde ölçülenler:
 - **SC-003:** `composition = bad` karelerde üretilen tek öneri, etiketteki `composition_issue` ile ≥ %70 oranında eşleşir.
 - **SC-004:** Benzetilmiş kare akışında, sınır değerde dalgalanan sahnede ipucu 1 saniyeden kısa sürede yanıp sönmez (0 ihlal).
 
-iPhone 12'de ölçülenler:
+iPhone 15'te ölçülenler:
 - **SC-005:** Düzleştirme ipucu, telefon yere paralelden ±2° içindeyken "hazır" durumuna geçer.
 - **SC-006:** Yönlendirme açıkken canlı önizleme ≥ 30 kare/sn.
 
@@ -195,4 +195,4 @@ Kullanıcıyla ölçülenler:
 1. **Uyuşmazlık davranışı — karar verildi (2026-11-20):** Şablonlu tarifte sahne uyuşmazsa ipuçları kapanır (seçenek a). Şablonsuz tarifte sahnenin varsayılan şablonu kullanılır. Kural Constitution III'e (v1.1.0) yazıldı. MVP hazır görünümlerinin şablon taşıyıp taşımayacağına tarifler ayarlanırken karar verilecek. Şablon taşırlarsa, uyuşmayan sahnelerde kompozisyon ipucu vermezler.
 2. **Kullanıcının ipuçlarını kapatması:** İpuçlarını tamamen kapatmak için bir seçenek olsun mu? Kamera ekranının davranışını değiştiren kalıcı bir ayar olduğu için çekim kontrolleri grubuna girer; eklenirse constitution değişikliği gerekir (Constitution II, v1.1.0).
 3. **Lens önerisi:** Uygulama kullanıcıya lens değiştirmesini önermeli mi ("normal'e geç"), yoksa lensi kendisi mi değiştirmeli? Kendisi değiştirmesi kafa karıştırıcı olabilir.
-4. **Sınıflandırıcı kaynağı:** Vision'ın hazır görüntü sınıflandırması `drink_closeup` / `food_angled` ayrımını yapmaya yetmeyebilir. Yerli bir çözümle (Create ML ile eğitilmiş küçük bir model) mi gidilecek? **Kısmen kapandı (2026-12-04):** eğitim ve test verisi ayrı olmalı (FR-010). Açık kalan: sınıflandırıcının kaynağı ve ayrımın biçimi (spec 00 açık soru 5). Not: bugünkü uygulamada sahne, örneğin okunan açısından ve konusundan geliyor; ayrı bir sahne sınıflandırıcısı henüz yok.
+4. **Sınıflandırıcı kaynağı:** Vision'ın hazır görüntü sınıflandırması `drink_closeup` / `food_angled` ayrımını yapmaya yetmeyebilir. Yerli bir çözümle (Create ML ile eğitilmiş küçük bir model) mi gidilecek? **Kısmen kapandı (2026-12-04):** eğitim ve test verisi ayrı olmalı (FR-010). **Kapandı (2026-12-04):** ayrı bir sınıflandırıcı şimdilik eğitilmez; sahne örneğin okunan açısından ve konusundan gelir (bugünkü uygulama). Test seti dolunca SC-001 ölçülür; ≥ %85'i sağlamazsa Create ML ile küçük bir model eğitilir ve eğitim kareleri `split = train` ile ayrılır (spec 00 açık soru 5 kararı). Not: bugünkü uygulamada sahne, örneğin okunan açısından ve konusundan geliyor; ayrı bir sahne sınıflandırıcısı henüz yok.

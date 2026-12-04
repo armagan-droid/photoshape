@@ -1,6 +1,6 @@
 # Spec 06 — Seri çekim ve en iyi kareyi otomatik seçme
 
-> `/speckit.specify` girdisi. Sürüm: **v3** (seyahat kategorisiyle birlikte). Bağımlılık: 00 (genişletilmiş test seti), 01, 03.
+> `/speckit.specify` girdisi. Sürüm: **v1** (2026-12-04; ilk yazıldığında v3, seyahat kategorisiyle birlikte). Uygulandı (2026-11-25); README yol haritası buna göre güncellendi. Bağımlılık: 00 (genişletilmiş test seti), 01, 03.
 
 ## Ne ve neden
 
@@ -60,7 +60,7 @@ macOS'ta, genişletilmiş test setinde ölçülenler. Bu kriterler için sete et
 - **SC-001:** Seride en az bir `sharp` kare varsa, seçilen kare ≥ %95 oranında `sharp` etiketlidir.
 - **SC-002:** Seride gözü açık bir kare varsa, seçilen kare ≥ %95 oranında gözü kapalı kişi içermez.
 
-iPhone 12'de ölçülenler:
+iPhone 15'te ölçülenler:
 - **SC-003:** Seri çekimde deklanşörden galeriye ulaşma süresi ≤ 3,5 sn.
 - **SC-004:** 50 seri çekimlik kullanımda sıfır çökme ve bellek uyarısı nedeniyle sıfır kayıp çekim.
 

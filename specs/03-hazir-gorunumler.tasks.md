@@ -25,5 +25,5 @@
 - SC-001 eşiği: 1024 px rampalarda komşu pikseller arası en büyük adım ≤ 4/255. SC-003: önizleme/kayıt yolu ortalama ΔE2000 ≤ 2 (5 görünümün hepsinde geçiyor).
 - Örnek görseller yer tutucu (`look-tool render-samples`, lisans `placeholder-generated`); fotoğrafçı görselleri gelince değiştirilecek.
 
-## Elle (iPhone 17; iPhone 12 bulunursa tekrar)
+## Elle (iPhone 17; iPhone 15 bulunursa tekrar)
 - [ ] Spec 03 "Elle test listesi", SC-004…SC-006

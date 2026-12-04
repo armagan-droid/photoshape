@@ -127,7 +127,7 @@ macOS'ta, test setinde ölçülenler:
 - **SC-002:** Görünüm gücü 0'da çıktı, girdiyle piksel düzeyinde aynıdır (tolerans planda).
 - **SC-003:** Canlı önizleme yolunun çıktısı ile çekim sonrası yolun çıktısı, aynı karede ve aynı çözünürlüğe indirildiğinde ortalama ΔE2000 ≤ 2 farkla eşleşir.
 
-iPhone 12'de ölçülenler:
+iPhone 15'te ölçülenler:
 - **SC-004:** Görünüm uygulanmış canlı önizleme ≥ 30 kare/sn.
 - **SC-005:** Kaydırmayla görünüm değişiminin ekrana yansıması ≤ 100 ms.
 - **SC-006:** Görünümlü bir fotoğrafın deklanşörden galeriye ulaşması ≤ 3 sn (bulanıklık dahil).

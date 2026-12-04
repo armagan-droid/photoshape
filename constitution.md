@@ -105,12 +105,12 @@ Fotoğraftan anlamayan, Instagram için güzel fotoğraf çekmek isteyen insanla
 
 ## Ek Kısıtlar
 
-- **Platform:** iOS 18 ve üstü; iPhone 12 ve sonrası. Türkiye'de eski iOS sürümleri yaygın olduğu için iOS 18 desteği bir gerekliliktir, sonradan kaldırılamaz. Daha yeni iOS özellikleri yalnızca iOS 18'de çalışan bir alternatifle birlikte kullanılabilir.
+- **Platform:** iOS 18 ve üstü; iPhone 15 ve sonrası (2.2.0). Türkiye'de eski iOS sürümleri yaygın olduğu için iOS 18 desteği bir gerekliliktir, sonradan kaldırılamaz. Daha yeni iOS özellikleri yalnızca iOS 18'de çalışan bir alternatifle birlikte kullanılabilir. iOS 18 daha eski iPhone'larda da çalışır; uygulama orada engellenmez, ama performans bütçeleri ve kabul kriterleri iPhone 15'ten itibaren söz verilir.
 - **Arayüz:** yalnızca dikey kullanım; iPhone (iPad desteği yok).
 - **Çekim formatı:** HEIC ve mümkünse derinlik verisi. RAW/ProRAW yok. Video yok.
 - **Kaydetme:** Düzenlenmiş hal (görünüm ve 4:5 kırpma) iOS'un düzenleme kaydıyla (adjustment data) kaydedilir. Kullanıcı Fotoğraflar uygulamasında orijinale geri dönebilir.
 - **Varsayılan çıktı:** 4:5 dikey.
-- **Performans bütçeleri:** iPhone 12'de ölçülür; her spec kendi değerlerini koyar. Genel tavan: görünüm uygulanmış canlı önizleme 30 kare/sn'nin altına düşmez.
+- **Performans bütçeleri:** en düşük desteklenen cihazda (iPhone 15) ölçülür. Elde iPhone 15 yokken test cihazında (iPhone 17) ölçülür ve sonuç cihaz adıyla yazılır; yayından önce bir iPhone 15'te doğrulanır. her spec kendi değerlerini koyar. Genel tavan: görünüm uygulanmış canlı önizleme 30 kare/sn'nin altına düşmez.
 - **İçerik lisansı:** Uygulamaya giren her örnek fotoğrafın lisans kaydı vardır (kaynak, lisans türü, atıf yükümlülüğü, tarih). Lisans kaydı olmayan görsel derlemeye giremez.
 - **Kapsam dışı:** video, Android, web, bulut tabanlı yapay zekâ, hesap ve giriş sistemi, sosyal özellikler.
 
@@ -129,7 +129,7 @@ Geliştirici, aynı anda GymSpot (Muay Thai için kamerayla eskiv ve form koçlu
 4. Her özellik kendi dalında geliştirilir. Birleştirmeden önce şunlar sağlanmalıdır:
    - beyin testleri macOS'ta geçer,
    - spec'in kabul kriterleri test setinde ölçülmüştür,
-   - elle test listesi gerçek bir iPhone 12'de (ya da en düşük desteklenen cihazda) işaretlenmiştir.
+   - elle test listesi gerçek bir iPhone'da işaretlenmiştir; yayından önce en düşük desteklenen cihazda (iPhone 15) bir kez daha.
 5. Kabul kriterlerindeki sayısal eşikler, test seti büyüdükçe yalnızca yükseltilebilir. Düşürmek için gerekçe yazılır.
 
 ## Yönetim
@@ -167,8 +167,13 @@ Geliştirici, aynı anda GymSpot (Muay Thai için kamerayla eskiv ve form koçlu
 - **2.1.1 (2026-12-04, PATCH):**
   - Kapatılan açık sorular tek yerde toplandı ("Açık sorular" altında): konum (1.1.1) ve görünüm gücünün hatırlanması (1.1.2). Diğer belgeler bu kayda atıf yapar (docs/spec-inceleme.md 12).
   - Değişiklik geçmişi sürüm sırasına konuldu (1.1.2, 1.2.0 ve 1.3.0 yer değiştirmişti). Kural değişmedi.
+  - Geliştiricinin onayı: 2026-12-04.
 
-**Version**: 2.1.1 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-04
+- **2.2.0 (2026-12-04, MINOR):**
+  - Ek Kısıtlar: en düşük desteklenen cihaz iPhone 12'den iPhone 15'e çıktı. Performans bütçeleri ve elle test listesi buna göre; iPhone 15 yokken test cihazında (iPhone 17) ölçülür, yayından önce iPhone 15'te doğrulanır. iOS 18 alt sınırı değişmedi.
+  - **Gerekçe:** Elde iPhone 12 yok ve kabul kriterleri o cihazda ölçülemiyordu (docs/spec-inceleme.md K5). Uygulanan özellikler (canlı renk eşleştirme, poz ve kişi algılama, seri çekim) daha yeni cihazlar için tasarlandı; hiçbiri daraltılmadı. Geliştiricinin kararı: 2026-12-04.
+
+**Version**: 2.2.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-04
 
 ## Açık sorular
 

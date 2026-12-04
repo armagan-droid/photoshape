@@ -1,4 +1,4 @@
-# Spec 05 — Referans ekran görüntüsünden görünüm tarifi çıkarma
+# Spec 05 — Örnek fotoğraftan tarif ve okuma (ekran görüntüsü dahil)
 
 > `/speckit.specify` girdisi. Sürüm: **v1 (MVP), ana akış** (2026-11-21 yön değişikliğiyle v2'den taşındı). Bağımlılık: 00, 01, 03 (tarif formatı ve renk motoru), 04 (sahne türleri).
 >
@@ -23,7 +23,7 @@
 
 Vaadin ikinci yarısı: "Beğendiğin fotoğrafı göster." Kullanıcı Instagram'da beğendiği bir gönderinin ekran görüntüsünü alır ve uygulamaya verir. Uygulama bu görüntüden, hazır görünümlerle **aynı formatta** bir tarif çıkarır (spec 03). Kullanıcı bu tarifi kendi sahnesinde, canlı görüntü üzerinde görerek çeker.
 
-Rekabetteki asıl fark budur. "Yapay zekâ fotoğraf koçu" uygulamaları ayar ve kompozisyon öğretir; filtre uygulamaları hazır görünüm satar. Kullanıcının kendi seçtiği referanstan canlı önizlemeli bir tarif çıkaran uygulama az. Premium'a geçişin en güçlü gerekçesi de bu özellik; bu yüzden ödeme ekranıyla (spec 07) aynı sürümde gelir.
+Rekabetteki asıl fark budur. "Yapay zekâ fotoğraf koçu" uygulamaları ayar ve kompozisyon öğretir; filtre uygulamaları hazır görünüm satar. Kullanıcının kendi seçtiği referanstan canlı önizlemeli bir tarif çıkaran uygulama az. Premium'a geçişin en güçlü gerekçesi de bu özellik. Özellik v1'de ücretsiz gelir; kota ve ödeme ekranı v2'de erişim hakkı soyutlamasının arkasına eklenir (bkz. "Bağımlılık ve plan sırası"; 2026-12-04'te güncellendi).
 
 **Aktarım kuralları (Constitution III):**
 - Renk ve ton havası her sahneye aktarılır.
@@ -167,7 +167,7 @@ Bu spec ürünün en riskli kısmıdır: tarif ve okuma, kullanıcının seçti�
 | Renk eşleştirmesi sahneyi örneğe yaklaştıramıyor | Ayarlar sınırlarında kalır; aşırı ayar yapılmaz | FR-010, uç durumlar "aşırı düzenlenmiş referans" |
 | Görüntü hiç okunamıyor (bozuk dosya, desteklenmeyen biçim) ya da görüntünün çoğu yazı | Bugün: örnek eklenmez, seçim ekranında "Bu fotoğrafı kullanamadım. Başka bir fotoğraf dene." yazar | uç durumlar "metin ağırlıklı görsel" |
 
-**Çelişki (açık soru 15):** Son satır kullanıcıya bir hata cümlesi gösteriyor. Constitution II'nin "hata gösterilmez" kuralıyla gerilim içinde, ama burada uygulamanın sessizce uygulayabileceği bir örnek yok. İnceleme belgesi (madde d) bu durumda "yakın hazır görünüme düşülsün" diyor. Ancak 2026-11-21'den beri hazır görünüm şeridi kullanıcıya gösterilmiyor (FR-007) ve beş hazır tarif yalnızca doğrulama referansı olarak kalıyor (spec 03). Hangisinin geçerli olacağı geliştiricinin kararı.
+**Karar (açık soru 15, 2026-12-04):** Son satırdaki bugünkü davranış kalır. Gerekçe aşağıdaki çelişki notunda. Not (karar öncesi): Son satır kullanıcıya bir hata cümlesi gösteriyor. Constitution II'nin "hata gösterilmez" kuralıyla gerilim içinde, ama burada uygulamanın sessizce uygulayabileceği bir örnek yok. İnceleme belgesi (madde d) bu durumda "yakın hazır görünüme düşülsün" diyor. Ancak 2026-11-21'den beri hazır görünüm şeridi kullanıcıya gösterilmiyor (FR-007) ve beş hazır tarif yalnızca doğrulama referansı olarak kalıyor (spec 03). Hangisinin geçerli olacağı geliştiricinin kararı.
 
 **Ölçüm:** Tablodaki her satır için bir test vardır (beyin satırları macOS'ta, kart ve seçim ekranı UI testinde). Hiçbir satırda uygulama çökmez ve kamera kullanılabilir kalır.
 
@@ -230,7 +230,7 @@ Spec 05'in kotası (Hikâye 5, FR-006) spec 07'nin ödeme ekranına, spec 07'nin
 ## Başarı kriterleri
 
 macOS'ta ölçülenler:
-- **SC-001:** iPhone 12'ye denk bir yükte, tek referansın tarife çevrilmesi ≤ 2 sn. (Telefonda da doğrulanır.)
+- **SC-001:** iPhone 15'e denk bir yükte, tek referansın tarife çevrilmesi ≤ 2 sn. (Telefonda da doğrulanır.)
 - **SC-002:** Hazır görünümlerin her biri için, o görünümün uygulandığı test karelerinden çıkarılan tarif, test setindeki nötr karelere uygulandığında, elle ayarlanmış asıl tarifin çıktısıyla ortalama ΔE2000 ≤ 5 farkla eşleşir.
 - **SC-003:** Instagram ekran görüntüsü test setinde (açık ve koyu tema, tekli ve atlıkarınca gönderi; en az 20 görüntü) fotoğraf bölgesi ≥ %95 oranında doğru ayıklanır. Ayıklanan bölge gerçek fotoğrafla ≥ %95 örtüşür.
 - **SC-004:** Ten ağırlıklı referanslardan çıkarılan tarifler, nötr bir kafe karesine uygulandığında, aynı referansın cilt ayırma kapalıyken çıkan tarifine göre belirgin şekilde daha az turuncu kayma üretir (eşik planda).
@@ -277,26 +277,26 @@ Kullanıcıyla ölçülenler:
 - [ ] Portre referansı ile kafe sahnesi
 - [ ] Kota dolumu ve ödeme ekranına geçiş
 - [ ] Uygulamayı silip yeniden kurduktan sonra kotanın korunması
-- [ ] Örneğin tarifi kartı (iPhone 12, iOS 18): yeni örnekte kart kendiliğinden açılıyor; ikona dokununca yeniden açılıyor; metin taşmıyor (Türkçe ve İngilizce, büyük yazı boyutu); okunamayan satır boş görünmüyor; kart açıkken kamera cümleleri görünmüyor
-- [ ] Örneğin ayarları (iPhone 12): kendi çektiğin bir fotoğrafta enstantane/diyafram/ISO, Fotoğraflar uygulamasının bilgi (ⓘ) ekranındakiyle aynı; ekran görüntüsünde çekim değerleri görünmüyor, yaklaşık değerler görünüyor; Türkçede ondalık virgül
+- [ ] Örneğin tarifi kartı (iPhone 15, iOS 18): yeni örnekte kart kendiliğinden açılıyor; ikona dokununca yeniden açılıyor; metin taşmıyor (Türkçe ve İngilizce, büyük yazı boyutu); okunamayan satır boş görünmüyor; kart açıkken kamera cümleleri görünmüyor
+- [ ] Örneğin ayarları (iPhone 15): kendi çektiğin bir fotoğrafta enstantane/diyafram/ISO, Fotoğraflar uygulamasının bilgi (ⓘ) ekranındakiyle aynı; ekran görüntüsünde çekim değerleri görünmüyor, yaklaşık değerler görünüyor; Türkçede ondalık virgül
 - [ ] Kartın yazdığı ışık maddesi, aynı örnekle kamerada çıkan ışık yönlendirmesiyle çelişmiyor
 - [ ] Özet (iPhone 17, Hikâye 9): Türkçe ve İngilizce özet üretiliyor mu (Türkçe desteği `supportsLocale` ile kontrol); Apple Intelligence kapalıyken kart özetsiz, hatasız açılıyor; uçak modunda özet yine üretiliyor (yalnızca cihazda çalıştığının kanıtı); büyük yazı boyutunda özet taşmıyor
 
 ## Açık sorular
 
-1. **Ekran görüntüsü test seti ve telif:** Ayıklamayı test etmek için başkalarının Instagram gönderilerinin ekran görüntüleri gerekir. Bunlar repoda tutulabilir mi? Öneri: yalnızca kendi hesabının ya da izin alınmış hesapların gönderileri.
+1. **Ekran görüntüsü test seti ve telif — kapandı (2026-12-04):** öneri aynen kabul: yalnızca kendi hesabının ya da izin alınmış hesapların gönderileri; repo herkese açık olduğu için bu görüntüler commit edilmeden önce görünürlük yeniden kontrol edilir. Soru: Ayıklamayı test etmek için başkalarının Instagram gönderilerinin ekran görüntüleri gerekir. Bunlar repoda tutulabilir mi? Öneri: yalnızca kendi hesabının ya da izin alınmış hesapların gönderileri.
 2. **Kullanıcıya ne söylenmeli?** Kullanıcının başkasının fotoğrafından görünüm çıkarması yasal açıdan sorun değil: fotoğraf kopyalanmıyor, yalnızca renk havası çıkarılıyor ve cihazdan çıkmıyor. Ama App Store incelemesinde ve pazarlama metninde "başkasının fotoğrafını taklit et" gibi bir dil kullanılmamalı. Pazarlama dili nasıl olacak?
 3. **Instagram dışı kaynaklar:** Pinterest/TikTok ekran görüntüleri v2 kapsamında mı?
 4. **Kota birimi:** "Haftada 3" takvim haftası mı (pazartesi sıfırlanır), yoksa kayan 7 gün mü? Öneri: kayan 7 gün, kullanıcıya "3 gün sonra yeni hakkın açılır" diye gösterilir.
 5. **Silme ve kota:** Silinen görünüm kotayı iade etmeli mi? Öneri: hayır, kötüye kullanımı önler.
 6. **Paylaşım:** Kullanıcı kendi çıkardığı tarifi bir arkadaşıyla paylaşabilmeli mi (dosya olarak, sunucusuz)? Bu sosyal bir özellik (kapsam dışı), ama tarif formatı buna hazır.
-7. **Cihazdaki dil modeliyle daha zengin anlatım (2026-11-23, bilerek ertelendi):** Apple'ın cihazdaki modeli (Foundation Models; iOS 26 ve sonrası, Apple Intelligence destekli cihazlar, iPhone 15 Pro ve sonrası) ışığı ve sahneyi daha zengin cümlelerle anlatabilir. Cihazda çalıştığı için Constitution I ile uyumludur. Ancak iOS 18 ve iPhone 12 desteği (Ek Kısıtlar) nedeniyle yalnızca kural tabanlı kartın **üzerine** isteğe bağlı bir katman olabilir; kart onsuz eksiksiz çalışmalıdır. Serbest metnin kısa ve doğru kalmasının nasıl garanti edileceği ayrıca konuşulacak. **2026-11-24:** Hikâye 9 taslağıyla kapsama alındı: model yalnızca ölçülenleri anlatır (FR-025), her özet deterministik denetimden geçer (FR-027).
+7. **Cihazdaki dil modeliyle daha zengin anlatım (2026-11-23, bilerek ertelendi):** Apple'ın cihazdaki modeli (Foundation Models; iOS 26 ve sonrası, Apple Intelligence destekli cihazlar, iPhone 15 Pro ve sonrası) ışığı ve sahneyi daha zengin cümlelerle anlatabilir. Cihazda çalıştığı için Constitution I ile uyumludur. Ancak iOS 18 ve iPhone 15 desteği (Ek Kısıtlar) nedeniyle yalnızca kural tabanlı kartın **üzerine** isteğe bağlı bir katman olabilir; kart onsuz eksiksiz çalışmalıdır. Serbest metnin kısa ve doğru kalmasının nasıl garanti edileceği ayrıca konuşulacak. **2026-11-24:** Hikâye 9 taslağıyla kapsama alındı: model yalnızca ölçülenleri anlatır (FR-025), her özet deterministik denetimden geçer (FR-027).
 8. **"Ayrıntılar" bölümü:** Hikâye 8 ile kapsama alındı (2026-11-23).
 9–11. Kapatıldı: bkz. Netleştirmeler 5–7 (2026-11-23).
 12. **Özetin başlığı (Hikâye 9, FR-030):** Varsayılan (2026-11-24): başlık "Kısaca" / "In short", altında küçük "Apple Intelligence ile yazıldı" / "Written with Apple Intelligence" notu. Geliştirici değiştirebilir.
 13. **Türkçe desteği:** Varsayılan (2026-11-24): özet yalnızca modelin desteklediği dillerde görünür (`supportsLocale`); desteklenmeyen dilde kart özetsizdir. iPhone 17'de Türkçe sonucu kontrol edilecek.
 14. **Ücretli sınır (Constitution VII):** Varsayılan (2026-11-24): ücretsiz; yine de erişim hakkı soyutlamasından (`exampleSummary`) sorulur.
-15. **Okunamayan görüntüde ne olur? (2026-12-04, docs/spec-inceleme.md d):** İnceleme iki şey öneriyor: (a) tarif güvenilir çıkarılamazsa kullanıcıya hata gösterilmesin, yakın hazır görünüme düşülsün; (b) bu özellik MVP'nin vaadini taşımasın, v2'ye kadar ürünü hazır görünümler ayakta tutsun. İkisi de README'nin 2026-11-21 yön değişikliğiyle çelişiyor: bu spec v1'in ana akışı ve hazır görünüm şeridi kullanıcıya gösterilmiyor. Seçenekler: (1) bugünkü gibi kısa bir cümleyle başka fotoğraf istemek; (2) görüntüyü sessizce reddedip seçim ekranında kalmak; (3) hazır tariflerden en yakınını sessizce kullanmak (şerit görünmez, ama kart neyi okuduğunu söyleyemez). Karar bekliyor.
+15. **Okunamayan görüntüde ne olur? (2026-12-04, docs/spec-inceleme.md d):** İnceleme iki şey öneriyor: (a) tarif güvenilir çıkarılamazsa kullanıcıya hata gösterilmesin, yakın hazır görünüme düşülsün; (b) bu özellik MVP'nin vaadini taşımasın, v2'ye kadar ürünü hazır görünümler ayakta tutsun. İkisi de README'nin 2026-11-21 yön değişikliğiyle çelişiyor: bu spec v1'in ana akışı ve hazır görünüm şeridi kullanıcıya gösterilmiyor. Seçenekler: (1) bugünkü gibi kısa bir cümleyle başka fotoğraf istemek; (2) görüntüyü sessizce reddedip seçim ekranında kalmak; (3) hazır tariflerden en yakınını sessizce kullanmak (şerit görünmez, ama kart neyi okuduğunu söyleyemez). **Kapandı (2026-12-04):** (1) seçildi. Okunamayan görüntüde uygulamanın sessizce uygulayabileceği bir örnek yoktur; (3) kartın "bu fotoğraf nasıl çekilmiş?" cevabını yanlış verir, (2) kullanıcıyı neden olmadığını bilmeden bırakır. Kısa cümle bir teknik hata değil, başka bir fotoğraf seçmeye davettir; Constitution II'nin "teknik kararı yapamadığında hata gösterme" kuralı, uygulamanın bir alternatif uygulayabildiği durumlar içindir. Spec 05 v1'in ana akışı olarak kalır; hiçbir özelliği daraltılmaz (geliştiricinin kararı).
 
 ## Constitution değişikliği
 

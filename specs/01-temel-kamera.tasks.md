@@ -41,4 +41,4 @@
 - [ ] Kesintiler (Kontrol Merkezi, uygulamadan çıkıp dönme, arama)
 - [ ] Instagram ve WhatsApp'a gönderme
 - [ ] Çekimden galeriye ≤ 2 sn (SC-002); 100 çekimde çökme yok (SC-004)
-- [ ] En düşük desteklenen cihazda (iPhone 12, iOS 18) tekrar
+- [ ] En düşük desteklenen cihazda (iPhone 15, iOS 18) tekrar
