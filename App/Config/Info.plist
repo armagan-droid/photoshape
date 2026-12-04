@@ -26,6 +26,9 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Only Apple's standard encryption (HTTPS for StoreKit); no export compliance question per build. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>PhotoshapeAppGroup</key>
 	<string>$(APP_GROUP)</string>
 	<key>PhotoshapePrivacyPolicyURL</key>
