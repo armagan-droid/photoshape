@@ -4,6 +4,8 @@
 >
 > **2026-11-21:** Örnek fotoğraf seçildiğinde karar, örneğin hedef parlaklığına ve sıcaklık eğilimine göre önyargı alır (FR-004, spec 05 FR-009). Açık soru 3 bu yönde kapandı: alan MVP'de kullanılır.
 >
+> **2026-12-04, tutarlılık geçişi (docs/spec-inceleme.md 5, a):** SC-001/SC-002 tek kare üzerinde ölçülebilir hale getirildi (FR-013); ölçüm ayrıntısı `02-akilli-pozlama.plan.md`'de. MVP kapsamının daraltılması önerisi açık soru 5 olarak eklendi.
+>
 > **2026-11-22 (cihaz denemesi):** Kullanıcı ışık ve pozlamanın ayarlandığını hissetmedi; ölçülen ayar çeyrek kademe kadardı. Bu yüzden: konuya göre ölçme ve parlak alan koruması önce gelir (FR-009), uygulama yaptığı ayarı sade bir cümleyle söyler (FR-010), önizlemeye basılı tutunca ayarsız görüntü gösterilir (FR-011, Constitution 1.3.0).
 
 ### Hikâye 7 — Ne yaptığını görür (P1, 2026-11-22)
@@ -88,6 +90,7 @@ Kullanıcı arkası pencereye dönük bir kahveyi çeker.
 - **FR-010 (2026-11-22):** Uygulama belirgin bir ayar yaptığında sade bir cümleyle söyler (Constitution II, 1.3.0): ışığın konuya göre ayarlandığı, parlak yerlerin korunduğu, renklerin örneğe benzetildiği. Cümle kısa süre görünür, aynı cümle en fazla 10 saniyede bir gelir, yönlendirme cümlesiyle aynı anda görünmez.
 - **FR-011 (2026-11-22):** Önizlemeye basılı tutunca renk eşleştirmesi ve parlaklık ayarı kaldırılmış görüntü gösterilir; bırakınca geri gelir. Çekilen fotoğrafı etkilemez.
 - **FR-012 (2026-11-22):** Elde titreme bulanıklığını önlemek için enstantane üst sınırı konur; yetmezse ışık hassasiyeti yükselir (FR-002 öncelik 1).
+- **FR-013 (2026-12-04):** Karar, kameraya uygulanacak hedef değerlerin yanında tek bir hareketsiz kare için ölçülebilir bir **düzeltme** de verir: yönü (aydınlat / karart / değişiklik gerekmez) ve miktarı (kademe, EV). Böylece SC-001 ve SC-002 canlı kamera olmadan, test setindeki kareler üzerinde ölçülür. Kare üzerindeki düzeltme ile canlı görüntüde uygulanan değer aynı karar fonksiyonundan gelir (FR-005).
 
 ## Temel varlıklar
 
@@ -98,8 +101,9 @@ Kullanıcı arkası pencereye dönük bir kahveyi çeker.
 ## Başarı kriterleri
 
 Beyin kriterleri macOS'ta test setinde ölçülür:
-- **SC-001:** `exposure = under` ve `exposure = over` etiketli karelerin ≥ %90'ında karar doğru yönde düzeltme önerir.
-- **SC-002:** `exposure = good` etiketli karelerin ≥ %85'inde önerilen düzeltme "değişiklik gerekmez" bandında kalır. Bant planda tanımlanır.
+- **SC-001:** `exposure = under` etiketli karelerin ≥ %90'ında FR-013 düzeltmesi "aydınlat", `exposure = over` karelerin ≥ %90'ında "karart" yönündedir. Ölçüm: her kare için kararın kare üzerindeki düzeltmesi (EV) okunur, işaretine bakılır; "değişiklik gerekmez" bandı içindeki düzeltme bu iki etikette hatalı sayılır.
+- **SC-002:** `exposure = good` etiketli karelerin ≥ %85'inde FR-013 düzeltmesi "değişiklik gerekmez" bandında kalır. Bandın başlangıç değeri ve nasıl ölçüldüğü `02-akilli-pozlama.plan.md`'de; band test setiyle ayarlanır, ayarlandıktan sonra yalnızca daraltılabilir (Constitution, Geliştirme Akışı 5).
+- **SC-001/SC-002 ortak:** Sonuç kaç kare üzerinde ölçüldüğüyle birlikte yazılır; bu setteki sonuç göstergedir (spec 00 "Kotalar ve kabul kriterlerinin gücü").
 - **SC-003:** `warm_indoor` ve `mixed` etiketli karelerde, kararla düzeltilmiş görüntünün `neutral_region` etiketiyle (spec 00) işaretli bölgesindeki renk kayması, düzeltilmemiş haline göre en az %50 azalır. Tamamen sıfırlanmaz (FR-003).
 - **SC-004:** `backlit` etiketli karelerde `subject_region` etiketiyle (spec 00) işaretli konu bölgesinin ortalama parlaklığı, iOS otomatiğinin verdiği sonuca göre artar ve konuda patlamış alan oluşmaz.
 - **SC-005:** Işık sinyali (`dim`, `backlit`, `mixed`), etiketli kareler üzerinde ≥ %80 doğrulukla doğru durumu bulur.
@@ -123,3 +127,5 @@ Telefonda (iPhone 12) ölçülenler:
 2. **Gece modu:** Loş ortamda iOS'un kendi gece modu üçüncü taraf uygulamalara açık değil. Birden fazla kareyi birleştirerek gürültü azaltmak MVP kapsamında mı, yoksa spec 06 (seri çekim) ile mi gelmeli? Öneri: spec 06.
 3. **Tarifin pozlamaya etkisi (FR-004):** MVP'de gerekli mi, yoksa tüm tarifler aynı temeli mi kullanmalı? Öneri: alan tanımlansın ama MVP tariflerinde boş kalsın.
 4. **SC-008 değerlendiricileri:** Kim olacak? Yakın çevreden 5 kişi yeterli mi?
+5. **MVP kapsamı (öneri, karar değil; 2026-12-04):** Asıl değer önerisi örneğe göre yönlendirme (spec 04) ve renk eşleştirmedir (spec 03/05). Bu spec iPhone'un kendi otomatik pozlamasına göre daha az fark yaratabilir. Öneri: MVP'de kapsamı daraltmak, örneğin yalnızca bir tarif ya da örnek uygulanırken ek düzeltme yapmak; örneksiz çekimde iOS otomatiğine bırakmak.
+   **Çelişki notu:** Bu öneri bugünkü durumla uyuşmuyor. 2026-11-22 cihaz denemesinden sonra bu spec bilerek güçlendirildi (FR-009..FR-012). Bunlar kodda var ve örneksiz çekimde de çalışıyor (konuya göre ölçme, parlak alan koruması, karışık ışıkta konuya göre beyaz dengesi). Daraltmak, uygulanmış davranışı kaldırmak demek. Karar geliştiricinin.

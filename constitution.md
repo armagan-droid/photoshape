@@ -148,12 +148,12 @@ Geliştirici, aynı anda GymSpot (Muay Thai için kamerayla eskiv ve form koçlu
   - III: Şablonlu ve şablonsuz tarif için kompozisyon aktarım kuralı netleştirildi; ışık tavsiyesinin kompozisyondan bağımsız olduğu yazıldı.
 - **1.1.1 (2026-11-21):**
   - I: Konum açık sorusu kapatıldı. Konum eklenmez ve "konumu ekle" ayarı sunulmaz. Kural değişmedi, yalnızca kesinleşti.
-- **1.3.0 (2026-11-22):**
-  - II: Çekim kontrollerine "önizlemeye basılı tutarak karşılaştırma" eklendi; "görünüm seçimi" örnek fotoğraf seçimi olarak güncellendi; uygulamanın yaptığı ayarı sade bir cümleyle söyleyebileceği yazıldı (cihaz denemesinde ayarların hissedilmediği geri bildirimi, spec 02).
-- **1.2.0 (2026-11-21):**
-  - II: Yönlendirmeye örneğin yarı saydam taslağı eklendi (spec 04, 2026-11-21 yön değişikliği). Yeni bir kontrol eklenmedi.
 - **1.1.2 (2026-11-21):**
   - II: "Görünüm gücü" kaydırıcısının değeri görünüm başına hatırlanır (spec 03 karar 3). Kontrol listesi değişmedi.
+- **1.2.0 (2026-11-21):**
+  - II: Yönlendirmeye örneğin yarı saydam taslağı eklendi (spec 04, 2026-11-21 yön değişikliği). Yeni bir kontrol eklenmedi.
+- **1.3.0 (2026-11-22):**
+  - II: Çekim kontrollerine "önizlemeye basılı tutarak karşılaştırma" eklendi; "görünüm seçimi" örnek fotoğraf seçimi olarak güncellendi; uygulamanın yaptığı ayarı sade bir cümleyle söyleyebileceği yazıldı (cihaz denemesinde ayarların hissedilmediği geri bildirimi, spec 02).
 - **2.0.0 (2026-11-23, MAJOR):**
   - II: Teknik sayı ve terim yasağı kaldırıldı (geliştiricinin kararı). İlkenin adı "Kullanıcı hiçbir teknik ayar görmez" iken "Kullanıcı hiçbir teknik ayar yapmaz" oldu. Çekim kontrolleri kapalı listesi değişmedi: değerler gösterilebilir, ama kullanıcıya ayarlatılmaz. Yönlendirme cümlelerinin kelime sınırı (VI) aynen geçerli. Kameranın gerçek değerlerini gösteren bir "Ayrıntılar" bölümü artık ilkeye aykırı değil; ama kendi spec'i yazılmadan eklenmez.
   - II: "Örneğin tarifi kartı" bir bilgi ve eylem öğesi olarak eklendi (spec 05 Hikâye 7). **Gerekçe:** Uygulama örnekten parlaklığı, rengi, ışığı ve konuyu zaten çıkarıp kamerayı buna göre ayarlıyor, ama kullanıcı bunu görmüyor; cihaz denemesinde ayarlar hissedilmedi (spec 02, 2026-11-22). "Bu fotoğraf nasıl çekilmiş?" sorusunun cevabı ürünün asıl değeridir. Kart çekimi değiştirmediği için çekim kontrolleri listesi değişmedi.
@@ -164,9 +164,19 @@ Geliştirici, aynı anda GymSpot (Muay Thai için kamerayla eskiv ve form koçlu
   - V: Doğal dil anlatımı için Foundation Models; iOS 18 ve desteklemeyen cihazlarda özellik yoktur.
   - **Gerekçe:** Örneğin tarifi kartı (spec 05 Hikâye 9) desteklenen cihazlarda ölçülenleri daha doğal bir dille anlatabilir. Model cihazda çalıştığı için I ihlal edilmez; karar vermediği ve çıktısı denetlendiği için IV'ün test edilebilirlik şartı korunur. Geliştiricinin onayı: 2026-11-24.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-11-24
+- **2.1.1 (2026-12-04, PATCH):**
+  - Kapatılan açık sorular tek yerde toplandı ("Açık sorular" altında): konum (1.1.1) ve görünüm gücünün hatırlanması (1.1.2). Diğer belgeler bu kayda atıf yapar (docs/spec-inceleme.md 12).
+  - Değişiklik geçmişi sürüm sırasına konuldu (1.1.2, 1.2.0 ve 1.3.0 yer değiştirmişti). Kural değişmedi.
+
+**Version**: 2.1.1 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-04
 
 ## Açık sorular
+
+**Kapatılanlar (tek kayıt yeri):**
+- Konum: kaydedilen fotoğrafa konum eklenmez, açan bir ayar yoktur (1.1.1; I). Spec 01 FR-006 buna atıf yapar.
+- Görünüm gücünün hatırlanması: görünüm başına hatırlanır (1.1.2; spec 03 karar 3). 2026-11-21'den beri kaydırıcı kullanıcıya gösterilmiyor.
+
+**Açık olanlar:**
 
 1. Statik paket indirmede bile bir IP adresi kaçınılmaz olarak sunucuya ulaşır. Gizlilik metninde bu nasıl ifade edilecek? (Apple'ın barındırması seçilirse soru büyük ölçüde ortadan kalkar.)
 2. Uygulama boyutu için bir üst sınır koymak istiyor musun? Türkiye'de hücresel indirmede boyut önemli olabilir. Öneri: ilk sürüm 50 MB altında.

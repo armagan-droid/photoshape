@@ -15,6 +15,8 @@
 >
 > **2026-11-25, yerleşim:** Kartta asıl işe yarayan "Böyle çek" maddeleri ve "Çekime başla" kaydırmadan görünmüyordu; örnek kamera ekranında yalnızca yazılı bir kapsüldü. "Yerleşim" bölümü eklendi; Hikâye 0.2 Örneklerim düğmesiyle güncellendi.
 >
+> **2026-12-04, tutarlılık geçişi (docs/spec-inceleme.md 8, d):** "Başarısızlık davranışı" bölümü eklendi. Bugünkü davranış yazıldı; incelemenin önerdiği "yakın hazır görünüme düşme" ve "bu özellik MVP vaadini taşımaz" notları README'nin 2026-11-21 yön değişikliğiyle çeliştiği için açık soru 15 olarak işaretlendi. Spec 07 ile karşılıklı bağımlılık için plan sırası yazıldı ("Bağımlılık ve plan sırası").
+>
 > **2026-11-24, cihazdaki dil modeliyle özet (Hikâye 9):** Açık soru 7 kapsama alındı. Test cihazı iPhone 17 (Apple Intelligence destekli). Kart, destekleyen cihazlarda en üstte örneği 2–3 cümleyle anlatan bir özet gösterir. Özet yalnızca uygulamanın ölçtüklerini anlatır; satırlar ve "Böyle çek" maddeleri bugünkü gibi kural tabanlı kalır. FR-024..FR-031, SC-018..SC-022 eklendi. Constitution 2.1.0 ile onaylandı (2026-11-24).
 
 ## Ne ve neden
@@ -152,6 +154,27 @@ Model **yeni bilgi üretmez, yalnızca anlatır.** Girdisi uygulamanın okuması
 - **Karanlık mod:** Instagram koyu ve açık temalarının her ikisinde de arayüz ayıklama çalışır.
 - **Diğer uygulamalar:** Pinterest, TikTok ya da başka bir uygulamanın ekran görüntüsünde arayüz ayıklama "en iyi çaba" düzeyindedir. [NEEDS CLARIFICATION: açık soru 3]
 
+## Başarısızlık davranışı (2026-12-04)
+
+Bu spec ürünün en riskli kısmıdır: tarif ve okuma, kullanıcının seçtiği herhangi bir görüntüden çıkarılır. Kural Constitution II'dir: uygulamanın teknik olarak yapamadığı bir şey kullanıcıya hata olarak gösterilmez; uygulama sessizce en iyi alternatifi uygular.
+
+| Durum | Davranış | Nereden |
+|---|---|---|
+| Bir okuma güvenilir değil (açı belirsiz, konu yok, ışık yönü belirsiz) | O satır kartta gösterilmez; o okumaya bağlı yönlendirme verilmez. Hata ya da "bilinmiyor" yazılmaz | Hikâye 7.3 |
+| Kamera bilgisi yok (ekran görüntüsü) | Yalnızca görüntüden okunan yaklaşık değerler | Hikâye 8, Netleştirme 5 |
+| Ekran görüntüsünde fotoğraf bölgesi bulunamıyor | Görüntünün tamamı kullanılır | Hikâye 2, FR-003 |
+| Dil modeli yok ya da özet denetimden geçmiyor | Kart özetsiz, eksiksiz | Hikâye 9.2, 9.3 |
+| Renk eşleştirmesi sahneyi örneğe yaklaştıramıyor | Ayarlar sınırlarında kalır; aşırı ayar yapılmaz | FR-010, uç durumlar "aşırı düzenlenmiş referans" |
+| Görüntü hiç okunamıyor (bozuk dosya, desteklenmeyen biçim) ya da görüntünün çoğu yazı | Bugün: örnek eklenmez, seçim ekranında "Bu fotoğrafı kullanamadım. Başka bir fotoğraf dene." yazar | uç durumlar "metin ağırlıklı görsel" |
+
+**Çelişki (açık soru 15):** Son satır kullanıcıya bir hata cümlesi gösteriyor. Constitution II'nin "hata gösterilmez" kuralıyla gerilim içinde, ama burada uygulamanın sessizce uygulayabileceği bir örnek yok. İnceleme belgesi (madde d) bu durumda "yakın hazır görünüme düşülsün" diyor. Ancak 2026-11-21'den beri hazır görünüm şeridi kullanıcıya gösterilmiyor (FR-007) ve beş hazır tarif yalnızca doğrulama referansı olarak kalıyor (spec 03). Hangisinin geçerli olacağı geliştiricinin kararı.
+
+**Ölçüm:** Tablodaki her satır için bir test vardır (beyin satırları macOS'ta, kart ve seçim ekranı UI testinde). Hiçbir satırda uygulama çökmez ve kamera kullanılabilir kalır.
+
+## Bağımlılık ve plan sırası (2026-12-04, docs/spec-inceleme.md 8)
+
+Spec 05'in kotası (Hikâye 5, FR-006) spec 07'nin ödeme ekranına, spec 07'nin ödeme ekranı spec 05'in kotasına bağlıdır. Döngüyü kırmak için planda önce **erişim hakkı (07b)** gelir: tek bir `Entitlements` soyutlaması, MVP'de "her şey açık" yanıtıyla (Constitution VII). Spec 05 yalnızca bu soyutlamayı sorar; kota ve ödeme ekranı sonra soyutlamanın arkasına eklenir. **Durum:** bu sırayla uygulandı (AccessKit, `Entitlements`; ödeme `PAYWALL_ENABLED = NO` ile kapalı).
+
 ## Fonksiyonel gereksinimler
 
 - **FR-001:** Tarif çıkarma bir beyin modülüdür: girdi referans görüntü, çıktı `LookRecipe` (spec 03 formatı, `source = userReference`). macOS'ta test edilebilir.
@@ -273,6 +296,7 @@ Kullanıcıyla ölçülenler:
 12. **Özetin başlığı (Hikâye 9, FR-030):** Varsayılan (2026-11-24): başlık "Kısaca" / "In short", altında küçük "Apple Intelligence ile yazıldı" / "Written with Apple Intelligence" notu. Geliştirici değiştirebilir.
 13. **Türkçe desteği:** Varsayılan (2026-11-24): özet yalnızca modelin desteklediği dillerde görünür (`supportsLocale`); desteklenmeyen dilde kart özetsizdir. iPhone 17'de Türkçe sonucu kontrol edilecek.
 14. **Ücretli sınır (Constitution VII):** Varsayılan (2026-11-24): ücretsiz; yine de erişim hakkı soyutlamasından (`exampleSummary`) sorulur.
+15. **Okunamayan görüntüde ne olur? (2026-12-04, docs/spec-inceleme.md d):** İnceleme iki şey öneriyor: (a) tarif güvenilir çıkarılamazsa kullanıcıya hata gösterilmesin, yakın hazır görünüme düşülsün; (b) bu özellik MVP'nin vaadini taşımasın, v2'ye kadar ürünü hazır görünümler ayakta tutsun. İkisi de README'nin 2026-11-21 yön değişikliğiyle çelişiyor: bu spec v1'in ana akışı ve hazır görünüm şeridi kullanıcıya gösterilmiyor. Seçenekler: (1) bugünkü gibi kısa bir cümleyle başka fotoğraf istemek; (2) görüntüyü sessizce reddedip seçim ekranında kalmak; (3) hazır tariflerden en yakınını sessizce kullanmak (şerit görünmez, ama kart neyi okuduğunu söyleyemez). Karar bekliyor.
 
 ## Constitution değişikliği
 

@@ -1,12 +1,13 @@
-# Spec paketi incelemesi — 2026-11-20
+# Spec paketi incelemesi — 2026-11-20 (durum: 2026-12-04)
 
 `/speckit.clarify` öncesi tutarlılık kontrolü. Her madde, kapatıldığında ilgili spec'e ya da constitution'a işlenmelidir.
 
-## Ortam
+## Ortam (güncel: 2026-12-04)
 
-- **Spec Kit CLI kurulu değil.** `.specify/` dizini de yok. Spec 00 için plan ve görevler elle yazıldı (`specs/00-test-seti.plan.md`, `.tasks.md`).
-- **Xcode 27.2 kuruldu** (2026-11-20). iOS simülatör bileşenleri henüz yok: `sudo xcodebuild -runFirstLaunch` ve `xcodebuild -downloadPlatform iOS` gerekli. `scripts/test.sh` hem Xcode hem Command Line Tools ile çalışır.
-- **git-lfs kuruldu** ve bu depo için etkin. Repo herkese açık (PUBLIC). `TestSet/` altına kare commit etmeden önce görünürlük kararı verilmeli.
+- **Spec Kit CLI kurulu değil**, `.specify/` dizini yok. Plan ve görev dosyaları elle yazılıyor (`specs/*.plan.md`, `*.tasks.md`).
+- **Xcode 27.2 kurulu ve çalışıyor.** iOS simülatörleri kurulu; UI testleri iPhone 17 simülatöründe `scripts/test-app.sh` ile çalışıyor. Spec 01 Xcode'a takılı değil: uygulandı ve gerçek cihazda (iPhone 17) çalıştırıldı. (2026-11-20 notundaki "simülatör bileşenleri yok" durumu kapandı.)
+- **Test cihazı iPhone 17.** Constitution'daki "iPhone 12'de ölçülür" kuralları bu cihazla ölçülemiyor (çelişki K5).
+- **git-lfs kurulu** ve bu depo için etkin. Repo herkese açık (PUBLIC). `TestSet/` altına kare commit etmeden önce görünürlük kararı verilmeli. Test seti hâlâ boş.
 
 ## Kapatılanlar (2026-11-20)
 
@@ -35,3 +36,37 @@
 10. Spec 00'da `id` alanı dosya adıyla aynı olduğu için gereksiz. Tutuldu ve doğrulama aracı tutarlılığını denetliyor.
 11. Spec 01 FR-001 ve spec 03 FR-006 birlikte okununca uygulama kamerayla açılıyor ve görünüm şeridi aynı ekranda. Tutarlı.
 12. Konum (Constitution açık soru 1) ile görünüm gücünün hatırlanması (Constitution açık soru 2 = spec 03 açık soru 3) iki yerde soruluyor. Tek yerde kapatılmalı.
+
+## Durum (2026-12-04, tutarlılık geçişi)
+
+| Madde | Durum | Nerede işlendi |
+|---|---|---|
+| 1 Constitution III ↔ spec 04 uyuşmazlık | **Kapandı** (2026-11-20) | Constitution III (1.1.0) iki kol; spec 04 FR-005, Hikâye 4, açık soru 1. 2026-12-04'te hizası yeniden doğrulandı, değişiklik gerekmedi |
+| 2 Constitution II kontrol listesinin kapsamı | **Kapandı** (2026-11-20) | Constitution II (1.1.0): etkiye göre ayrım. Bkz. çelişki K1 |
+| 3 Spec 03 "v3+" → "v4" | **Kapandı** (2026-11-20) | `specs/03-hazir-gorunumler.md` satır 24 |
+| 4 Bölge etiketleri | **Kapandı** (2026-11-20) | Spec 00 tablo + "Bölge etiketleri"; spec 02 SC-003/004; TestSetKit (00 tasks T9–T14). Bkz. K8 |
+| 5 Spec 02 SC-001/002 ölçülebilirlik | **Kapandı** | Spec 02 FR-013, SC-001/002; `specs/02-akilli-pozlama.plan.md`; 02 tasks. Bandın başlangıç değeri (0,3 EV) planda, test setiyle ayarlanacak |
+| 6 Spec 04 SC-002 yalnız kompozisyon çiftleri | **Kapandı**, sayı açık | Spec 04 SC-002; spec 00 "Çift türleri", SC-004; 00 tasks T16–T17. Kaç kompozisyon çifti: spec 00 açık soru 6 |
+| 7 Eğitim / test ayrımı | **Kısmen kapandı** | Spec 04 FR-010, açık soru 4; spec 00 `split` önerisi ve açık soru 5; 00 tasks T18 (karara bağlı) |
+| 8 Spec 05 ↔ 07 bağımlılık | **Kapandı** | Spec 05 "Bağımlılık ve plan sırası"; spec 07 başlık notu. Bu sırayla uygulanmıştı |
+| 9 Spec 05/06 etiket genişlemeleri | **Kapandı**, ekran görüntüsü alanları açık | Spec 00 "Sürümlere göre genişlemeler"; spec 06 açık soru 4 kapandı; ekran görüntüsü seti spec 00 açık soru 7, 00 tasks T19 |
+| 10 Spec 00 `id` alanı | **Kapandı** (2026-11-20, tutuldu) | — |
+| 11 Spec 01 FR-001 ↔ spec 03 FR-006 | **Kapandı** (tutarlı; şerit 2026-11-21'den beri yok) | — |
+| 12 Konum ve görünüm gücü tek yerde | **Kapandı** | Constitution 2.1.1 "Açık sorular → Kapatılanlar"; spec 03 karar 3 atfı düzeltildi; spec 01 FR-006 zaten Constitution I'e atıf yapıyor |
+| a Spec 02 MVP kapsamını daraltma | **Açık** (öneri, karar değil) | Spec 02 açık soru 5. Bkz. K3 |
+| b Spec 04 ilk dilim | **Kapandı** | Spec 04 "İlk dilim" (spec 01 bağımlılıkları dahil) |
+| c Test seti boyutu | **Kapandı** | Spec 00 "Kotalar ve kabul kriterlerinin gücü", SC-002; spec 02 SC-001/002 ortak not |
+| d Spec 05 başarısızlık davranışı | **Kısmen kapandı** | Spec 05 "Başarısızlık davranışı"; "hazır görünüme düşme" ve "MVP vaadini taşımaz" spec 05 açık soru 15. Bkz. K2 |
+| e Ortam | **Kapandı** | Bu belgenin "Ortam" bölümü. Bkz. K6 |
+
+## Çelişkiler (2026-12-04 geçişinde bulundu; sessizce seçilmedi)
+
+- **K1 — Constitution II'nin kapsamı.** 2026-12-04 görev listesi listenin "yalnızca çekim ekranındaki kamera kontrolleri" için geçerli olmasını istiyor. 1.1.0'da bilerek başka bir ayrım seçildi: ekrana göre değil etkiye göre ("hangi ekranda olursa olsun"). Ekrana göre bir sınır, başka bir ekrandaki kalıcı bir çekim ayarını (ör. "yönlendirmeleri kapat") listenin dışına çıkarırdı. İstenen sonuç (son çekim önizlemesi, Paylaş, yeniden adlandır/sil, diğer kareler, Instagram'a gönder, ödeme ve geri yükleme listenin dışında) bugünkü metinle zaten sağlanıyor. Metin değiştirilmedi.
+- **K2 — Spec 05'in yeri.** Madde d spec 05'i "v2, MVP vaadini taşımayan, en riskli kısım" olarak tarif ediyor ve başarısızlıkta "yakın hazır görünüme düşülsün" diyor. README'nin 2026-11-21 yön değişikliğinden beri spec 05 v1'in ana akışı ve hazır görünüm şeridi kullanıcıya gösterilmiyor (spec 03, spec 05 FR-007). Bugünkü davranış spec 05 "Başarısızlık davranışı"na yazıldı, karar açık soru 15'te.
+- **K3 — Spec 02'nin kapsamı.** Madde a MVP'de daraltmayı öneriyor. 2026-11-22 cihaz denemesinden sonra spec 02 bilerek güçlendirildi ve kodda örneksiz çekimde de çalışıyor. Açık soru olarak yazıldı.
+- **K4 — README yol haritası ile kod.** README spec 06'yı v3'e, spec 07'yi v2'ye koyuyor; ikisi de bu dalda uygulanmış (spec 07'de ödeme `PAYWALL_ENABLED = NO` ile kapalı). Spec 08 README'de yok. Spec 06 başlığı da hâlâ "v3" diyor. README bu geçişin dosya kapsamı dışında olduğu için değiştirilmedi.
+- **K5 — Ölçüm cihazı.** Constitution (Ek Kısıtlar, Geliştirme Akışı 4) ve birçok spec "iPhone 12'de ölçülür" diyor. Elde iPhone 12 yok; test cihazı iPhone 17 (spec 05 Hikâye 9 zaten iPhone 17 diyor). En düşük desteklenen cihazda ölçüm şartı karşılanamıyor. Constitution değişikliği gerekebilir; karar geliştiricinin.
+- **K6 — "Xcode kurulu değil" varsayımı.** Görev listesindeki madde e, spec 01'in Xcode'a takılı olduğunu söylüyor. Xcode 27.2 kurulu, spec 01 uygulandı ve cihazda çalışıyor. "Ortam" bölümü buna göre yazıldı.
+- **K7 — Madde 1'in adı.** Görev listesi kararı "öneri (b)" olarak anıyor; bu belge ve spec 04 aynı kuralı "(a) + ikinci kol" olarak anıyor. İçerik aynı (şablon yoksa sahnenin varsayılanı, şablon varsa ve uyuşmuyorsa ipuçları kapanır). Değişiklik gerekmedi.
+- **K8 — TestSetKit.** Görev listesi bölge etiketleri için TestSetKit'e dokunulmamasını ve kod görevlerinin eklenmesini istiyor; bölge etiketlerinin kodu 2026-11-20'de yazılmıştı (00 tasks T9–T14, işaretli). Yeni kod görevleri yalnızca bu geçişin yeni maddeleri için eklendi (T16–T20).
+- **K9 — Spec 05 başlığı ve "Ne ve neden".** Başlık hâlâ "Referans ekran görüntüsünden görünüm tarifi çıkarma"; "Ne ve neden" özelliğin "ödeme ekranıyla aynı sürümde" geldiğini söylüyor. Başlık notu ise spec'in v1 ana akışı olduğunu söylüyor. Metin, K2'nin kararı verilince birlikte güncellenmeli.

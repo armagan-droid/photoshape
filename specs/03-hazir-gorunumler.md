@@ -149,7 +149,7 @@ Kullanıcıyla ölçülenler:
 
 1. **Örnek görsel lisansı:** (a) Fotoğrafçıdan satın alınır. Sözleşme tamamlanana kadar lisans kaydı olan yer tutucu görseller kullanılır ("kendi üretimimiz" lisansıyla). Yer tutucularla App Store'a çıkılmaz.
 2. **Canlı önizlemede bulanıklık:** Derinlik verisi varsa önizlemede yaklaşık olarak gösterilir, böylece "gördüğün = çektiğin" korunur. Performans bütçesi (SC-004, ≥ 30 kare/sn) bozulursa önce önizlemedeki bulanıklığın çözünürlüğü düşürülür. Önizlemede bulanıklık hiç gösterilemiyorsa, bulanıklık isteyen görünümler MVP'den çıkarılır; kayıtta tek başına bulanıklık yapılmaz.
-3. **Görünüm gücünün hatırlanması:** Görünüm başına hatırlanır. Constitution açık soru 1 bu kararla kapandı (1.1.2).
+3. **Görünüm gücünün hatırlanması:** Görünüm başına hatırlanır. Tek kayıt yeri Constitution değişiklik geçmişidir (1.1.2; o zamanki numarasıyla Constitution açık soru 2). 2026-11-21'den beri kaydırıcı kullanıcıya gösterilmiyor, bu yüzden karar şu an etkisiz.
 4. **"Doğal" seçeneğinin konumu:** Şeridin başında (Hikâye 1.2).
 5. **Uygulama içinde yeniden düzenleme:** Kapsam dışı. Gerekçe spec 01 FR-012 ile aynıdır: tam kütüphane izni gerektirir.
 6. **MVP görünüm listesi:** Beş görünüm: aydınlık-havadar, sıcak-kahve tonlu, kontrastlı-koyu, soluk film, canlı. Adlar ve son ayarlar tarifler hazırlanırken belirlenir.

@@ -76,4 +76,4 @@ iPhone 12'de ölçülenler:
 1. **Seri çekim kararı:** Her çekim seri mi olmalı (en basiti; depolama ve pil maliyeti var), yoksa uygulama sahneye göre mi karar vermeli? Öneri: hareket ya da yüz varsa seri, hareketsiz yemekte tek kare.
 2. **Seçim değişikliği:** "Diğer kareler"den seçim galerideki fotoğrafın yerine mi geçmeli (bu, galeride düzenleme izni gerektirir), yoksa ikinci bir fotoğraf olarak mı eklenmeli?
 3. **Göz değerlendirmesi:** Vision'ın yüz noktaları göz kapalılığını doğrudan vermiyor; göz noktalarından türetilmesi gerekebilir. Doğruluk yetersiz kalırsa bu, Constitution V kapsamında belgelenmiş bir boşluk sayılır mı?
-4. **Test seti genişlemesi:** Seri çekim etiketleri için spec 00'a hangi alanlar eklenmeli? Öneri: `burst_id`, kare başına `sharpness` ve `eyes_closed_count`.
+4. **Test seti genişlemesi — kapandı:** Öneri aynen uygulandı: `burst_id` ve `eyes_closed_count` spec 00 şemasında isteğe bağlı alanlar (2026-11-25); `sharpness` zaten her karede zorunlu. Spec 00 "Sürümlere göre genişlemeler" tablosuna işlendi (2026-12-04).

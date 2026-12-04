@@ -6,6 +6,25 @@
 >
 > **2026-11-21, kapsam genişledi (README "Öncelik"):** Bu spec artık v1'in merkezi. Kafe/yemek bölümleri "kişisiz konu" durumunu tanımlar. Aşağıdaki **"Kişi ve poz"** ve **"Taslak"** bölümleri eklendi. Örnekte kişi varsa poz yönlendirmesi, yoksa konu kompozisyonu kullanılır; uygulama bunu kendisi anlar.
 
+> **2026-12-04, tutarlılık geçişi (docs/spec-inceleme.md 1, 6, 7, b):** FR-005 Constitution III ile hizalı olduğu doğrulandı (değişiklik gerekmedi). SC-002 yalnızca kompozisyon çiftlerini sayar. Eğitim ve test verisinin ayrılığı FR-010 olarak yazıldı. "İlk dilim" bölümü eklendi.
+
+## İlk dilim (2026-12-04)
+
+Uygulanabilir en küçük dilim, makine öğrenmesi olmadan:
+- yalnızca `food_top_down` sahnesi,
+- yalnızca "telefonu düz tut" yönlendirmesi (Hikâye 1),
+- cihazın hareket sensörüyle (yerçekimi vektöründen eğim), sahne sınıflandırıcısı olmadan: dilimde sahne, seçili örneğin açısından (`top_down`) ya da tarifin şablonundan gelir.
+
+**Kabul:** SC-005 (±2° içinde "hazır") telefonda; eğim hesabı ve yönlendirme kuralı macOS'ta sentetik yerçekimi vektörleriyle (%100 doğru yön, eşikte titremez, SC-004).
+
+**Spec 01'e bağımlılıklar:**
+- canlı önizleme ve 4:5 çerçeve (spec 01 Hikâye 1),
+- tek cümle ve ok gösterimi için önizleme üstü katman,
+- `GuidanceInstruction` yapısı (FrameKit, `docs/ortak-kamera-paketi.md`),
+- hareket sensörü verisinin değer tipi olarak beyne verilmesi (Constitution IV); sensör yoksa ipucu gösterilmez (uç durumlar).
+
+Spec 01 bu dilim için yeni bir şey gerektirmez; bugünkü uygulamada hepsi var. **Durum (2026-12-04):** dilim ve ötesi uygulandı (`CompositionKit.PhoneTilt`, örneğin açısına göre "telefonu düz tut / eğ / dik tut"); cihazda eşik denemesi elle test listesinde.
+
 ## Kişi ve poz (2026-11-21)
 
 ### Hikâye K1 — Örnekteki gibi kadraj (P1)
@@ -137,6 +156,7 @@ Kompozisyon ipuçları yalnızca sahne türü uyuşuyorsa verilir (Constitution 
 - **FR-007:** Yönlendirme cümleleri en fazla 6 kelimedir ve iki dildedir (Constitution VI). Teknik terim kullanılmaması tercihtir (Constitution 2.0.0).
 - **FR-008:** İpuçlarının görünme ve kaybolma kuralları (en az süre, tek ipucu, ısrar etmeme) davranış olarak test edilebilir. Zaman ve kare akışı benzetilebilir olmalıdır.
 - **FR-009:** Yönlendirme sırasında canlı önizleme 30 kare/sn'nin altına düşmez.
+- **FR-010 (2026-12-04):** Sahne sınıflandırıcısı bir model eğitilerek yapılırsa (ör. Create ML), eğitimde kullanılan hiçbir kare SC-001'in ölçümüne girmez. Ayrımın nasıl tutulacağı (aynı sette `split` alanı ya da ayrı set) spec 00 açık soru 5'tedir. Vision'ın hazır sınıflandırması ya da kural tabanlı bir çözüm kullanılırsa bu gereksinim boşta kalır.
 
 ## Temel varlıklar
 
@@ -150,7 +170,7 @@ Kompozisyon ipuçları yalnızca sahne türü uyuşuyorsa verilir (Constitution 
 
 macOS'ta, test setinde ölçülenler:
 - **SC-001:** Sahne türü sınıflandırması, `other` dışındaki etiketli karelerde ≥ %85 doğruluk sağlar.
-- **SC-002:** Kompozisyon puanı, `pair_id` ile eşlenmiş iyi/kötü çiftlerde iyi kareye ≥ %80 oranında daha yüksek puan verir.
+- **SC-002:** Kompozisyon puanı, **kompozisyon çiftlerinde** (spec 00 "Çift türleri": aynı `pair_id` içinde `composition = good` ve `bad` kare) iyi kareye ≥ %80 oranında daha yüksek puan verir. Yalnızca pozlama çifti olan gruplar sayılmaz. Sonuç kaç çift üzerinde ölçüldüğüyle birlikte yazılır; kompozisyon çifti sayısı spec 00 açık soru 6'ya bağlıdır.
 - **SC-003:** `composition = bad` karelerde üretilen tek öneri, etiketteki `composition_issue` ile ≥ %70 oranında eşleşir.
 - **SC-004:** Benzetilmiş kare akışında, sınır değerde dalgalanan sahnede ipucu 1 saniyeden kısa sürede yanıp sönmez (0 ihlal).
 
@@ -175,4 +195,4 @@ Kullanıcıyla ölçülenler:
 1. **Uyuşmazlık davranışı — karar verildi (2026-11-20):** Şablonlu tarifte sahne uyuşmazsa ipuçları kapanır (seçenek a). Şablonsuz tarifte sahnenin varsayılan şablonu kullanılır. Kural Constitution III'e (v1.1.0) yazıldı. MVP hazır görünümlerinin şablon taşıyıp taşımayacağına tarifler ayarlanırken karar verilecek. Şablon taşırlarsa, uyuşmayan sahnelerde kompozisyon ipucu vermezler.
 2. **Kullanıcının ipuçlarını kapatması:** İpuçlarını tamamen kapatmak için bir seçenek olsun mu? Kamera ekranının davranışını değiştiren kalıcı bir ayar olduğu için çekim kontrolleri grubuna girer; eklenirse constitution değişikliği gerekir (Constitution II, v1.1.0).
 3. **Lens önerisi:** Uygulama kullanıcıya lens değiştirmesini önermeli mi ("normal'e geç"), yoksa lensi kendisi mi değiştirmeli? Kendisi değiştirmesi kafa karıştırıcı olabilir.
-4. **Sınıflandırıcı kaynağı:** Vision'ın hazır görüntü sınıflandırması `drink_closeup` / `food_angled` ayrımını yapmaya yetmeyebilir. Yerli bir çözümle (Create ML ile eğitilmiş küçük bir model) mi gidilecek? Eğitim verisi test setinden ayrı olmalı. Bu, ikinci bir fotoğraf seti gerektirir mi?
+4. **Sınıflandırıcı kaynağı:** Vision'ın hazır görüntü sınıflandırması `drink_closeup` / `food_angled` ayrımını yapmaya yetmeyebilir. Yerli bir çözümle (Create ML ile eğitilmiş küçük bir model) mi gidilecek? **Kısmen kapandı (2026-12-04):** eğitim ve test verisi ayrı olmalı (FR-010). Açık kalan: sınıflandırıcının kaynağı ve ayrımın biçimi (spec 00 açık soru 5). Not: bugünkü uygulamada sahne, örneğin okunan açısından ve konusundan geliyor; ayrı bir sahne sınıflandırıcısı henüz yok.

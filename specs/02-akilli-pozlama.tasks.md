@@ -19,3 +19,7 @@
 - [ ] Karışık ışık cihazda: pencere + lamba masasında konu değişince geçiş yumuşak mı; turuncu yemek "gri yüzey" sayılıyor mu (a* sınırı 10)
 - [ ] Test setinde SC-001…SC-005 ölçümü (spec 00 kareleri gerekli)
 - [ ] Ters ışık / loş cihaz denemeleri (SC-004, SC-007), kör karşılaştırma (SC-008)
+
+## Tutarlılık geçişi (2026-12-04)
+
+- [ ] SC-001/SC-002 test seti ölçümü, `02-akilli-pozlama.plan.md`'deki yöntemle (FR-013): işaret denetimi, 0,3 EV başlangıç bandı, "n karenin k'sı" raporu; set boşken atlanır.
