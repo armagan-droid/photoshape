@@ -7,7 +7,7 @@
 > - "Yeniden çektim" paylaşımları ayrı bir içerik türü; insanlar örneğe ne kadar yaklaştıklarını görmek istiyor.
 > - Rakiplerde övülen tek şey taslağın kadrajı oturtmaya yardım etmesi; uygulamanın kendine ait görsel kimliği yok.
 >
-> Fotoğrafı arkadaşın çektiği mod (tuvalde 2 ve 4) kamera ekranının davranışını değiştirdiği için Constitution değişikliği ister; ayrı önerildi (bu spec'in sonunda) ve onaylanana kadar kapsam dışıdır.
+> **2026-12-04:** Fotoğrafı arkadaşın çektiği mod (tuvalde 2 ve 4) geliştiricinin kararıyla kaldırıldı; kapsam dışıdır. Constitution değişikliği önerisi geri çekildi.
 
 ## Kullanıcı senaryoları
 
@@ -72,12 +72,3 @@ Deklanşörün çevresindeki halka, kare örneğe yaklaştıkça dolar.
 - [ ] iPhone 17: ekran görüntüsünden ve Fotoğraflar'dan paylaşım; Instagram bağlantısı paylaşınca açıklama cümlesi
 - [ ] Benzerlik halkası gerçek sahnede titriyor mu, "hazır" ile tutarlı mı
 - [ ] Yan yana görünüm dikey ve yatay örnekte doğru oranda mı
-
-## Constitution değişikliği önerisi (onay bekliyor): "Arkadaşın çeksin" modu
-
-Fotoğrafta olacak kişi örneği seçer ve telefonu arkadaşına verir. Kartta "Kim çekecek? Ben / Arkadaşım" sorusu olur. "Arkadaşım" seçilince kamera ekranı telefonu tutan kişiye göre düzenlenir: örnek üstte büyük, tek ve büyük bir yönlendirme cümlesi, olumlu geri bildirim ("Çok yaklaştın, böyle devam!"), daha büyük deklanşör.
-
-Bu seçim kamera ekranının davranışını değiştirdiği için Constitution II'deki kapalı listeye bir öğe eklemeyi gerektirir:
-- "çekecek kişinin seçimi (ben / arkadaşım): yalnızca kamera ekranının yerleşimini ve cümlelerin tonunu değiştirir; çekimi, görünümü ve ayarları değiştirmez."
-
-Sürüm 2.2.0 olur. Onaylanırsa bu spec'e Hikâye 6 olarak eklenir.

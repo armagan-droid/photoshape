@@ -9,4 +9,3 @@
 - [x] T7 UI testleri (SC-004): hazır örnek, paylaşılan resim, halka değeri ve yan yana görünüm, örneksiz çekim
 - [ ] T8 iPhone 17 elle test listesi (spec'teki liste)
 - [ ] T9 Hazır örneklerin gerçek, lisanslı fotoğraflarla değiştirilmesi (şu an `look-tool`'un sentetik görselleri; `check-licenses --release` bunları işaretler)
-- [ ] T10 "Arkadaşın çeksin" modu: Constitution 2.2.0 onayı bekliyor
