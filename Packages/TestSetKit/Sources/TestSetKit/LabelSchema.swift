@@ -73,6 +73,8 @@ public enum LabelSchema {
               summary: "Frames of one series share it (spec 06 SC-001, SC-002)"),
         Field(key: "eyes_closed_count", kind: .count, requirement: .optional,
               summary: "How many visible people have their eyes closed (spec 06 SC-002)"),
+        Field(key: "split", kind: .oneOf(values(Split.self)), requirement: .optional,
+              summary: "train: used to train a model, never measured; absent or test: measured (spec 04 FR-010)"),
     ]
 
     /// Read from the image file (FR-005); writing them by hand is an error.
@@ -141,7 +143,8 @@ public enum LabelSchema {
             lightDirection: (dict["light_direction"] as? String).flatMap(LightDirection.init(rawValue:)),
             lightQuality: (dict["light_quality"] as? String).flatMap(LightQuality.init(rawValue:)),
             burstID: dict["burst_id"] as? String,
-            eyesClosedCount: (dict["eyes_closed_count"] as? NSNumber)?.intValue
+            eyesClosedCount: (dict["eyes_closed_count"] as? NSNumber)?.intValue,
+            split: (dict["split"] as? String).flatMap(Split.init(rawValue:))
         )
         return .success(labels)
     }
@@ -158,7 +161,7 @@ public enum LabelSchema {
         return gaps
     }
 
-    static func region(from value: Any) -> Region? {
+    public static func region(from value: Any) -> Region? {
         guard let dict = value as? [String: Any], Set(dict.keys) == ["x", "y", "w", "h"] else { return nil }
         func number(_ key: String) -> Double? {
             guard let n = dict[key] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID() else { return nil }
@@ -168,7 +171,7 @@ public enum LabelSchema {
         return Region(x: x, y: y, w: w, h: h)
     }
 
-    private static func checkRegion(_ value: Any) -> String? {
+    static func checkRegion(_ value: Any) -> String? {
         guard let r = region(from: value) else { return "expected {\"x\", \"y\", \"w\", \"h\"} with numbers only" }
         let e = Region.epsilon
         guard [r.x, r.y, r.w, r.h].allSatisfy(\.isFinite) else { return "values must be finite" }
@@ -179,7 +182,7 @@ public enum LabelSchema {
         return nil
     }
 
-    private static func check(_ value: Any, against kind: Field.Kind) -> String? {
+    static func check(_ value: Any, against kind: Field.Kind) -> String? {
         switch kind {
         case .region:
             return checkRegion(value)

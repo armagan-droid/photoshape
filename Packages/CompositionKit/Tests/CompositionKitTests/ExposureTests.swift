@@ -88,4 +88,28 @@ struct ExposureTests {
         let d = ExposureDecider.decide(grid: Scene(background: 0.5, subject: 0.2).grid(bias: 0), subject: Self.box, currentBias: 0)
         #expect(d.meteringPoint == CGPoint(x: Self.box.midX, y: Self.box.midY))
     }
+
+    // MARK: - Spec 02 FR-013: one still frame's correction (SC-001, SC-002 on synthetic frames)
+
+    static func uniform(_ v: Double) -> LuminanceGrid { LuminanceGrid(width: 12, height: 15, values: Array(repeating: v, count: 180)) }
+
+    @Test func stillFrameCorrectionHasDirectionAndAmount() throws {
+        let dark = try #require(ExposureDecider.correction(grid: Self.uniform(0.18), subject: nil))
+        let bright = try #require(ExposureDecider.correction(grid: Self.uniform(0.85), subject: nil))
+        let good = try #require(ExposureDecider.correction(grid: Self.uniform(0.47), subject: nil))
+        #expect(dark.stops >= ExposureDecider.noChangeBand, "under-exposed → brighten")
+        #expect(bright.stops <= -ExposureDecider.noChangeBand, "over-exposed → darken")
+        #expect(abs(good.stops) < ExposureDecider.noChangeBand, "well exposed → no change")
+        // The amount grows with how far off the frame is.
+        let darker = try #require(ExposureDecider.correction(grid: Self.uniform(0.08), subject: nil))
+        #expect(darker.stops > dark.stops)
+    }
+
+    @Test func liveDecisionFollowsTheStillFrameCorrection() throws {
+        for v in stride(from: 0.05, through: 0.9, by: 0.05) {
+            let c = try #require(ExposureDecider.correction(grid: Self.uniform(v), subject: nil))
+            let d = ExposureDecider.decide(grid: Self.uniform(v), subject: nil, currentBias: 0)
+            if abs(c.stops) < 0.15 { #expect(d.bias == 0) } else { #expect(d.bias.sign == c.stops.sign, "v \(v)") }
+        }
+    }
 }

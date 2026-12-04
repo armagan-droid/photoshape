@@ -37,11 +37,17 @@ case "validate":
     let set = loadSet(positional.first)
     let coverage = CoverageReport(set)
     let strict = flags.contains("--strict")
+    let shots: ScreenshotSet
+    do { shots = try ScreenshotSet.load(testSetRoot: set.root) } catch { fail("\(error)") }
 
     if flags.contains("--json") {
         let json: [String: Any] = [
             "root": set.root.path,
-            "valid_frames": set.frames.count,
+            "valid_frames": set.allFrames.count,
+            "measured_frames": set.frames.count,
+            "training_frames": set.trainingFrames.count,
+            "screenshots": ["valid": shots.screenshots.count, "unlabeled": shots.unlabeled,
+                            "issues": shots.issues.map { ["file": $0.file, "field": $0.field as Any? ?? NSNull(), "message": $0.message] as [String: Any] }] as [String: Any],
             "issues": set.report.issues.map { ["file": $0.file, "field": $0.field as Any? ?? NSNull(), "message": $0.message] as [String: Any] },
             "gaps": set.report.gaps.map { ["file": $0.file, "field": $0.field as Any? ?? NSNull(), "message": $0.message] as [String: Any] },
             "unlabeled": set.report.unlabeled,
@@ -53,7 +59,13 @@ case "validate":
         print(String(decoding: data, as: UTF8.self))
     } else {
         print("Test set: \(set.root.path)")
-        print("Valid frames: \(set.frames.count)\n")
+        print("Valid frames: \(set.allFrames.count) (measured \(set.frames.count), training \(set.trainingFrames.count))")
+        print("Screenshots: \(shots.screenshots.count) valid, \(shots.unlabeled.count) unlabeled\n")
+        if !shots.issues.isEmpty {
+            print("✗ Screenshot label errors (\(shots.issues.count))")
+            for issue in shots.issues { print("  \(issue.file)\(issue.field.map { " · \($0)" } ?? ""): \(issue.message)") }
+            print()
+        }
 
         if !set.report.issues.isEmpty {
             print("✗ Label errors (\(set.report.issues.count))")
@@ -85,7 +97,7 @@ case "validate":
             print("  \(q.isMet ? "✓" : "·") \(q.title.padding(toLength: 42, withPad: " ", startingAt: 0)) \(q.actual)/\(q.required)")
         }
         print("\nDistribution")
-        for field in LabelSchema.fields.map(\.key) + ["has_depth"] {
+        for field in LabelSchema.fields.map(\.key) + ["has_depth", "pairs"] {
             guard let values = coverage.distribution[field] else { continue }
             let parts = values.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }
             print("  \(field): \(parts.joined(separator: " · "))")
@@ -95,7 +107,7 @@ case "validate":
         print(coverage.allQuotasMet ? "All quotas met — brain acceptance criteria can be measured."
                                     : "Quotas not met yet — brain acceptance criteria are not \"measured\" (spec 00).")
     }
-    let ok = set.report.isValid && (!strict || (coverage.allQuotasMet && set.report.gaps.isEmpty))
+    let ok = set.report.isValid && shots.issues.isEmpty && (!strict || (coverage.allQuotasMet && set.report.gaps.isEmpty))
     exit(ok ? 0 : 1)
 
 case "schema":

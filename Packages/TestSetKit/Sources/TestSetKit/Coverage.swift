@@ -34,19 +34,25 @@ public struct Quota: Sendable {
                 $0.labels.sceneType == scene
             })
         }
-        q.append(Quota(id: "good_bad_pairs", title: "good/bad pairs via pair_id", required: 5, count: goodBadPairCount))
+        q.append(Quota(id: "good_bad_pairs", title: "good/bad pairs via pair_id", required: 5) { pairCounts($0).any })
+        // Spec 04 SC-002 counts composition pairs only; at least 3 of the 5 (spec 00 açık soru 6).
+        q.append(Quota(id: "composition_pairs", title: "composition good/bad pairs", required: 3) { pairCounts($0).composition })
         return q
     }()
 
-    /// A `pair_id` group is a good/bad pair if it has both a good and a not-good frame
-    /// for exposure, or for composition (plan: "Yorumlar").
-    static func goodBadPairCount(_ frames: [TestFrame]) -> Int {
+    /// A `pair_id` group is an exposure pair if it has a good and a not-good frame for exposure, and a composition
+    /// pair if it has both for composition; one group can be both (spec 00 "Çift türleri", SC-004).
+    public static func pairCounts(_ frames: [TestFrame]) -> (exposure: Int, composition: Int, any: Int) {
         let groups = Dictionary(grouping: frames.filter { $0.labels.pairID != nil }) { $0.labels.pairID! }
-        return groups.values.filter { group in
-            let exposure = Set(group.map { $0.labels.exposure == .good })
-            let composition = Set(group.map { $0.labels.composition == .good })
-            return exposure.count == 2 || composition.count == 2
-        }.count
+        var exposure = 0, composition = 0, any = 0
+        for group in groups.values {
+            let e = Set(group.map { $0.labels.exposure == .good }).count == 2
+            let c = Set(group.map { $0.labels.composition == .good }).count == 2
+            if e { exposure += 1 }
+            if c { composition += 1 }
+            if e || c { any += 1 }
+        }
+        return (exposure, composition, any)
     }
 }
 
@@ -95,6 +101,8 @@ public struct CoverageReport: Sendable {
             "subject_region": bools { $0.labels.subjectRegion != nil },
             "neutral_region": bools { !$0.labels.neutralRegions.isEmpty },
             "has_depth": bools { $0.metadata.hasDepth },
+            "pairs": { let p = Quota.pairCounts(frames); return ["exposure": p.exposure, "composition": p.composition] }(),
+            "split": ["test": frames.count, "train": set.trainingFrames.count],
         ]
         self.quotas = quotas.map { QuotaStatus(id: $0.id, title: $0.title, required: $0.required, actual: $0.count(frames)) }
     }

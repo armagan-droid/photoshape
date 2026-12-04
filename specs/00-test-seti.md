@@ -115,8 +115,8 @@ Yeni alanlar isteğe bağlıdır ve mevcut etiket dosyalarını bozmaz (FR-007).
 | Bölge etiketleri | v1 | `subject_region`, `neutral_region` | spec 02 SC-003, SC-004 | Şemada (2026-11-20) |
 | Okuma etiketleri | v1 | `camera_angle`, `light_direction`, `light_quality` | spec 05 SC-007..SC-009 | Şemada (2026-11-23) |
 | Seri çekim | spec 06 | `burst_id`, `eyes_closed_count`; seri içindeki her karede ayrıca `sharpness` | spec 06 SC-001, SC-002 | Şemada (2026-11-25) |
-| Ekran görüntüsü seti | spec 05 | `TestSet/screenshots/` alt dizini; her görüntüde `app` (`instagram`, `pinterest`, `other`), `theme` (`light`, `dark`), `carousel` (`true`/`false`), `photo_region` (tek dikdörtgen, bölge etiketleriyle aynı kurallar) | spec 05 SC-003 | Karar verildi (açık soru 7); kod: 00 tasks T19 |
-| Eğitim ayrımı | spec 04 | `split` | spec 04 FR-010 | Karar verildi (açık soru 5); kod: 00 tasks T18 |
+| Ekran görüntüsü seti | spec 05 | `TestSet/screenshots/` alt dizini; her görüntüde `app` (`instagram`, `pinterest`, `other`), `theme` (`light`, `dark`), `carousel` (`true`/`false`), `photo_region` (tek dikdörtgen, bölge etiketleriyle aynı kurallar) | spec 05 SC-003 | Şemada (2026-12-04) |
+| Eğitim ayrımı | spec 04 | `split` | spec 04 FR-010 | Şemada (2026-12-04) |
 
 **Sürüm notu:** README seri çekimi (spec 06) v3'e, paylaşım ve ödemeyi (spec 07) v2'ye koyuyor. Ama ikisi de kodda şimdiden var (spec 07'de ödeme kapalı). Etiketler bu yüzden şimdiden şemada. Çelişki docs/spec-inceleme.md'de raporlandı.
 

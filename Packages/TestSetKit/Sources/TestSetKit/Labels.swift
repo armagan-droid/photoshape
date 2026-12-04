@@ -70,6 +70,10 @@ public enum LightDirection: String, LabelValue { case left, right, front, back, 
 /// Optional (2026-11-23): soft or hard shadow edges. Spec 05 SC-009.
 public enum LightQuality: String, LabelValue { case soft, hard }
 
+/// Optional (2026-12-04): whether a frame trains a model or measures criteria (spec 00 açık soru 5, spec 04 FR-010).
+/// Absent means `test`. Training frames never enter a criterion's measurement.
+public enum Split: String, LabelValue { case train, test }
+
 public struct FrameLabels: Sendable, Hashable {
     public var id: String
     public var category: Category
@@ -95,6 +99,10 @@ public struct FrameLabels: Sendable, Hashable {
     /// Spec 06: frames of one series share it; `sharpness` and this count are labeled per frame.
     public var burstID: String? = nil
     public var eyesClosedCount: Int? = nil
+    public var split: Split? = nil
+
+    /// Frames without `split` are test frames.
+    public var isTraining: Bool { split == .train }
 }
 
 /// A rectangle in normalized image coordinates: 0–1, origin top-left, in the orientation the

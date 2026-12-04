@@ -21,6 +21,14 @@ public enum LabelFile {
         try Data(serialize(dict).utf8).write(to: url, options: .atomic)
     }
 
+    /// Sets a screenshot's `photo_region` (spec 05 SC-003); `nil` removes it. Creates the file with only `id`.
+    public static func setPhotoRegion(_ region: Region?, at url: URL) throws {
+        var dict = try readDictionary(at: url)
+        if dict["id"] == nil { dict["id"] = url.deletingPathExtension().lastPathComponent }
+        dict["photo_region"] = region?.jsonObject
+        try Data(serialize(dict).utf8).write(to: url, options: .atomic)
+    }
+
     public static func regions(in dict: [String: Any]) -> (subject: Region?, neutral: [Region]) {
         let subject = dict["subject_region"].flatMap(LabelSchema.region(from:))
         let neutral = (dict["neutral_region"] as? [Any])?.compactMap(LabelSchema.region(from:)) ?? []
@@ -28,7 +36,8 @@ public enum LabelFile {
     }
 
     static func serialize(_ dict: [String: Any]) throws -> String {
-        let order = LabelSchema.fields.map(\.key)
+        var order = LabelSchema.fields.map(\.key)
+        order += ScreenshotSchema.fields.map(\.key).filter { !order.contains($0) }
         let keys = order.filter { dict[$0] != nil } + dict.keys.filter { !order.contains($0) }.sorted()
         var lines: [String] = []
         for key in keys {

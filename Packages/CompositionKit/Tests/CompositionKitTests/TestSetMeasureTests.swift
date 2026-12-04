@@ -145,5 +145,44 @@ struct TestSetMeasureTests {
         }
         Self.report("SC-016 temperature", s, precision: 0.80, coverage: nil)
     }
+
+    /// Spec 02 SC-001, SC-002 (FR-013): one still frame's correction against the exposure labels.
+    @Test func spec02ExposureCorrection() throws {
+        guard let set = Self.set() else { print("[spec 02 SC-001] no test set"); return }
+        var wrongExposure = Score(), good = Score()
+        let band = ExposureDecider.noChangeBand
+        for f in set.frames {
+            guard let grid = LuminanceGrid(image: try f.loadImage()),
+                  let c = ExposureDecider.correction(grid: grid, subject: Self.subjectBox(f)) else { continue }
+            switch f.labels.exposure {
+            case .under: wrongExposure.labeled += 1; wrongExposure.shown += 1; if c.stops >= band { wrongExposure.correct += 1 }
+            case .over: wrongExposure.labeled += 1; wrongExposure.shown += 1; if c.stops <= -band { wrongExposure.correct += 1 }
+            case .good: good.labeled += 1; good.shown += 1; if abs(c.stops) < band { good.correct += 1 }
+            }
+        }
+        Self.report("spec 02 SC-001 direction", wrongExposure, precision: 0.90, coverage: nil)
+        Self.report("spec 02 SC-002 no change", good, precision: 0.85, coverage: nil)
+    }
+
+    /// Spec 05 SC-003: the photo found in each screenshot of `TestSet/screenshots/` overlaps the labeled one ≥ 95 %,
+    /// for ≥ 95 % of at least 20 screenshots.
+    @Test func spec05ScreenshotCrop() throws {
+        guard let set = Self.set() else { print("[spec 05 SC-003] no test set"); return }
+        let shots = try ScreenshotSet.load(testSetRoot: set.root)
+        var s = Score()
+        for shot in shots.screenshots {
+            s.labeled += 1
+            let image = try TestFrame.loadOrientedImage(shot.imageURL, maxPixelSize: 1600)
+            guard let found = ScreenshotCrop.photoRegion(in: image) else { continue }
+            s.shown += 1
+            let r = shot.labels.photoRegion
+            let truth = CGRect(x: r.x, y: r.y, width: r.w, height: r.h)
+            let inter = found.intersection(truth), union = found.union(truth)
+            if !inter.isNull, inter.width * inter.height / (union.width * union.height) >= 0.95 { s.correct += 1 }
+        }
+        print("[spec 05 SC-003] \(s)")
+        guard s.labeled >= 20 else { print("[spec 05 SC-003] not measured yet: needs 20 labeled screenshots"); return }
+        #expect(Double(s.correct) / Double(s.labeled) >= 0.95, "spec 05 SC-003")
+    }
 }
 #endif

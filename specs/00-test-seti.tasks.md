@@ -21,10 +21,10 @@
 
 ## Tutarlılık geçişi (2026-12-04, docs/spec-inceleme.md 6, 7, 9)
 
-TestSetKit'e bu geçişte dokunulmadı. Kodda gerekecekler:
+Kod 2026-12-04'te yazıldı (`ExtensionTests`, `ScreenshotSet`, `testset-labeler` Photo modu). Spec 05 SC-003 ölçümü CompositionKit `TestSetMeasureTests.spec05ScreenshotCrop`.
 
-- [ ] T16 `CoverageReport`: pozlama çiftlerini ve kompozisyon çiftlerini ayrı say (SC-004). Bir grup iki türün koşulunu da sağlıyorsa iki türde de sayılır. Testler: yalnız pozlama, yalnız kompozisyon, ikisi birden, tek kareli grup (çift değil).
-- [ ] T17 Kota tablosuna kompozisyon çifti satırı: 5 çiftin en az 3'ü (spec 00 açık soru 6 kararı).
-- [ ] T18 `LabelSchema`: isteğe bağlı `split` (`train` | `test`), geçersiz değer hatası; `TestSet` erişim noktasında varsayılan olarak yalnızca `test` (ve boş) kareler döner, eğitim kareleri ayrı bir çağrıyla istenir (FR-004). Testler: varsayılan filtre, açık `train` isteği, geçersiz değer, eski dosyaların `test` sayılması.
-- [ ] T19 Ekran görüntüsü seti (`TestSet/screenshots/`): `photo_region` dahil şema, ayrı dizin, doğrulama (sınır, alan), `testset-labeler`'da bölge işaretleme; spec 05 SC-003 ölçümünün bu setten okunması.
-- [ ] T20 `--json` çıktısına ve `TestSet/README.md`'ye yeni alanlar ve çift türleri.
+- [x] T16 `CoverageReport`: pozlama çiftlerini ve kompozisyon çiftlerini ayrı say (SC-004). Bir grup iki türün koşulunu da sağlıyorsa iki türde de sayılır. Testler: yalnız pozlama, yalnız kompozisyon, ikisi birden, tek kareli grup (çift değil).
+- [x] T17 Kota tablosuna kompozisyon çifti satırı: 5 çiftin en az 3'ü (spec 00 açık soru 6 kararı).
+- [x] T18 `LabelSchema`: isteğe bağlı `split` (`train` | `test`), geçersiz değer hatası; `TestSet` erişim noktasında varsayılan olarak yalnızca `test` (ve boş) kareler döner, eğitim kareleri ayrı bir çağrıyla istenir (FR-004). Testler: varsayılan filtre, açık `train` isteği, geçersiz değer, eski dosyaların `test` sayılması.
+- [x] T19 Ekran görüntüsü seti (`TestSet/screenshots/`): `photo_region` dahil şema, ayrı dizin, doğrulama (sınır, alan), `testset-labeler`'da bölge işaretleme; spec 05 SC-003 ölçümünün bu setten okunması.
+- [x] T20 `--json` çıktısına ve `TestSet/README.md`'ye yeni alanlar ve çift türleri.

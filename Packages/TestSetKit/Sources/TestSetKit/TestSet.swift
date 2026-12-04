@@ -7,9 +7,14 @@ public struct TestSet: Sendable {
     public static let imageExtensions: Set<String> = ["heic", "heif", "jpg", "jpeg", "png"]
 
     public let root: URL
-    /// Valid, labeled frames sorted by `id` (SC-003).
-    public let frames: [TestFrame]
+    /// Every valid, labeled frame sorted by `id` (SC-003), training frames included.
+    public let allFrames: [TestFrame]
     public let report: ValidationReport
+
+    /// The frames criteria are measured on: training frames are left out (spec 04 FR-010). Brain tests use these.
+    public var frames: [TestFrame] { allFrames.filter { !$0.labels.isTraining } }
+    /// Frames labeled `split = train`; only a model's training asks for them, and explicitly.
+    public var trainingFrames: [TestFrame] { allFrames.filter(\.labels.isTraining) }
 
     public func frames(where predicate: (TestFrame) -> Bool) -> [TestFrame] { frames.filter(predicate) }
 
@@ -46,7 +51,10 @@ public struct TestSet: Sendable {
         let keys: [URLResourceKey] = [.isRegularFileKey]
         let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: keys,
                                                         options: [.skipsHiddenFiles])
+        let screenshots = root.appendingPathComponent(ScreenshotSchema.directoryName, isDirectory: true).standardizedFileURL.path + "/"
         while let url = enumerator?.nextObject() as? URL {
+            // The screenshot set has its own labels (`ScreenshotSet`).
+            if url.standardizedFileURL.path.hasPrefix(screenshots) { continue }
             guard (try? url.resourceValues(forKeys: Set(keys)).isRegularFile) == true else { continue }
             let ext = url.pathExtension.lowercased()
             let stemPath = relativePath(of: url.deletingPathExtension(), in: root)
@@ -123,7 +131,7 @@ public struct TestSet: Sendable {
             }
         }
         let report = ValidationReport(issues: issues, gaps: gaps, unlabeled: unlabeled.sorted(), orphanLabels: orphans)
-        return TestSet(root: root, frames: frames, report: report)
+        return TestSet(root: root, allFrames: frames, report: report)
     }
 
     public static func relativePath(of url: URL, in root: URL) -> String {

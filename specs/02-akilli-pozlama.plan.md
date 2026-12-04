@@ -4,14 +4,14 @@
 
 ## Ölçülen değer
 
-- Karar fonksiyonu: `CompositionKit.ExposureDecider.decide(grid:subject:currentBias:exampleOffset:)`.
-- Tek kare için düzeltme: kareden `LuminanceGrid` kurulur, konu bölgesi varsa `subject_region` etiketi (spec 00) verilir, yoksa karar tüm sahneye göre çalışır (spec 02 uç durumlar). `currentBias = 0`, `exampleOffset = 0` ile çağrılır.
-- Düzeltme = `Decision.bias` (EV). Pozitif = aydınlat, negatif = karart.
+- Düzeltme fonksiyonu: `CompositionKit.ExposureDecider.correction(grid:subject:exampleOffset:)` (2026-12-04). Canlı karar `decide(...)` her turda bu düzeltmenin bir kısmını (`gain`) uygular; ikisi aynı fonksiyondan gelir (FR-005).
+- Tek kare için düzeltme: kareden `LuminanceGrid` kurulur, konu bölgesi varsa `subject_region` etiketi (spec 00) verilir, yoksa karenin ortası ölçülür. `exampleOffset = 0`.
+- Düzeltme = `Correction.stops` (EV, sönümsüz). Pozitif = aydınlat, negatif = karart.
 - Kare kameranın kendi pozlamasıyla çekildiği için `bias` "bu kare ne kadar aydınlatılmalı ya da karartılmalı" sorusunun cevabıdır. Canlı görüntüde aynı fonksiyon kare kare çalışır (FR-005).
 
 ## "Değişiklik gerekmez" bandı
 
-- Başlangıç: |düzeltme| < 0,3 EV. Gerekçe: spec 05 SC-015 aynı sınırı "belirgin parlaklık farkı" için kullanıyor; iki spec aynı ölçeği konuşur.
+- Başlangıç: |düzeltme| < 0,3 EV (`ExposureDecider.noChangeBand`). Gerekçe: spec 05 SC-015 aynı sınırı "belirgin parlaklık farkı" için kullanıyor; iki spec aynı ölçeği konuşur.
 - Ayar: test setindeki `exposure = good` karelerin düzeltme dağılımına bakılır. Band, SC-002 sağlanırken SC-001'in ≥ %90'ını bozmayan en dar değere çekilir. Ayarlanan değer bu nota yazılır.
 - Constitution Geliştirme Akışı 5: band ayarlandıktan sonra yalnızca daraltılabilir; genişletmek gerekçe ister.
 

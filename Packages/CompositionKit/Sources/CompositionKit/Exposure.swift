@@ -27,32 +27,49 @@ public enum ExposureDecider {
     static let gain = 0.6
     static let deadband = 0.15
     public static let biasRange: ClosedRange<Double> = -2...1.5
+    /// "Değişiklik gerekmez" for a still frame (spec 02 SC-002, plan note): |correction| below this many stops.
+    /// Starting value; tuned on the test set and afterwards only narrowed (Constitution, Geliştirme Akışı 5).
+    public static let noChangeBand = 0.3
+
+    /// How much one still frame should be brightened (+) or darkened (−), in stops (spec 02 FR-013): toward a readable
+    /// subject, never past what its bright parts allow. `decide` moves the live camera by a part of this each round,
+    /// so the frame measured on the test set and the live preview follow the same function (FR-005).
+    public struct Correction: Sendable, Hashable {
+        public var stops: Double
+        /// Brightening was cut back to keep the subject's bright parts.
+        public var highlightsLimited: Bool
+        public var region: CGRect
+    }
+
+    public static func correction(grid: LuminanceGrid, subject: CGRect?, exampleOffset: Double = 0) -> Correction? {
+        let region = (subject ?? CGRect(x: 0.25, y: 0.25, width: 0.5, height: 0.5))
+            .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+        let values = grid.values(in: region)
+        guard !values.isEmpty else { return nil }
+        let mean = values.reduce(0, +) / Double(values.count)
+        let bright = percentile(values, 0.97)
+
+        let targetLin = linear(target) * pow(2, max(-1, min(1, exampleOffset)))
+        let delta = log2(targetLin / max(linear(mean), 0.002))
+        let headroom = log2(linear(highlightLimit) / max(linear(bright), 0.002))
+        // Never brighter than the subject's bright parts allow (may even darken if they are already too bright).
+        return Correction(stops: min(delta, headroom), highlightsLimited: delta - headroom > 0.25, region: region)
+    }
 
     /// - Parameters:
     ///   - grid: brightness of the current frame (already exposed with `currentBias`).
     ///   - subject: subject box in the frame, nil = center of the frame.
     ///   - exampleOffset: brightness preference from the example, in stops (spec 05 FR-009).
     public static func decide(grid: LuminanceGrid, subject: CGRect?, currentBias: Double, exampleOffset: Double = 0) -> Decision {
-        let region = (subject ?? CGRect(x: 0.25, y: 0.25, width: 0.5, height: 0.5))
-            .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
-        let values = grid.values(in: region)
-        guard !values.isEmpty else { return Decision(bias: currentBias, meteringPoint: nil, reason: .none) }
-        let mean = values.reduce(0, +) / Double(values.count)
-        let bright = percentile(values, 0.97)
-
-        let targetLin = linear(target) * pow(2, max(-1, min(1, exampleOffset)))
-        var delta = log2(targetLin / max(linear(mean), 0.002))
-        let headroom = log2(linear(highlightLimit) / max(linear(bright), 0.002))
-        // Never brighter than the subject's bright parts allow (may even darken if they are already too bright).
-        let limited = delta - headroom > 0.25
-        delta = min(delta, headroom)
-
-        let point = CGPoint(x: region.midX, y: region.midY)
-        guard abs(delta) >= deadband else {
-            return Decision(bias: currentBias, meteringPoint: point, reason: limited ? .highlightsProtected : reason(for: currentBias))
+        guard let c = correction(grid: grid, subject: subject, exampleOffset: exampleOffset) else {
+            return Decision(bias: currentBias, meteringPoint: nil, reason: .none)
         }
-        let bias = min(biasRange.upperBound, max(biasRange.lowerBound, currentBias + gain * delta))
-        return Decision(bias: bias, meteringPoint: point, reason: limited ? .highlightsProtected : reason(for: bias))
+        let point = CGPoint(x: c.region.midX, y: c.region.midY)
+        guard abs(c.stops) >= deadband else {
+            return Decision(bias: currentBias, meteringPoint: point, reason: c.highlightsLimited ? .highlightsProtected : reason(for: currentBias))
+        }
+        let bias = min(biasRange.upperBound, max(biasRange.lowerBound, currentBias + gain * c.stops))
+        return Decision(bias: bias, meteringPoint: point, reason: c.highlightsLimited ? .highlightsProtected : reason(for: bias))
     }
 
     static func reason(for bias: Double) -> Reason {

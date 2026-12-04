@@ -4,7 +4,8 @@
 //
 // Drag to draw. S: subject mode · N: neutral mode · ⌫: remove last region of the current mode
 // ← / →: previous / next frame. Every change is saved to the frame's JSON immediately.
-// Only the two region keys are written; all other label fields are left as they are.
+// Only the region keys are written; all other label fields are left as they are.
+// Images under `screenshots/` (spec 05 SC-003) get one region, `photo_region`: the photo inside the screenshot.
 
 import AppKit
 import SwiftUI
@@ -30,6 +31,7 @@ struct LabelerApp: App {
 enum RegionMode: String, CaseIterable, Identifiable {
     case subject = "Subject"
     case neutral = "Neutral"
+    case photo = "Photo"
     var id: Self { self }
 }
 
@@ -44,6 +46,7 @@ final class LabelerModel {
     var image: CGImage?
     var subject: Region?
     var neutral: [Region] = []
+    var photo: Region?
     var mode: RegionMode = .subject
     var message: String?
 
@@ -77,9 +80,20 @@ final class LabelerModel {
     func name(_ url: URL) -> String { root.map { TestSet.relativePath(of: url, in: $0) } ?? url.lastPathComponent }
     private func labelURL(_ image: URL) -> URL { image.deletingPathExtension().appendingPathExtension("json") }
 
+    func isScreenshot(_ url: URL) -> Bool { name(url).hasPrefix(ScreenshotSchema.directoryName + "/") }
+    var selectionIsScreenshot: Bool { selection.map(isScreenshot) ?? false }
+
     func refreshStatus(_ url: URL) {
         let labelURL = labelURL(url)
         guard FileManager.default.fileExists(atPath: labelURL.path) else { statuses[url] = .unlabeled; return }
+        if isScreenshot(url) {
+            let dict = (try? LabelFile.readDictionary(at: labelURL)) ?? [:]
+            switch ScreenshotSchema.parse(dict, expectedID: url.deletingPathExtension().lastPathComponent) {
+            case .success: statuses[url] = .complete
+            case .failure: statuses[url] = dict["photo_region"] == nil ? .gaps : .invalid
+            }
+            return
+        }
         guard let dict = try? LabelFile.readDictionary(at: labelURL),
               case .success(let labels) = LabelSchema.parse(dict, expectedID: url.deletingPathExtension().lastPathComponent)
         else { statuses[url] = .invalid; return }
@@ -87,11 +101,17 @@ final class LabelerModel {
     }
 
     private func loadSelection() {
-        image = nil; subject = nil; neutral = []
+        image = nil; subject = nil; neutral = []; photo = nil
         guard let url = selection else { return }
         do {
             image = try TestFrame.loadOrientedImage(url, maxPixelSize: 1800)
-            (subject, neutral) = LabelFile.regions(in: try LabelFile.readDictionary(at: labelURL(url)))
+            let dict = try LabelFile.readDictionary(at: labelURL(url))
+            if isScreenshot(url) {
+                photo = dict["photo_region"].flatMap(LabelSchema.region(from:)); mode = .photo
+            } else {
+                (subject, neutral) = LabelFile.regions(in: dict)
+                if mode == .photo { mode = .subject }
+            }
             message = nil
         } catch {
             message = "\(error)"
@@ -102,6 +122,7 @@ final class LabelerModel {
         switch mode {
         case .subject: subject = region          // one subject: a new drag replaces it
         case .neutral: neutral.append(region)
+        case .photo: photo = region
         }
         save()
     }
@@ -110,6 +131,7 @@ final class LabelerModel {
         switch mode {
         case .subject: subject = nil
         case .neutral: if !neutral.isEmpty { neutral.removeLast() }
+        case .photo: photo = nil
         }
         save()
     }
@@ -117,7 +139,8 @@ final class LabelerModel {
     private func save() {
         guard let url = selection else { return }
         do {
-            try LabelFile.setRegions(subject: subject, neutral: neutral, at: labelURL(url))
+            if isScreenshot(url) { try LabelFile.setPhotoRegion(photo, at: labelURL(url)) }
+            else { try LabelFile.setRegions(subject: subject, neutral: neutral, at: labelURL(url)) }
             refreshStatus(url)
             message = "Saved \(name(labelURL(url)))"
         } catch {
@@ -148,7 +171,7 @@ struct LabelerView: View {
             VStack(spacing: 8) {
                 toolbar
                 if let image = model.image {
-                    RegionCanvas(image: image, subject: model.subject, neutral: model.neutral, onDraw: model.add)
+                    RegionCanvas(image: image, subject: model.subject, neutral: model.neutral, photo: model.photo, onDraw: model.add)
                 } else {
                     Spacer(); Text(model.message ?? "Select a frame").foregroundStyle(.secondary); Spacer()
                 }
@@ -162,7 +185,7 @@ struct LabelerView: View {
     private var toolbar: some View {
         HStack {
             Picker("Mode", selection: $model.mode) {
-                ForEach(RegionMode.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(model.selectionIsScreenshot ? [.photo] : [RegionMode.subject, .neutral]) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented).frame(width: 220).labelsHidden()
             Button("Subject") { model.mode = .subject }.keyboardShortcut("s", modifiers: []).hidden().frame(width: 0)
@@ -170,7 +193,8 @@ struct LabelerView: View {
             Button("Remove last", systemImage: "delete.left") { model.removeLast() }
                 .keyboardShortcut(.delete, modifiers: [])
             Spacer()
-            Text(model.mode == .subject ? "Drag around the main subject" : "Drag over a really white/grey surface (not blown)")
+            Text(model.mode == .photo ? "Drag around the photo inside the screenshot"
+                 : model.mode == .subject ? "Drag around the main subject" : "Drag over a really white/grey surface (not blown)")
                 .font(.callout).foregroundStyle(.secondary)
             Spacer()
             Button("Previous", systemImage: "chevron.left") { model.step(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
@@ -192,6 +216,7 @@ struct RegionCanvas: View {
     let image: CGImage
     let subject: Region?
     let neutral: [Region]
+    var photo: Region? = nil
     let onDraw: (Region) -> Void
     @State private var drag: (start: CGPoint, end: CGPoint)?
 
@@ -204,6 +229,7 @@ struct RegionCanvas: View {
                     .frame(width: frame.width, height: frame.height)
                     .offset(x: frame.minX, y: frame.minY)
                 if let subject { box(subject, in: frame, color: .yellow, label: "subject") }
+                if let photo { box(photo, in: frame, color: .green, label: "photo") }
                 ForEach(Array(neutral.enumerated()), id: \.offset) { i, r in
                     box(r, in: frame, color: .cyan, label: "neutral \(i + 1)")
                 }

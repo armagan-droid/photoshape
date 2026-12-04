@@ -22,4 +22,4 @@
 
 ## Tutarlılık geçişi (2026-12-04)
 
-- [ ] SC-001/SC-002 test seti ölçümü, `02-akilli-pozlama.plan.md`'deki yöntemle (FR-013): işaret denetimi, 0,3 EV başlangıç bandı, "n karenin k'sı" raporu; set boşken atlanır.
+- [x] SC-001/SC-002 test seti ölçümü (`ExposureDecider.correction`, `TestSetMeasureTests.spec02ExposureCorrection`; sentetik: `ExposureTests`), `02-akilli-pozlama.plan.md`'deki yöntemle (FR-013): işaret denetimi, 0,3 EV başlangıç bandı, "n karenin k'sı" raporu; set boşken atlanır.
