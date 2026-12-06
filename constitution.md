@@ -40,6 +40,7 @@ Fotoğraftan anlamayan, Instagram için güzel fotoğraf çekmek isteyen insanla
   - **Eylem ve gezinme öğeleri (açık grup):** Çekilmiş bir sonucu kullanan ya da uygulamada dolaşmayı sağlayan öğeler. Örnekler: son çekim önizlemesi, Paylaş, Instagram'a gönder, "diğer kareler"den kare seçimi, "kendi fotoğrafını ekle", görünümü yeniden adlandırma ve silme, ödeme ekranı, satın alımları geri yükleme, izin ve Ayarlar yönlendirmeleri. Bu öğelerin listede olması gerekmez, ama her biri bir spec'te tanımlanmış olmalıdır.
   - Ayrım ölçütü: Öğe, sonraki çekimlerin sonucunu ya da kamera ekranının davranışını değiştiriyorsa çekim kontrolüdür. Var olan bir sonucu kullanıyor ya da yalnızca bir yere götürüyorsa eylem öğesidir.
 - Yönlendirmeler ok ve kısa cümleyle verilir: "biraz geri çekil", "telefonu düz tut", "pencereye yaklaş".
+  - **İstisna (2.3.0):** Örnek seçili değilken kadraj yönlendirmesi cümlesiz, yalnızca görüntünün üstündeki işaretlerle verilir: düzlük çizgisi, kesilen kenarda şerit, konunun çevresinde köşeler (spec 09). Kural aynıdır: aynı anda tek işaret; işaretin anlamı VoiceOver için kısa cümle olarak okunur. İşaretler kontrol değildir, kullanıcı ayarlamaz.
 - Örnek fotoğraf seçiliyse, örneğin yarı saydam **taslağı** canlı görüntünün üstünde gösterilir: kenar çizgileri ve örnekte kişi varsa iskelet çizgisi. Taslak bir kontrol değildir, kullanıcı onu ayarlamaz. Aynı anda yine yalnızca bir cümle ve bir ok görünür.
 - Uygulama yaptığı belirgin bir ayarı sade bir cümleyle söyleyebilir: "ışık kişiye göre ayarlandı", "renkler örneğine benzetildi". Yönlendirme cümlesiyle aynı anda görünmez.
 - **Örneğin tarifi kartı (bilgi ve eylem öğesi):** Örnek seçildiğinde uygulama, örnekten ne okuduğunu ("bu fotoğraf nasıl çekilmiş?") sade cümlelerle bir kartta anlatır: ışığın nereden geldiği ve karakteri, aydınlık, renk, çekim açısı, konunun yeri ve boyu. Kartın altında kullanıcının bu fotoğrafı çekmek için yapacakları 2–3 madde olarak yazar. Kart bir çekim kontrolü değildir: çekimi ve kamera ekranının davranışını değiştirmez, yalnızca bilgi verir ve örneği değiştirmeye götürebilir. Uygulamanın emin olmadığı bir okuma kartta gösterilmez; yerine hata ya da "bilinmiyor" yazılmaz. Kart açıkken kamera ekranındaki yönlendirme ve durum cümleleri görünmez.
@@ -173,7 +174,11 @@ Geliştirici, aynı anda GymSpot (Muay Thai için kamerayla eskiv ve form koçlu
   - Ek Kısıtlar: en düşük desteklenen cihaz iPhone 12'den iPhone 15'e çıktı. Performans bütçeleri ve elle test listesi buna göre; iPhone 15 yokken test cihazında (iPhone 17) ölçülür, yayından önce iPhone 15'te doğrulanır. iOS 18 alt sınırı değişmedi.
   - **Gerekçe:** Elde iPhone 12 yok ve kabul kriterleri o cihazda ölçülemiyordu (docs/spec-inceleme.md K5). Uygulanan özellikler (canlı renk eşleştirme, poz ve kişi algılama, seri çekim) daha yeni cihazlar için tasarlandı; hiçbiri daraltılmadı. Geliştiricinin kararı: 2026-12-04.
 
-**Version**: 2.2.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-04
+- **2.3.0 (2026-12-06, MINOR) — öneri, geliştiricinin onayını bekliyor:**
+  - II: Örneksiz çekimde kadraj yönlendirmesi cümle yerine görüntü üstü işaretlerle verilir (spec 09). Tek yönlendirme kuralı ve çekim kontrolleri listesi değişmedi.
+  - **Gerekçe:** Geliştiricinin isteği (2026-12-06): yönlendirme okunarak değil görülerek anlaşılmalı. İşaret hatanın kendisinin üstünde durur; göz kareden ayrılmaz.
+
+**Version**: 2.3.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-06
 
 ## Açık sorular
 
