@@ -48,3 +48,21 @@ struct GuidanceTests {
         #expect(s.shown == Self.left)
     }
 }
+
+/// Spec 09 FR-003: a mark that moves with the scene is the same instruction, drawn with its latest geometry.
+@Suite("Guidance marks")
+struct GuidanceMarkTests {
+    @Test func movingMarkIsTheSameInstruction() {
+        var s = GuidanceStabilizer()
+        func level(_ roll: Double) -> GuidanceInstruction {
+            GuidanceInstruction(kind: "free.level", priority: 0, phraseKey: "guide.free.level", mark: .level(roll: roll))
+        }
+        s.update(candidate: level(5), at: 0)
+        #expect(s.update(candidate: level(5), at: 0.4)?.mark == .level(roll: 5))
+        // The phone turns: no settle delay, no restart of the display time, the mark follows at once.
+        #expect(s.update(candidate: level(4), at: 0.5)?.mark == .level(roll: 4))
+        #expect(s.update(candidate: level(3), at: 0.6)?.mark == .level(roll: 3))
+        // Still nags off after 8 s of the same instruction, however the mark moved.
+        #expect(s.update(candidate: level(2.5), at: 8.5) == nil)
+    }
+}

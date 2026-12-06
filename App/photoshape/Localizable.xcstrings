@@ -613,6 +613,57 @@
         }
       }
     },
+    "guide.free.flat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the phone flat"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonu yere paralel tut"
+          }
+        }
+      }
+    },
+    "guide.free.joint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don’t crop at a joint"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eklem yerinden kesme"
+          }
+        }
+      }
+    },
+    "guide.free.level": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the phone level"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonu düz tut"
+          }
+        }
+      }
+    },
     "guide.head.left": {
       "extractionState": "manual",
       "localizations": {

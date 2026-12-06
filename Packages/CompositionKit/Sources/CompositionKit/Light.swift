@@ -161,9 +161,9 @@ extension CompositionGuide {
         guard let light else { return nil }
         if let live = light.live, live.subjectToBackground < backlitRatio,
            (light.example?.subjectToBackground ?? 1) >= 0.75 {
-            return GuidanceInstruction(kind: "light.backlit", priority: 1, phraseKey: "guide.light.backlit")
+            return GuidanceInstruction(kind: "light.backlit", priority: 1, phraseKey: "guide.light.backlit", mark: .light(.backlit))
         }
-        if light.isDim { return GuidanceInstruction(kind: "light.dim", priority: 1, phraseKey: "guide.light.dim") }
+        if light.isDim { return GuidanceInstruction(kind: "light.dim", priority: 1, phraseKey: "guide.light.dim", mark: .light(.dim)) }
         return nil
     }
 
@@ -174,7 +174,7 @@ extension CompositionGuide {
         let liveMatches = wantLeft ? l.sideBalance < -sideLight / 2 : l.sideBalance > sideLight / 2
         guard !liveMatches else { return nil }
         return wantLeft
-            ? GuidanceInstruction(kind: "light.fromLeft", direction: .left, priority: 4, phraseKey: "guide.light.fromLeft")
-            : GuidanceInstruction(kind: "light.fromRight", direction: .right, priority: 4, phraseKey: "guide.light.fromRight")
+            ? GuidanceInstruction(kind: "light.fromLeft", direction: .left, priority: 4, phraseKey: "guide.light.fromLeft", mark: .light(.from(.left)))
+            : GuidanceInstruction(kind: "light.fromRight", direction: .right, priority: 4, phraseKey: "guide.light.fromRight", mark: .light(.from(.right)))
     }
 }

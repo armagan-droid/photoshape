@@ -68,7 +68,7 @@ struct GhostOverlay: View {
     }
 }
 
-/// One short sentence with an arrow (Constitution II, spec 04 FR-K4, FR-K6).
+/// One short sentence with an arrow, only for guidance that has no mark (Constitution 2.3.0, spec 04 FR-K6).
 struct GuidanceBanner: View {
     let instruction: GuidanceInstruction
 

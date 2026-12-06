@@ -184,5 +184,32 @@ struct TestSetMeasureTests {
         guard s.labeled >= 20 else { print("[spec 05 SC-003] not measured yet: needs 20 labeled screenshots"); return }
         #expect(Double(s.correct) / Double(s.labeled) >= 0.95, "spec 05 SC-003")
     }
+
+    /// Spec 09 SC-003: on measured frames, with the labeled subject box, a cut or lost subject gets its mark
+    /// (≥ 80 %) and a well-framed frame gets none (≤ 15 %). Live detection is not part of this measurement.
+    @Test func spec09FreeFramingMarks() throws {
+        guard let set = Self.set() else { print("[spec 09 SC-003] no test set"); return }
+        var bad = Score(), good = Score()
+        for f in set.frames {
+            guard let box = Self.subjectBox(f) else { continue }
+            let mark = FreeFraming.instruction(gravity: nil, subject: Subject(kind: .object, box: box))?.kind
+            switch (f.labels.composition, f.labels.compositionIssue) {
+            case (.bad, .subjectCut?):
+                bad.labeled += 1; if mark == "free.cut" { bad.correct += 1 }
+            case (.bad, .tooFar?):
+                bad.labeled += 1; if mark == "free.small" { bad.correct += 1 }
+            case (.good, _):
+                good.labeled += 1; if mark == nil { good.correct += 1 }
+            default: continue
+            }
+        }
+        bad.shown = bad.labeled; good.shown = good.labeled
+        print("[spec 09 SC-003] cut/too far \(bad), good \(good)")
+        guard bad.labeled >= Self.minimumFrames, good.labeled >= Self.minimumFrames else {
+            print("[spec 09 SC-003] not measured yet: needs \(Self.minimumFrames) frames of each"); return
+        }
+        #expect(bad.precision >= 0.80, "spec 09 SC-003 marks")
+        #expect(good.precision >= 0.85, "spec 09 SC-003 quiet on good frames")
+    }
 }
 #endif

@@ -28,7 +28,7 @@ struct CardStringsTests {
     /// Spec 04 FR-K6: guidance sentences in both languages, at most 6 words.
     @Test func guideSentencesAreShortInBothLanguages() throws {
         let catalog = try Self.catalog()
-        for key in CompositionGuide.allPhraseKeys {
+        for key in CompositionGuide.allPhraseKeys + FreeFraming.allPhraseKeys {
             for lang in ["tr", "en"] {
                 let text = catalog[key]?[lang] ?? ""
                 #expect(!text.isEmpty, "\(key) \(lang) missing")

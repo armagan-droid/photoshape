@@ -31,29 +31,33 @@ public enum CompositionGuide {
 
         guard let live, live.kind == example.kind || example.kind == .object else {
             return example.kind == .person
-                ? GuidanceInstruction(kind: "frame.personIn", priority: 0, phraseKey: "guide.personIn")
-                : GuidanceInstruction(kind: "frame.subjectIn", priority: 0, phraseKey: "guide.subjectIn")
+                ? GuidanceInstruction(kind: "frame.personIn", priority: 0, phraseKey: "guide.personIn", mark: .target(example.box))
+                : GuidanceInstruction(kind: "frame.subjectIn", priority: 0, phraseKey: "guide.subjectIn", mark: .target(example.box))
         }
 
         if let problem = lightProblem(light) { return problem }
 
         let ratio = live.box.height / max(example.box.height, 0.01)
-        if ratio < t.size.lowerBound { return GuidanceInstruction(kind: "frame.closer", direction: .closer, priority: 1, phraseKey: "guide.closer") }
-        if ratio > t.size.upperBound { return GuidanceInstruction(kind: "frame.farther", direction: .farther, priority: 1, phraseKey: "guide.farther") }
+        // The brackets keep the live subject's middle and take the example's size.
+        let sized = GuidanceMark.size(target: CGRect(x: live.box.midX - example.box.width / 2, y: live.box.midY - example.box.height / 2,
+                                                     width: example.box.width, height: example.box.height))
+        if ratio < t.size.lowerBound { return GuidanceInstruction(kind: "frame.closer", direction: .closer, priority: 1, phraseKey: "guide.closer", mark: sized) }
+        if ratio > t.size.upperBound { return GuidanceInstruction(kind: "frame.farther", direction: .farther, priority: 1, phraseKey: "guide.farther", mark: sized) }
 
         // Subject right of where it should be → turn the phone right (the subject then moves left in the frame).
         let dx = live.box.midX - example.box.midX, dy = live.box.midY - example.box.midY
+        let moved = GuidanceMark.move(from: CGPoint(x: live.box.midX, y: live.box.midY), to: CGPoint(x: example.box.midX, y: example.box.midY))
         if abs(dx) >= abs(dy), abs(dx) > t.offset {
-            return dx > 0 ? GuidanceInstruction(kind: "frame.panRight", direction: .right, priority: 2, phraseKey: "guide.panRight")
-                          : GuidanceInstruction(kind: "frame.panLeft", direction: .left, priority: 2, phraseKey: "guide.panLeft")
+            return dx > 0 ? GuidanceInstruction(kind: "frame.panRight", direction: .right, priority: 2, phraseKey: "guide.panRight", mark: moved)
+                          : GuidanceInstruction(kind: "frame.panLeft", direction: .left, priority: 2, phraseKey: "guide.panLeft", mark: moved)
         }
         if abs(dy) > t.offset {
-            return dy > 0 ? GuidanceInstruction(kind: "frame.tiltDown", direction: .down, priority: 2, phraseKey: "guide.tiltDown")
-                          : GuidanceInstruction(kind: "frame.tiltUp", direction: .up, priority: 2, phraseKey: "guide.tiltUp")
+            return dy > 0 ? GuidanceInstruction(kind: "frame.tiltDown", direction: .down, priority: 2, phraseKey: "guide.tiltDown", mark: moved)
+                          : GuidanceInstruction(kind: "frame.tiltUp", direction: .up, priority: 2, phraseKey: "guide.tiltUp", mark: moved)
         }
 
         if example.kind == .person, let a = live.pose, let b = example.pose, let pose = poseInstruction(live: a, example: b, thresholds: t) {
-            return pose
+            return pose.marked(limbMark(pose.kind, live: a, example: b))
         }
         return lightDirection(light)
     }
@@ -69,6 +73,25 @@ public enum CompositionGuide {
     }
 
     // MARK: - Pose
+
+    /// The limb end a pose instruction moves, and the joint it hangs from (spec 09 "Örnekli modda işaretler").
+    static let limbEnds: [String: (end: Joint, anchor: Joint)] = [
+        "leftArm": (.leftWrist, .leftShoulder), "rightArm": (.rightWrist, .rightShoulder),
+        "leftLeg": (.leftAnkle, .leftHip), "rightLeg": (.rightAnkle, .rightHip),
+        "torso": (.neck, .root), "head": (.nose, .neck),
+    ]
+
+    /// Where the limb end should go: the example's limb, scaled to the live body and hung from the live anchor.
+    /// Nil when a joint is not visible; the instruction is then said instead of drawn.
+    static func limbMark(_ kind: String, live: BodyPose, example: BodyPose) -> GuidanceMark? {
+        let parts = kind.split(separator: ".")
+        guard parts.count == 3, let limb = limbEnds[String(parts[1])],
+              let end = live.joints[limb.end], let anchor = live.joints[limb.anchor],
+              let exEnd = example.joints[limb.end], let exAnchor = example.joints[limb.anchor] else { return nil }
+        let scale = torso(live) / max(torso(example), 0.01)
+        let target = CGPoint(x: anchor.x + (exEnd.x - exAnchor.x) * scale, y: anchor.y + (exEnd.y - exAnchor.y) * scale)
+        return .limb(from: end, to: target)
+    }
 
     /// Arm segments compared, most visible first.
     static let arms: [(name: String, from: Joint, to: Joint, end: Joint)] = [

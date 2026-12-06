@@ -22,18 +22,39 @@ public enum PhoneTilt {
     /// A hint when the phone is clearly held at another angle than the example's, else nil.
     public static func instruction(downward: Double?, example: ShotAngle?) -> GuidanceInstruction? {
         guard let a = downward, let example else { return nil }
+        // The mark shows how far the phone is from the edge of the accepted range (spec 09 "Örnekli modda işaretler").
         switch example {
         case .topDown where a < topDownAtLeast:
-            return GuidanceInstruction(kind: "angle.holdFlat", direction: .down, priority: 0, phraseKey: "guide.angle.holdFlat")
+            return GuidanceInstruction(kind: "angle.holdFlat", direction: .down, priority: 0, phraseKey: "guide.angle.holdFlat",
+                                       mark: .pitch(delta: topDownAtLeast - a))
         case .angled where a < angledFrom:
-            return GuidanceInstruction(kind: "angle.tipForward", direction: .down, priority: 0, phraseKey: "guide.angle.tipForward")
+            return GuidanceInstruction(kind: "angle.tipForward", direction: .down, priority: 0, phraseKey: "guide.angle.tipForward",
+                                       mark: .pitch(delta: angledFrom - a))
         case .angled where a > angledUpTo:
-            return GuidanceInstruction(kind: "angle.raise", direction: .up, priority: 0, phraseKey: "guide.angle.raise")
+            return GuidanceInstruction(kind: "angle.raise", direction: .up, priority: 0, phraseKey: "guide.angle.raise",
+                                       mark: .pitch(delta: angledUpTo - a))
         case .eyeLevel where a > eyeLevelUpTo:
-            return GuidanceInstruction(kind: "angle.holdUpright", direction: .up, priority: 0, phraseKey: "guide.angle.holdUpright")
+            return GuidanceInstruction(kind: "angle.holdUpright", direction: .up, priority: 0, phraseKey: "guide.angle.holdUpright",
+                                       mark: .pitch(delta: eyeLevelUpTo - a))
         default:
             return nil
         }
+    }
+
+    /// Sideways lean of an upright-ish phone, degrees; positive = turned clockwise (spec 09 Hikâye 1).
+    /// Nil when the phone is near flat, where sideways lean is not defined.
+    public static func roll(gravityX x: Double, y: Double, z: Double) -> Double? {
+        let planar = (x * x + y * y).squareRoot()
+        guard planar > 0.5 else { return nil }
+        return atan2(x, -y) * 180 / .pi
+    }
+
+    /// How far a phone looking down is from flat, degrees along the screen's x and y (spec 09 Hikâye 2).
+    /// Nil unless the camera looks down (screen up).
+    public static func flatOffset(gravityX x: Double, y: Double, z: Double) -> (dx: Double, dy: Double)? {
+        let length = (x * x + y * y + z * z).squareRoot()
+        guard length > 0.5, z < 0 else { return nil }
+        return (asin(max(-1, min(1, x / length))) * 180 / .pi, asin(max(-1, min(1, y / length))) * 180 / .pi)
     }
 
     public static let allPhraseKeys = ["holdFlat", "tipForward", "raise", "holdUpright"].map { "guide.angle.\($0)" }

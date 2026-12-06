@@ -140,9 +140,23 @@ struct CameraScreen: View {
                              isReady: model.isReady, debugLive: model.debugLiveSubject)
             }
         }
+        .overlay {
+            // Guidance is drawn, not written (Constitution 2.3.0, spec 09).
+            if !model.showingCard, !model.isComparing, let instruction = model.guidance, let mark = instruction.mark {
+                GuidanceMarkView(instruction: instruction, mark: mark)
+                    .id(instruction.kind)
+                    .transition(.opacity)
+            }
+        }
+        .onChange(of: model.guidance?.kind) {
+            // VoiceOver users hear what the mark shows.
+            if UIAccessibility.isVoiceOverRunning, let key = model.guidance?.phraseKey {
+                AccessibilityNotification.Announcement(String(localized: String.LocalizationValue(key))).post()
+            }
+        }
         .animation(.easeInOut(duration: 0.25), value: model.status)
         .animation(.easeInOut(duration: 0.15), value: model.isComparing)
-        .animation(.easeInOut(duration: 0.25), value: model.guidance)
+        .animation(.easeInOut(duration: 0.25), value: model.guidance?.kind)
         .overlay { focusMarker.allowsHitTesting(false) }
         .overlay(alignment: .bottom) {
             // The sentence sits above the lens buttons, off the subject (spec 04 "Yerleşim").
@@ -184,14 +198,15 @@ struct CameraScreen: View {
         .sensoryFeedback(.success, trigger: model.readyCount)
     }
 
-    /// One sentence at a time (Constitution II): comparing > guidance > what the app did.
+    /// One sentence at a time (Constitution II): comparing > guidance > what the app did. Guidance with a mark is
+    /// drawn over the preview instead; its sentence shows only when it cannot be drawn (Constitution 2.3.0).
     @ViewBuilder private var sentence: some View {
         if model.showingCard {
             EmptyView() // camera sentences wait for the card (spec 05 Hikâye 7.5)
         } else if model.isComparing {
             StatusCaption(key: "compare.without").accessibilityIdentifier("comparing")
         } else if let instruction = model.guidance {
-            GuidanceBanner(instruction: instruction)
+            if instruction.mark == nil { GuidanceBanner(instruction: instruction) }
         } else if let status = model.status {
             StatusCaption(key: status.key).accessibilityIdentifier("status")
         }
@@ -298,9 +313,10 @@ struct ShutterButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                Circle().stroke(.white.opacity(match == nil ? 1 : 0.22), lineWidth: 4).frame(width: 76, height: 76)
-                if let match {
-                    Circle().trim(from: 0, to: isReady ? 1 : match)
+                Circle().stroke(.white.opacity(match == nil && !isReady ? 1 : 0.22), lineWidth: 4).frame(width: 76, height: 76)
+                // With an example the ring fills with the match; without one it is full when the frame is clean (spec 09 Hikâye 6).
+                if match != nil || isReady {
+                    Circle().trim(from: 0, to: isReady ? 1 : (match ?? 0))
                         .stroke(Color.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .frame(width: 76, height: 76)

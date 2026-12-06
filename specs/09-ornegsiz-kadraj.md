@@ -1,8 +1,12 @@
-# Spec 09 — Örneksiz kadraj: işaretlerle düzgün kare
+# Spec 09 — İşaretlerle yönlendirme ve örneksiz kadraj
 
 > `/speckit.specify` girdisi. Sürüm: **v1**. Bağımlılık: 01, 04 (yönlendirme kanalı, `PhoneTilt`, `GuidanceStabilizer`), 05 ("Örneksiz çek"), 08 (vurgu rengi).
 >
-> **2026-12-06:** Geliştiricinin isteğiyle yazıldı. Örnek seçili değilken uygulama kadraj hakkında hiçbir şey söylemiyordu; ilk açılışta ya da aceleyle çeken kullanıcı uygulamanın asıl gücünü görmüyordu. Geliştiricinin kararı: yönlendirme bu modda **cümleyle değil, görüntünün üstündeki işaretlerle** verilir. Bu, Constitution II'deki "ok ve kısa cümle" kuralına bir istisnadır; Constitution 2.3.0 önerisi aynı değişiklikte (onay bekliyor).
+> **2026-12-06:** Geliştiricinin isteğiyle yazıldı. Örnek seçili değilken uygulama kadraj hakkında hiçbir şey söylemiyordu; ilk açılışta ya da aceleyle çeken kullanıcı uygulamanın asıl gücünü görmüyordu. Geliştiricinin kararı: yönlendirme bu modda **cümleyle değil, görüntünün üstündeki işaretlerle** verilir. Constitution 2.3.0 ile onaylandı (2026-12-06).
+>
+> **2026-12-06, karar:** İşaretler örnekli modda da cümlenin yerini alır (açık soru 1 kapandı). Spec 04'ün bütün yönlendirmeleri aşağıdaki "Örnekli modda işaretler" tablosuna göre çizilir; cümleler yalnızca VoiceOver için kalır.
+
+**Durum (2026-12-06):** Uygulandı: `FrameKit.GuidanceMark`, `CompositionKit.FreeFraming`, `CompositionGuide` işaretleri, uygulamada `GuidanceMarkView`. SC-001, SC-002, SC-005 macOS'ta geçiyor; SC-004 UI testlerinde. SC-003 test setinde 10'ar kare olunca zorunlu olur (şimdilik yalnızca raporlanıyor). Elle test listesi telefonda bekliyor.
 
 ## Ne ve neden
 
@@ -29,7 +33,24 @@ Hepsi vurgu rengiyle (spec 08 Hikâye 5) ince çizgidir; konunun üstünü kapat
 | 4 | Konu karede çok küçük | Konunun çevresinde dört köşe çizgisi, olması gereken boya doğru dışarı açılmış. | Köşeler konuya oturur, söner. |
 | 5 | Kişi eklem yerinden kesiliyor (P2) | Kesilen kenarda, eklemin hizasında küçük bir makas çentiği; kenar boyunca güvenli kesim yerini gösteren kısa bir çizgi. | Çentik söner. |
 
-Örnek seçiliyken bu işaretler görünmez; örneğin yönlendirmesi geçerlidir (spec 04).
+Örnek seçiliyken bu işaretler görünmez; örneğin yönlendirmesi geçerlidir (spec 04) ve o da işaretle gösterilir:
+
+## Örnekli modda işaretler
+
+Spec 04'ün her yönlendirmesi, ne söylediği değişmeden, görüntünün üstünde çizilir:
+
+| Yönlendirme (spec 04) | İşaret |
+|---|---|
+| Telefonun açısı (tepeden / öne eğ / dikleştir / dik tut) | Ortada sabit bir hedef çizgisi ve telefonun şimdiki açısını gösteren ikinci çizgi; aradaki fark kadar yukarı ya da aşağı kaymış. Hizalanınca kaybolur. |
+| Kişiyi / konuyu kareye al | Örnekteki konunun yerinde dört köşe çizgisi: "buraya". |
+| Yaklaş / geri çekil | Konunun çevresinde, örnekteki boya göre açılmış ya da daralmış dört köşe çizgisi. |
+| Telefonu çevir (sağa, sola, yukarı, aşağı) | Konunun ortasında bir nokta, örnekteki yerinde bir halka; nokta halkaya girince kaybolur. |
+| Poz (kol, bacak, gövde, baş) | Farklı olan uzvun ucunda (bilek, ayak bileği, boyun, burun) bir nokta ve örnekteki pozdan hesaplanan yerine giden ok; ucunda küçük bir halka. |
+| Işık soldan / sağdan gelsin | O kenarda yumuşak bir parıltı ve güneş simgesi. |
+| Işığı yanına al (ters ışık) | Üstte ortada güneş simgesi ve iki yana açılan oklar. |
+| Daha aydınlık yere geç | Üstte ortada sönük bir güneş simgesi. |
+
+Bir yönlendirmenin işareti çizilemiyorsa (ör. uzvun ucu görünmüyor) eskisi gibi kısa cümle gösterilir; cümle yalnızca bu durumda ekrana çıkar.
 
 ## Kullanıcı senaryoları
 
@@ -51,7 +72,7 @@ Hepsi vurgu rengiyle (spec 08 Hikâye 5) ince çizgidir; konunun üstünü kapat
 ### Hikâye 3 — Kesik konu (P1)
 
 **Kabul senaryoları**
-1. **Verilen:** bir nesne konusu var ve kutusu karenin **tek** bir kenarına değiyor. **O zaman:** işaret 3 o kenarda görünür.
+1. **Verilen:** bir nesne konusu var ve kutusu karenin bir kenarına (ya da bir köşede iki komşu kenarına) değiyor. **O zaman:** işaret 3 kesilen kenarda görünür.
 2. **Verilen:** konu karşılıklı iki kenara birden değiyor (kareyi dolduran fincan). **O zaman:** işaret görünmez; bu bilerek yapılmış yakın çekimdir.
 3. Kişi konusunda bu hikâye uygulanmaz; kişi için Hikâye 5 geçerlidir.
 
@@ -70,7 +91,7 @@ Hepsi vurgu rengiyle (spec 08 Hikâye 5) ince çizgidir; konunun üstünü kapat
 
 ### Hikâye 6 — Hepsi tamam (P2)
 
-1. **Verilen:** örnek seçili değil, konu var ve hiçbir işaret yok. **O zaman:** deklanşörün çevresinde kısa bir an tam bir halka belirip söner. Benzerlik yüzdesi yazılmaz (örnek yok).
+1. **Verilen:** örnek seçili değil, konu var ve hiçbir işaret yok. **O zaman:** deklanşörün çevresinde tam bir halka görünür ve hafif titreşim olur (örnekli moddaki "hazır" ile aynı). Benzerlik yüzdesi yazılmaz (örnek yok).
 2. Bu bir bilgi işaretidir; otomatik çekim yapmaz (Constitution II).
 
 ## Uç durumlar
@@ -83,9 +104,9 @@ Hepsi vurgu rengiyle (spec 08 Hikâye 5) ince çizgidir; konunun üstünü kapat
 
 ## Fonksiyonel gereksinimler
 
-- **FR-001:** Karar bir beyin modülüdür: CompositionKit `FreeFraming`. Girdi: yerçekimi vektörü, `Subject` (kutu, tür, iskelet), sahne türü. Çıktı: en önemli tek `GuidanceInstruction` ya da "hazır". macOS'ta test edilir.
-- **FR-002:** `GuidanceInstruction` isteğe bağlı bir işaret taşır (`mark`): `level(roll)`, `flat(dx, dy)`, `edge(side, span)`, `size(target)`, `joint(side, at, safe)`. İşaret geometrisi beyinde hesaplanır; arayüz yalnızca çizer. Cümle anahtarı (`phraseKey`) kalır ve VoiceOver etiketi olarak kullanılır; ekranda yazılmaz.
-- **FR-003:** Gösterim spec 04'ün `GuidanceStabilizer` kuralına uyar: tek işaret, en az 1 sn görünür, eşikte titremez, ısrar etmez.
+- **FR-001:** Örneksiz karar bir beyin modülüdür: CompositionKit `FreeFraming`. Girdi: yerçekimi vektörü, `Subject` (kutu, tür, iskelet), sahne türü. Çıktı: en önemli tek `GuidanceInstruction` ya da "hazır". macOS'ta test edilir.
+- **FR-002:** `GuidanceInstruction` isteğe bağlı bir işaret taşır (`mark`): `level`, `flat`, `pitch`, `edge`, `size`, `target`, `move`, `limb`, `joint`, `light`. Örnekli modda `CompositionGuide` da işaret üretir. İşaret geometrisi beyinde hesaplanır; arayüz yalnızca çizer. Cümle anahtarı (`phraseKey`) kalır: VoiceOver etiketi olarak kullanılır ve yönlendirme değişince VoiceOver açıksa duyurulur; ekranda yazılmaz.
+- **FR-003:** Gösterim spec 04'ün `GuidanceStabilizer` kuralına uyar: tek işaret, en az 1 sn görünür, eşikte titremez, ısrar etmez. Dengeleyici yönlendirmeyi türüyle (`kind`) tanır; işaretin yeri her karede güncellenir ve yumuşak kayar.
 - **FR-004:** İşaret çizgileri vurgu rengindedir, en az 1.5 pt kalınlığındadır ve koyu bir gölgeyle açık zeminde de görünür. "Hareketi azalt" açıksa hizalanma ve sönme animasyonsuz olur.
 - **FR-005:** Eşikler (2°, 10°, 20°, %6, %20, %3) tek bir yerde sabit olarak tutulur; test seti ölçümüyle ayarlanır, düşürülürse gerekçe yazılır (Constitution, Geliştirme akışı 5).
 
@@ -94,7 +115,8 @@ Hepsi vurgu rengiyle (spec 08 Hikâye 5) ince çizgidir; konunun üstünü kapat
 - **SC-001 (sentetik):** Yerçekimi vektörü dizilerinde işaret 1 ve 2 doğru yönü %100 gösterir, eşik çevresinde titremez.
 - **SC-002 (sentetik):** Konu kutusu dizilerinde: tek kenara değen konu işaret 3, iki karşı kenara değen konu işaret yok, %6 altı nesne işaret 4, kişi ve `cafe_interior` işaret 4 yok.
 - **SC-003 (test seti):** `composition_issue` etiketi `subject_cut` ya da `too_far` olan `split=test` karelerde ilgili işaret en az %80 çıkar; `composition = good` karelerde herhangi bir işaret en fazla %15 çıkar. Ölçüm, kayıtlı konu kutularıyla (`subject_region`) yapılır; canlı konu tespiti ayrıca ölçülmez.
-- **SC-004 (UI testi):** Örneksiz modda sabit bir test sahnesiyle işaret görünür ve VoiceOver etiketi doğrudur; örnek seçilince işaret kaybolur.
+- **SC-004 (UI testi):** Örneksiz modda sabit bir eğimle düzlük işareti görünür ve VoiceOver etiketi doğrudur; örnek seçilince örneksiz işaret kaybolur. Örnekli modda açı yönlendirmesi işaretle görünür, ekranda cümle yoktur.
+- **SC-005 (sentetik):** Örnekli modda her yönlendirme türü bir işaret taşır; poz işaretinin hedefi örnekteki uzuv yönündedir.
 
 ## Elle test listesi
 
@@ -104,7 +126,9 @@ Hepsi vurgu rengiyle (spec 08 Hikâye 5) ince çizgidir; konunun üstünü kapat
 - [ ] Kişi, dizden kesik kadraj (P2); çentik doğru kenarda mı
 - [ ] Parlak beyaz masa üstünde işaretler okunuyor mu
 - [ ] VoiceOver: işaret çıkınca anlamı okunuyor mu
+- [ ] Örnekli mod: yaklaş/geri çekil köşeleri, çevirme noktası ve halkası, poz oku kişide doğru yerde mi
 
 ## Açık sorular
 
-1. İşaretlerin örnekli modda da cümlenin yerini alması istenir mi? Bu spec yalnızca örneksiz modu değiştirir; örnekli modda cümle + ok sürer. Cihaz denemesinden sonra karar verilir.
+**Kapatılanlar:**
+1. İşaretler örnekli modda da cümlenin yerini alır mı? **Evet** (geliştiricinin kararı, 2026-12-06).

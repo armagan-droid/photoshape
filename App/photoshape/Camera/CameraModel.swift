@@ -227,12 +227,17 @@ final class CameraModel {
             return
         }
         #endif
-        guard let reference = references.current, let example = reference.subject, let aspect = reference.aspect else {
+        guard let reference = references.current else {
+            match = nil; matchValue = 0; debugLiveSubject = nil
+            freeFrame(live: live, now: now)
+            return
+        }
+        guard let example = reference.subject, let aspect = reference.aspect else {
             guidance = nil; isReady = false; guidedReferenceID = nil; debugLiveSubject = nil
             match = nil; matchValue = 0
             return
         }
-        if guidedReferenceID != reference.id { stabilizer = GuidanceStabilizer(); guidedReferenceID = reference.id }
+        if guidedReferenceID != reference.id { stabilizer = GuidanceStabilizer(); guidedReferenceID = reference.id; guidingFree = false }
         let liveLight = live.flatMap { subject in grid.flatMap { LightAnalyzer.read($0, subject: subject.box) } }
         let light = CompositionGuide.LightContext(live: liveLight, example: reference.light, isDim: await backend.isLowLight())
 
@@ -256,7 +261,10 @@ final class CameraModel {
         }
         #endif
         let shown = stabilizer.update(candidate: raw, at: now)
-        if shown != guidance { guidance = shown; Diagnostics.log("guidance: \(shown?.kind ?? "ready?")") }
+        if shown != guidance {
+            if shown?.kind != guidance?.kind { Diagnostics.log("guidance: \(shown?.kind ?? "ready?")") }
+            guidance = shown
+        }
         let ready = shown == nil && raw == nil && live != nil
         if ready && !isReady { readyCount += 1 }
         isReady = ready
@@ -267,6 +275,23 @@ final class CameraModel {
         let next = abs(score.overall - eased) < 0.01 ? score.overall : eased
         if abs(next - matchValue) >= 0.01 || next == score.overall { matchValue = next }
     }
+
+    /// Without an example: only mistakes that are mistakes in every photo, drawn as marks (spec 09).
+    private func freeFrame(live: Subject?, now: TimeInterval) {
+        if guidedReferenceID != nil || !guidingFree { stabilizer = GuidanceStabilizer(); guidedReferenceID = nil; guidingFree = true }
+        let c = CropGeometry.normalizedCrop(aspectWidth: 3, aspectHeight: 4)
+        let liveInFrame = live?.cropped(to: CGRect(x: c.x, y: c.y, width: c.w, height: c.h))
+        let raw = FreeFraming.instruction(gravity: motion.gravity, subject: liveInFrame, showing: guidance?.kind)
+        let shown = stabilizer.update(candidate: raw, at: now)
+        if shown != guidance {
+            if shown?.kind != guidance?.kind { Diagnostics.log("guidance: \(shown?.kind ?? "ready?")") }
+            guidance = shown
+        }
+        let ready = shown == nil && raw == nil && live != nil
+        if ready && !isReady { readyCount += 1 }
+        isReady = ready
+    }
+    private var guidingFree = false
 
     // MARK: - Saying what the app did (spec 02 FR-010)
 

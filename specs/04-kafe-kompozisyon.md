@@ -6,6 +6,8 @@
 >
 > **2026-11-21, kapsam genişledi (README "Öncelik"):** Bu spec artık v1'in merkezi. Kafe/yemek bölümleri "kişisiz konu" durumunu tanımlar. Aşağıdaki **"Kişi ve poz"** ve **"Taslak"** bölümleri eklendi. Örnekte kişi varsa poz yönlendirmesi, yoksa konu kompozisyonu kullanılır; uygulama bunu kendisi anlar.
 
+> **2026-12-06 (Constitution 2.3.0, spec 09):** Bu spec'teki yönlendirmeler artık ekranda cümleyle değil, görüntünün üstündeki işaretlerle gösterilir. Ne söylendiği ve öncelik sırası değişmedi; cümleler VoiceOver için kalır. İşaretlerin tablosu: spec 09 "Örnekli modda işaretler".
+
 > **2026-12-04, tutarlılık geçişi (docs/spec-inceleme.md 1, 6, 7, b):** FR-005 Constitution III ile hizalı olduğu doğrulandı (değişiklik gerekmedi). SC-002 yalnızca kompozisyon çiftlerini sayar. Eğitim ve test verisinin ayrılığı FR-010 olarak yazıldı. "İlk dilim" bölümü eklendi.
 
 ## İlk dilim (2026-12-04)
