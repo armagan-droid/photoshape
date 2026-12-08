@@ -134,34 +134,17 @@ struct CameraScreen: View {
             CropGeometry.normalizedCrop(aspectWidth: proxy.size.width, aspectHeight: proxy.size.height).y * proxy.size.height
         } action: { frameInset = $0 }
         .overlay { FrameMask().allowsHitTesting(false) }
-        .overlay {
-            if let ref = model.references.current, ref.subject != nil || model.references.ghost(ref.id) != nil {
-                GhostOverlay(ghost: model.references.ghost(ref.id), subject: ref.subject, aspect: ref.aspect ?? 0.8,
-                             isReady: model.isReady, debugLive: model.debugLiveSubject)
-            }
-        }
-        .overlay {
-            // Guidance is drawn, not written (Constitution 2.3.0, spec 09).
-            if !model.showingCard, !model.isComparing, let instruction = model.guidance, let mark = instruction.mark {
-                GuidanceMarkView(instruction: instruction, mark: mark)
-                    .id(instruction.kind)
-                    .transition(.opacity)
-            }
-        }
-        .onChange(of: model.guidance?.kind) {
-            // VoiceOver users hear what the mark shows.
-            if UIAccessibility.isVoiceOverRunning, let key = model.guidance?.phraseKey {
-                AccessibilityNotification.Announcement(String(localized: String.LocalizationValue(key))).post()
-            }
-        }
+        // Values that change with every analysis (guidance, match, live subject) are read only by these small
+        // layers, so the screen around the preview is not rebuilt four times a second.
+        .overlay { GhostLayer(model: model) }
+        .overlay { GuidanceLayer(model: model) }
         .animation(.easeInOut(duration: 0.25), value: model.status)
         .animation(.easeInOut(duration: 0.15), value: model.isComparing)
-        .animation(.easeInOut(duration: 0.25), value: model.guidance?.kind)
         .overlay { focusMarker.allowsHitTesting(false) }
         .overlay(alignment: .bottom) {
             // The sentence sits above the lens buttons, off the subject (spec 04 "Yerleşim").
             VStack(spacing: 10) {
-                sentence.transition(.opacity)
+                SentenceView(model: model).transition(.opacity)
                 LensPicker(options: model.lensOptions, selected: model.selectedLens, select: model.select)
             }
             .padding(.bottom, 10 + frameInset)
@@ -198,19 +181,6 @@ struct CameraScreen: View {
         .sensoryFeedback(.success, trigger: model.readyCount)
     }
 
-    /// One sentence at a time (Constitution II): comparing > guidance > what the app did. Guidance with a mark is
-    /// drawn over the preview instead; its sentence shows only when it cannot be drawn (Constitution 2.3.0).
-    @ViewBuilder private var sentence: some View {
-        if model.showingCard {
-            EmptyView() // camera sentences wait for the card (spec 05 Hikâye 7.5)
-        } else if model.isComparing {
-            StatusCaption(key: "compare.without").accessibilityIdentifier("comparing")
-        } else if let instruction = model.guidance {
-            if instruction.mark == nil { GuidanceBanner(instruction: instruction) }
-        } else if let status = model.status {
-            StatusCaption(key: status.key).accessibilityIdentifier("status")
-        }
-    }
 
     @ViewBuilder private var focusMarker: some View {
         GeometryReader { _ in
@@ -249,7 +219,7 @@ struct CameraScreen: View {
             .animation(.spring(duration: 0.3), value: model.lastCapture?.id)
 
             Spacer()
-            ShutterButton(isReady: model.isReady, match: model.match == nil ? nil : model.matchValue, action: model.shutter)
+            ShutterSlot(model: model)
             Spacer()
             // Örneklerim in one tap (spec 05 "Yerleşim" 2).
             Button { model.showingReferences = true } label: {
@@ -397,4 +367,61 @@ struct LensPicker: View {
 
 @MainActor func openSettings() {
     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+}
+
+/// The example's outline; reads the ready state and the live subject, which change with the analysis.
+private struct GhostLayer: View {
+    let model: CameraModel
+    var body: some View {
+        if let ref = model.references.current, ref.subject != nil || model.references.ghost(ref.id) != nil {
+            GhostOverlay(ghost: model.references.ghost(ref.id), subject: ref.subject, aspect: ref.aspect ?? 0.8,
+                         isReady: model.isReady, debugLive: model.debugLiveSubject)
+        }
+    }
+}
+
+/// Guidance is drawn, not written (Constitution 2.3.0, spec 09).
+private struct GuidanceLayer: View {
+    let model: CameraModel
+    var body: some View {
+        ZStack {
+            if !model.showingCard, !model.isComparing, let instruction = model.guidance, let mark = instruction.mark {
+                GuidanceMarkView(instruction: instruction, mark: mark)
+                    .id(instruction.kind)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: model.guidance?.kind)
+        .onChange(of: model.guidance?.kind) {
+            // VoiceOver users hear what the mark shows.
+            if UIAccessibility.isVoiceOverRunning, let key = model.guidance?.phraseKey {
+                AccessibilityNotification.Announcement(String(localized: String.LocalizationValue(key))).post()
+            }
+        }
+    }
+}
+
+/// One sentence at a time (Constitution II): comparing > guidance > what the app did. Guidance with a mark is
+/// drawn over the preview instead; its sentence shows only when it cannot be drawn (Constitution 2.3.0).
+private struct SentenceView: View {
+    let model: CameraModel
+    var body: some View {
+        if model.showingCard {
+            EmptyView() // camera sentences wait for the card (spec 05 Hikâye 7.5)
+        } else if model.isComparing {
+            StatusCaption(key: "compare.without").accessibilityIdentifier("comparing")
+        } else if let instruction = model.guidance, instruction.mark == nil {
+            GuidanceBanner(instruction: instruction)
+        } else if model.guidance == nil, let status = model.status {
+            StatusCaption(key: status.key).accessibilityIdentifier("status")
+        }
+    }
+}
+
+/// The shutter with the match ring, which moves with every analysis (spec 08 Hikâye 3).
+private struct ShutterSlot: View {
+    let model: CameraModel
+    var body: some View {
+        ShutterButton(isReady: model.isReady, match: model.match == nil ? nil : model.matchValue, action: model.shutter)
+    }
 }

@@ -16,8 +16,9 @@ struct GuidanceMarkView: View {
             let crop = CropGeometry.normalizedCrop(aspectWidth: geo.size.width, aspectHeight: geo.size.height)
             let frame = CGRect(x: crop.x * geo.size.width, y: crop.y * geo.size.height,
                                width: crop.w * geo.size.width, height: crop.h * geo.size.height)
+            // No shadow over the whole layer: it would be blurred off-screen on every update, next to the camera's own
+            // drawing. Lines get a thin dark outline instead, readable on a white table too (FR-004).
             drawing(in: frame)
-                .shadow(color: .black.opacity(0.55), radius: 1.5) // readable on a white table too (FR-004)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: mark)
         }
         .allowsHitTesting(false)
@@ -39,9 +40,9 @@ struct GuidanceMarkView: View {
         case .flat(let dx, let dy):
             let c = CGPoint(x: f.midX, y: f.midY), k = f.width * 0.012
             ZStack {
-                Circle().stroke(Color.accent.opacity(0.6), style: line).frame(width: 54, height: 54).position(c)
+                Circle().outlined(Color.accent.opacity(0.6), style: line).frame(width: 54, height: 54).position(c)
                 // A bubble: it sits on the high side, and reaches the middle when the phone is flat.
-                Circle().stroke(Color.accent, style: line).frame(width: 54, height: 54)
+                Circle().outlined(Color.accent, style: line).frame(width: 54, height: 54)
                     .position(x: c.x - dx * k, y: c.y + dy * k)
                 Image(systemName: "plus").font(.caption.bold()).foregroundStyle(Color.accent).position(c)
             }
@@ -50,20 +51,20 @@ struct GuidanceMarkView: View {
         case .edge(let side, let from, let to):
             edge(side, from: from, to: to, in: f)
         case .size(let target), .target(let target):
-            Brackets(rect: rect(target, f)).stroke(Color.accent, style: line)
+            Brackets(rect: rect(target, f)).outlined(Color.accent, style: line)
         case .move(let from, let to):
             let a = point(from, f), b = point(to, f)
             ZStack {
                 Path { $0.move(to: a); $0.addLine(to: b) }
-                    .stroke(Color.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 6]))
-                Circle().stroke(Color.accent, style: line).frame(width: 40, height: 40).position(b)
+                    .outlined(Color.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 6]))
+                Circle().outlined(Color.accent, style: line).frame(width: 40, height: 40).position(b)
                 Circle().fill(Color.accent).frame(width: 12, height: 12).position(a)
             }
         case .limb(let from, let to):
             let a = point(from, f), b = point(to, f)
             ZStack {
-                Arrow(from: a, to: b, inset: 16).stroke(Color.accent, style: line)
-                Circle().stroke(Color.accent, style: line).frame(width: 26, height: 26).position(b)
+                Arrow(from: a, to: b, inset: 16).outlined(Color.accent, style: line)
+                Circle().outlined(Color.accent, style: line).frame(width: 26, height: 26).position(b)
                 Circle().fill(Color.accent).frame(width: 10, height: 10).position(a)
             }
         case .joint(let side, let at, let safe):
@@ -81,11 +82,11 @@ struct GuidanceMarkView: View {
                 p.move(to: CGPoint(x: c.x - half - 22, y: c.y)); p.addLine(to: CGPoint(x: c.x - half - 6, y: c.y))
                 p.move(to: CGPoint(x: c.x + half + 6, y: c.y)); p.addLine(to: CGPoint(x: c.x + half + 22, y: c.y))
             }
-            .stroke(Color.accent.opacity(0.7), style: line)
+            .outlined(Color.accent.opacity(0.7), style: line)
             // A phone turned clockwise sees the horizon turned the other way.
             let a = -roll * .pi / 180, ux = cos(a) * half, uy = sin(a) * half
             Path { p in p.move(to: CGPoint(x: c.x - ux, y: c.y - uy)); p.addLine(to: CGPoint(x: c.x + ux, y: c.y + uy)) }
-                .stroke(Color.accent, style: line)
+                .outlined(Color.accent, style: line)
         }
     }
 
@@ -95,9 +96,9 @@ struct GuidanceMarkView: View {
         let offset = max(-0.35, min(0.35, delta / 60)) * f.height
         return ZStack {
             Path { p in p.move(to: CGPoint(x: c.x - half, y: c.y)); p.addLine(to: CGPoint(x: c.x + half, y: c.y)) }
-                .stroke(Color.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 6]))
+                .outlined(Color.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 6]))
             Path { p in p.move(to: CGPoint(x: c.x - half, y: c.y + offset)); p.addLine(to: CGPoint(x: c.x + half, y: c.y + offset)) }
-                .stroke(Color.accent, style: line)
+                .outlined(Color.accent, style: line)
             Image(systemName: delta > 0 ? "chevron.compact.down" : "chevron.compact.up")
                 .font(.title2).foregroundStyle(Color.accent)
                 .position(x: c.x, y: c.y + offset / 2)
@@ -114,7 +115,7 @@ struct GuidanceMarkView: View {
         case .bottom: CGRect(x: f.minX + from * f.width, y: f.maxY - thickness, width: (to - from) * f.width, height: thickness)
         }
         return RoundedRectangle(cornerRadius: thickness / 2).fill(Color.accent)
-            .shadow(color: Color.accent.opacity(0.8), radius: 6)
+            .padding(-3).background(RoundedRectangle(cornerRadius: thickness).fill(Color.accent.opacity(0.35))).padding(3)
             .frame(width: r.width, height: r.height)
             .position(x: r.midX, y: r.midY)
     }
@@ -141,7 +142,7 @@ struct GuidanceMarkView: View {
             Image(systemName: "scissors").font(.title3.bold()).foregroundStyle(Color.accent)
                 .rotationEffect(.degrees(rotation)).position(notch)
             Path { $0.move(to: safeFrom); $0.addLine(to: safeTo) }
-                .stroke(Color.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
+                .outlined(Color.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
         }
     }
 
@@ -213,5 +214,17 @@ struct Arrow: Shape {
             p.addLine(to: CGPoint(x: tip.x + head * (ux * c - uy * s), y: tip.y + head * (ux * s + uy * c)))
         }
         return p
+    }
+}
+
+extension Shape {
+    /// The accent line over a slightly wider dark one, so it reads on any background without a blur.
+    func outlined(_ color: Color, style: StrokeStyle) -> some View {
+        var under = style
+        under.lineWidth += 1.5
+        return ZStack {
+            stroke(Color.black.opacity(0.45), style: under)
+            stroke(color, style: style)
+        }
     }
 }
