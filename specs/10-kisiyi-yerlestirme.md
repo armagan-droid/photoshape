@@ -4,7 +4,7 @@
 >
 > **2026-12-09:** Geliştiricinin isteğiyle yazıldı. Sorun: fotoğrafı çekilen kişi nerede duracağını, çeken kişi de doğru açının ne olduğunu ve kişinin karede nerede olması gerektiğini bilmiyor. Örnek fotoğraf yalnızca örneği olana yardım ediyor. Bu spec kişinin (ya da en fazla 6 kişinin) duracağı yeri **çemberle**, telefonun yüksekliğini **yükseklik işaretiyle** gösterir; örnek varsa örnekten, yoksa profesyonel portre kurallarından.
 
-**Durum (2026-12-09):** Taslak. Açık sorular kapandı (geliştiricinin kararları, 2026-12-09). Constitution 2.4.0 önerisi (aşağıda) geliştiricinin onayını bekliyor; onaydan önce kod yazılmaz.
+**Durum (2026-12-09):** Uygulandı: `CompositionKit.Placement` (çemberler, yükseklik), `SubjectDetector.detectAll` (çok kişi, arka plan süzgeci), `GuidanceMark.spots` / `.height`, uygulamada çizim ve kameranın görüş açısı; test seti şemasına kişi alanları. SC-001, SC-002, SC-003 macOS'ta, SC-006 UI testlerinde geçiyor. SC-004 ve SC-005 kişili kareler yerelde etiketlenince ölçülecek (henüz yok). Elle test listesi telefonda bekliyor. Constitution 2.4.0 onaylandı (2026-12-09).
 
 ## Ne ve neden
 
@@ -31,7 +31,7 @@ Hepsi vurgu rengiyle ince çizgidir (spec 09 FR-004). Spec 09'un işaret listesi
 
 ### Yerleşim işareti tek işarettir
 
-En fazla 6 çemberden oluşan grup **tek bir işaret** sayılır: tek bir şey söyler ("kişiler buraya"). Aynı anda başka bir işaretle görünmez. Bu, Constitution II'deki "aynı anda tek işaret" kuralının yorumudur ve 2.4.0 önerisinde yazılı hale gelir.
+En fazla 6 çemberden oluşan grup **tek bir işaret** sayılır: tek bir şey söyler ("kişiler buraya"). Aynı anda başka bir işaretle görünmez (Constitution 2.4.0, II).
 
 ## Çemberler nereden gelir
 
@@ -49,7 +49,7 @@ En fazla 6 çemberden oluşan grup **tek bir işaret** sayılır: tek bir şey s
 |---|---|---|---|
 | **Yakın** (baş ve omuzlar) | Dirsekler görünmüyor | Kameraya dönükse ortada; yana dönükse baktığı yönde boşluk kalacak üçte birde | Gözler üst üçte bir çizgisinde; baş üstünde %3–%8 pay |
 | **Belden yukarı** | Kalça görünüyor, dizler görünmüyor | Yakın ile aynı | Gözler üst üçte bir çizgisinde; kesim belde ya da kalçada, eklemde değil (spec 09) |
-| **Tam boy** | Ayak bilekleri görünüyor | **Dikey üçte bir çizgilerinden birinde**: yana dönükse baktığı yönde boşluk kalan tarafta, kameraya dönükse şimdi bulunduğu tarafa en yakın üçte birde (en az yer değiştirme) | Ayak çizgisi alt kenardan %4–%8 yukarıda; baş üstünde %5–%12 pay |
+| **Tam boy** | Ayak bilekleri görünüyor | **Dikey üçte bir çizgilerinden birinde**: yana dönükse baktığı yönde boşluk kalan tarafta, kameraya dönükse şimdi bulunduğu tarafa en yakın üçte birde (en az yer değiştirme) | Ayak çizgisi alt kenardan %4–%8 yukarıda; baş üstünde en az %5 pay (üst sınır uygulanmaz: geniş, çevresiyle çekilmiş tam boy portre bilerek küçüktür) |
 
 Kuralların özü: kadraj ne kadar sıkıysa kişi o kadar ortaya, ne kadar genişse çevresiyle birlikte üçte bire yerleşir; bakış yönünde her zaman boşluk bırakılır; gözler üst üçte bir çizgisindedir; kadraj eklem yerinden kesmez.
 
@@ -143,7 +143,7 @@ Spec 09'un tek işaret sırası genişler:
 - İskelet bulunamazsa (kişi çok küçük, karanlık) yerleşim ve yükseklik işaretleri çıkmaz.
 - Hareket verisi yoksa yükseklik işareti çıkmaz (ufuk çizgisi hesaplanamaz).
 - Çember karenin dışına düşecekse (örneği tutturmak için kişinin kadraj dışında durması gerekiyorsa) çember kare içine kırpılır ve kenar şeridiyle (spec 09 işaret 3) birleşmez.
-- Kişiler çemberler arasında yer değiştirirse eşleşme soldan sağa sıraya göre yeniden kurulur; bir çemberin dolu/boş durumu 0.5 sn içinde değişmez (titremez).
+- Kişiler çemberler arasında yer değiştirirse eşleşme soldan sağa sıraya göre yeniden kurulur. Çemberin dolu/boş durumu eşikte titremez: dolan çember ancak 1.3 kat dışına çıkılınca boşalır.
 - Çember dolu sayılma: ayak noktası (ya da baş noktası) çember içinde ve kişinin boyu çemberin boyunun %80–%125'i arasında. Dolduktan sonra boşalma eşiği 1.3 kat geniştir.
 - Örnek kartı açıkken ve basılı tutarak karşılaştırmada işaretler görünmez (spec 09).
 - Ön kamera bu spec'te yoktur; sonra ayrı bir spec'te ele alınır (açık soru 2).
@@ -151,7 +151,7 @@ Spec 09'un tek işaret sırası genişler:
 ## Fonksiyonel gereksinimler
 
 - **FR-001:** Karar bir beyin modülüdür: CompositionKit `Placement`. Girdi: canlı kişiler (en fazla 6 `Subject`, iskeletli), örnek kişiler (varsa), yerçekimi vektörü. Girdi ayrıca etkin lensin dikey görüş açısı. Çıktı: tek `GuidanceInstruction` (`place.spots` ya da `place.height`) ya da nil. macOS'ta test edilir.
-- **FR-002:** `GuidanceMark`'a iki durum eklenir: `spots([Spot])` (`Spot`: merkez, büyüklük, tür `feet`/`head`, `suggested`, `filled`, isteğe bağlı örnek yönü ve canlı yön) ve `height(rail:current:target:)` (kişinin yanındaki ray, telefonun yüksekliği ve hedef eklemin yüksekliği, kare koordinatlarında). Geometri beyinde hesaplanır, arayüz yalnızca çizer.
+- **FR-002:** `GuidanceMark`'a iki durum eklenir: `spots([Spot])` (`Spot`: merkez, büyüklük, tür `feet`/`head`, `suggested`, `filled`, isteğe bağlı örnek yönü ve canlı yön) ve `height(x:top:bottom:current:target:)` (kişinin yanındaki ray, telefonun yüksekliği ve hedef eklemin yüksekliği, kare koordinatlarında). Geometri beyinde hesaplanır, arayüz yalnızca çizer.
 - **FR-003:** Kişi algılama birden fazla kişi döndürür (Apple Vision `VNDetectHumanBodyPoseRequest`, en fazla 6, arka plan filtresiyle). Tek kişili akışlar (spec 04 poz, spec 08 benzerlik) en büyük kişiyi kullanmaya devam eder. Analiz önizlemeyi beklemez; ek maliyet telefonda ölçülür (bütçe: analiz döngüsü 30 ms'yi geçmez, iPhone 17'de).
 - **FR-004:** Eşikler (±25° yön, kadraj sınıfı, %3–%8 ve %5–%12 baş payı, %4–%8 ayak payı, %40 arka plan, %8 / %5 yükseklik, 15° eğim, %80–%125 boy, 1.3 kat boşalma) tek bir yerde sabittir ve test setiyle ayarlanır (spec 09 FR-005).
 - **FR-005:** VoiceOver cümleleri (en fazla 6 kelime, iki dilde): `guide.place.here` ("Kişi işaretli yere geçsin" / "Move into the marked spot"), `guide.place.missing` ("Bir kişi eksik" / "Someone is missing"), `guide.place.turn` ("Örnekteki gibi dön" / "Turn like the example"), `guide.height.lower` ("Telefonu biraz indir" / "Hold the phone lower"), `guide.height.raise` ("Telefonu biraz kaldır" / "Hold the phone higher").
@@ -163,7 +163,7 @@ Kişili kareler gerekir. `specs/00-test-seti.md`'ye isteğe bağlı alanlar ekle
 
 | Alan | Değerler | Açıklama |
 |---|---|---|
-| `people_count` | 0–6, ya da `many` | Karedeki ana kişi sayısı (arka plan hariç) |
+| `people_count` | 0 ve üstü tam sayı | Karedeki ana kişi sayısı (arka plan hariç); 6'dan fazlası kalabalık sayılır |
 | `people_feet` | nokta listesi `x`, `y` | Her kişinin ayak ortası; ayaklar görünmüyorsa boş |
 | `camera_height` | `above`, `right`, `below` | Telefon, kadraja göre doğru yüksekliğin (göz / göğüs / bel) üstünde mi, doğru mu, altında mı |
 
@@ -192,7 +192,7 @@ Gereken en az kare: tek kişi 10, 2–3 kişi 6, 4–6 kişi 4; `camera_height =
 - [ ] Altı kişide kamera akıcı mı (spec 09 sonrası hız)
 - [ ] Parlak zeminde kesikli çizgi okunuyor mu
 
-## Constitution 2.4.0 önerisi (onay bekliyor)
+## Constitution 2.4.0 (onaylandı, 2026-12-09)
 
 - **II:** "Aynı anda tek işaret görünür" kuralına ekleme: en fazla 6 kişinin duracağı yeri gösteren çember grubu tek işaret sayılır (yerleşim işareti, spec 10).
 - **II:** Örneksiz modda kişi yerleşimi ve telefonun yüksekliği için profesyonel portre kurallarına göre **öneri** gösterilebilir. Öneri bir hata işaretinden görünüşüyle ayrılır (kesikli), ısrar etmez (spec 04 FR-008) ve kullanıcı uymadan çekebilir. Nesne konularında örneksiz mod yalnızca hataları gösterir (spec 09).

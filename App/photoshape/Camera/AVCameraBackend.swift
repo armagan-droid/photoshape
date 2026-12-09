@@ -87,6 +87,17 @@ final class AVCameraBackend: NSObject, CameraBackend, @unchecked Sendable {
         }
     }
 
+    func verticalFieldOfView() async -> Double? {
+        await onQueue {
+            guard let device = self.device else { return nil }
+            // The format's field of view is across the sensor's long side, which is vertical in the upright frame.
+            // It is given at zoom 1 (the widest lens of a virtual device); the zoom narrows it.
+            let fov = Double(device.activeFormat.videoFieldOfView), zoom = Double(device.videoZoomFactor)
+            guard fov > 1, zoom > 0 else { return nil }
+            return 2 * atan(tan(fov / 2 * .pi / 180) / zoom) * 180 / .pi
+        }
+    }
+
     func currentExposure() async -> LiveExposure? {
         await onQueue {
             guard let device = self.device else { return nil }

@@ -38,12 +38,12 @@ struct FreeFramingTests {
 
     @Test func levelDoesNotFlickerAtTheThreshold() {
         // Hovering around 2°: once shown, it stays until under 1.5°; once gone, it comes back only past 2°.
-        var showing: String?
+        var showing: GuidanceInstruction?
         var changes = 0
         for roll in [2.4, 1.9, 2.1, 1.8, 2.2, 1.7, 1.2, 1.9, 1.6, 1.9] {
-            let kind = FreeFraming.instruction(gravity: Self.upright(roll: roll), subject: nil, showing: showing)?.kind
-            if kind != showing { changes += 1 }
-            showing = kind
+            let next = FreeFraming.instruction(gravity: Self.upright(roll: roll), subject: nil, showing: showing)
+            if next?.kind != showing?.kind { changes += 1 }
+            showing = next
         }
         #expect(changes == 2, "on at 2.4°, off at 1.2°")
     }
@@ -94,9 +94,11 @@ struct FreeFramingTests {
         #expect(FreeFraming.instruction(gravity: nil, subject: Self.object(0.3, 0.3, 0.3, 0.3)) == nil, "big enough")
     }
 
-    @Test func smallPersonIsNotMarked() {
+    @Test func smallPersonGetsNoSizeBrackets() {
+        // A small person is a wide shot on purpose; spec 10 may suggest where to stand, but never "closer".
         let pose = Poses.person(at: CGPoint(x: 0.5, y: 0.5), height: 0.2)
-        #expect(FreeFraming.instruction(gravity: nil, subject: Poses.subject(pose)) == nil)
+        let i = FreeFraming.instruction(gravity: nil, subject: Poses.subject(pose))
+        #expect(i?.kind != "free.small")
     }
 
     @Test func levelComesBeforeTheSubject() {
@@ -112,17 +114,19 @@ struct FreeFramingTests {
         let hip = pose.joints[.leftHip]!
         pose.joints[.leftKnee] = CGPoint(x: hip.x, y: 0.99)
         pose.joints[.leftAnkle] = nil; pose.joints[.rightAnkle] = nil
-        let i = FreeFraming.instruction(gravity: nil, subject: Poses.subject(pose))
+        let i = FreeFraming.jointInstruction(pose, .init())
         #expect(i?.kind == "free.joint")
         guard case .joint(let side, let at, let safe) = i?.mark else { Issue.record("no joint mark"); return }
         #expect(side == .bottom)
         #expect(abs(at - Double(hip.x)) < 1e-6)
         #expect(abs(safe - Double((0.99 + hip.y) / 2)) < 1e-6, "halfway between knee and hip")
-        #expect(FreeFraming.instruction(gravity: nil, subject: Poses.subject(pose), includeJoints: false) == nil)
+        // Where people stand (spec 10) comes before the cut.
+        #expect(FreeFraming.instruction(gravity: nil, subject: Poses.subject(pose))?.kind == "place.spots")
     }
 
-    @Test func wholePersonIsNotMarked() {
-        let pose = Poses.person(at: CGPoint(x: 0.5, y: 0.5), height: 0.7)
+    @Test func wellPlacedWholePersonIsNotMarked() {
+        // Full length on the right third, feet 6 % above the bottom (spec 10).
+        let pose = Poses.person(at: CGPoint(x: 2.0 / 3, y: 0.62), height: 0.6)
         #expect(FreeFraming.instruction(gravity: nil, subject: Poses.subject(pose)) == nil)
     }
 }

@@ -26,6 +26,31 @@ public enum GuidanceMark: Sendable, Hashable {
     /// The frame edge crosses a joint at `at` (along the edge); `safe` is where to cut instead (across the edge).
     case joint(Side, at: Double, safe: Double)
     case light(Light)
+    /// Where people should stand (spec 10): one spot per person, at most 6, read as one mark. `suggested` spots come
+    /// from portrait rules (drawn dashed); the others from the example.
+    case spots([Spot], suggested: Bool)
+    /// The phone's height against the person (spec 10): a rail beside them at `x` from `top` to `bottom`, the height the
+    /// camera is at now (`current`) and where it should be (`target`). All in frame coordinates.
+    case height(x: Double, top: Double, bottom: Double, current: Double, target: Double)
+
+    /// One person's place (spec 10).
+    public struct Spot: Sendable, Hashable {
+        /// Feet: an ellipse on the ground where the feet go. Head: a ring where the eyes go.
+        public enum Kind: String, Sendable, Hashable { case feet, head }
+        public var center: CGPoint
+        /// Width and height of the ellipse (or ring).
+        public var size: CGSize
+        public var kind: Kind
+        /// The person matched to this spot stands in it.
+        public var filled: Bool
+        /// Which way the example's person faces, in image terms: −2 left, −1 three-quarter left, 0 front, 1, 2 right.
+        public var facing: Int?
+        /// Which way the matched live person faces, same scale.
+        public var liveFacing: Int?
+        public init(center: CGPoint, size: CGSize, kind: Kind, filled: Bool = false, facing: Int? = nil, liveFacing: Int? = nil) {
+            self.center = center; self.size = size; self.kind = kind; self.filled = filled; self.facing = facing; self.liveFacing = liveFacing
+        }
+    }
 }
 
 

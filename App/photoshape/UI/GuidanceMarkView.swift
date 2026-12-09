@@ -71,6 +71,59 @@ struct GuidanceMarkView: View {
             joint(side, at: at, safe: safe, in: f)
         case .light(let light):
             self.light(light, in: f)
+        case .spots(let spots, let suggested):
+            ZStack {
+                ForEach(spots.indices, id: \.self) { i in spot(spots[i], suggested: suggested, in: f) }
+            }
+        case .height(let x, let top, let bottom, let current, let target):
+            height(x: x, top: top, bottom: bottom, current: current, target: target, in: f)
+        }
+    }
+
+    /// Where one person stands (spec 10): an ellipse on the ground for the feet, or a ring for the eyes. Suggestions
+    /// from portrait rules are dashed; the spot fills when its person stands in it. A notch shows the example's facing.
+    private func spot(_ s: GuidanceMark.Spot, suggested: Bool, in f: CGRect) -> some View {
+        let w = max(s.size.width * f.width, 28)
+        let h = s.kind == .feet ? max(s.size.height * f.height, 14) : w
+        let style = suggested ? StrokeStyle(lineWidth: 2, lineCap: .round, dash: [6, 5]) : line
+        return ZStack {
+            Ellipse().fill(Color.accent.opacity(s.filled ? 0.3 : 0)).frame(width: w, height: h)
+            Ellipse().outlined(Color.accent, style: style).frame(width: w, height: h)
+            if let facing = s.facing {
+                notch(facing, w, h, color: Color.accent, length: 10)
+                if let live = s.liveFacing, live != facing { notch(live, w, h, color: .white.opacity(0.85), length: 6) }
+            }
+        }
+        .position(point(s.center, f))
+    }
+
+    /// A short tick on the spot's rim toward where the body faces: toward the camera (bottom) when facing front.
+    private func notch(_ facing: Int, _ w: CGFloat, _ h: CGFloat, color: Color, length: CGFloat) -> some View {
+        let a = (90 - Double(facing) * 45) * .pi / 180
+        let size = CGSize(width: w + 2 * length + 4, height: h + 2 * length + 4)
+        let c = CGPoint(x: size.width / 2, y: size.height / 2)
+        let rim = CGPoint(x: c.x + w / 2 * cos(a), y: c.y + h / 2 * sin(a))
+        let out = CGPoint(x: rim.x + length * cos(a), y: rim.y + length * sin(a))
+        return Path { $0.move(to: rim); $0.addLine(to: out) }
+            .outlined(color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            .frame(width: size.width, height: size.height)
+    }
+
+    /// The phone's height against the person (spec 10): a rail beside them, a tick at the target height and the phone
+    /// where the camera is now, with an arrow toward the tick.
+    private func height(x: Double, top: Double, bottom: Double, current: Double, target: Double, in f: CGRect) -> some View {
+        let px = f.minX + x * f.width
+        func y(_ v: Double) -> CGFloat { f.minY + v * f.height }
+        let now = min(max(current, top), bottom)
+        return ZStack {
+            Path { $0.move(to: CGPoint(x: px, y: y(top))); $0.addLine(to: CGPoint(x: px, y: y(bottom))) }
+                .outlined(Color.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 5]))
+            Path { $0.move(to: CGPoint(x: px - 14, y: y(target))); $0.addLine(to: CGPoint(x: px + 14, y: y(target))) }
+                .outlined(Color.accent, style: line)
+            Arrow(from: CGPoint(x: px, y: y(now)), to: CGPoint(x: px, y: y(target)), inset: 6).outlined(Color.accent, style: line)
+            Image(systemName: "iphone").font(.title3.bold()).foregroundStyle(Color.accent)
+                .shadow(color: .black.opacity(0.5), radius: 1)
+                .position(x: px, y: y(now))
         }
     }
 

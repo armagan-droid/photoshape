@@ -28,17 +28,25 @@ public enum FreeFraming {
     }
 
     /// - Parameters:
-    ///   - showing: the kind on screen now, so a level/flat mark is held until the phone is really level.
+    ///   - showing: the instruction on screen now, so a mark is held until the mistake is really gone.
+    ///   - people: every person in the frame (spec 10); the main subject alone when empty.
+    ///   - verticalFOV: the output frame's vertical field of view, degrees, for the phone-height mark (spec 10).
     ///   - includeJoints: the person-cut mark (Hikâye 5, P2).
-    public static func instruction(gravity: Gravity?, subject: Subject?, showing: String? = nil, includeJoints: Bool = true,
-                                   thresholds t: Thresholds = .init()) -> GuidanceInstruction? {
-        if let g = gravity, let tilt = tiltInstruction(g, showing: showing, t) { return tilt }
+    public static func instruction(gravity: Gravity?, subject: Subject?, showing: GuidanceInstruction? = nil,
+                                   people: [Subject] = [], verticalFOV: Double? = nil, includeJoints: Bool = true,
+                                   thresholds t: Thresholds = .init(), placement: Placement.Thresholds = .init()) -> GuidanceInstruction? {
+        if let g = gravity, let tilt = tiltInstruction(g, showing: showing?.kind, t) { return tilt }
         guard let subject else { return nil }
         switch subject.kind {
         case .object:
             if let edge = edgeInstruction(subject.box, t) { return edge }
             return sizeInstruction(subject.box, t)
         case .person:
+            // Spec 10: the phone's height, then where people stand (suggestions), then cuts at joints.
+            if let height = Placement.heightInstruction(person: subject, gravity: gravity, verticalFOV: verticalFOV,
+                                                        showing: showing?.kind, thresholds: placement) { return height }
+            if let spots = Placement.suggestedSpots(live: people.isEmpty ? [subject] : people, previous: showing?.mark,
+                                                    thresholds: placement) { return spots }
             guard includeJoints, let pose = subject.pose else { return nil }
             return jointInstruction(pose, t)
         }
@@ -46,6 +54,7 @@ public enum FreeFraming {
 
     /// Every sentence a mark here can be read with (VoiceOver; checked against the String Catalog).
     public static let allPhraseKeys = ["guide.free.level", "guide.free.flat", "guide.farther", "guide.closer", "guide.free.joint"]
+        + Placement.allPhraseKeys
 
     // MARK: - Hikâye 1, 2
 

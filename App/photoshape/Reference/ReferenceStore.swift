@@ -25,6 +25,14 @@ final class ReferenceStore {
         var settings: ExampleSettings?
         /// Short summary by the on-device model, per language ("tr", "en") (spec 05 Hikâye 9, FR-028).
         var summaries: [String: String]?
+        /// Every person in the foreground of the example, left to right (spec 10). Nil when saved before 2026-12-09:
+        /// the main subject then stands in.
+        var people: [Subject]?
+
+        /// The people the spots come from (spec 10).
+        var examplePeople: [Subject] {
+            people ?? (subject?.kind == .person ? [subject!] : [])
+        }
 
         /// Approximate values read from the picture (spec 05 FR-020).
         var measurements: ExampleMeasurements { ExampleMeasurements(stats: profile.stats) }
@@ -154,7 +162,8 @@ final class ReferenceStore {
                   let thumb = Self.scaled(photo, maxSide: 300).flatMap({ UIImage(cgImage: $0).jpegData(compressionQuality: 0.85) })
             else { return nil }
             if let region { Diagnostics.log("screenshot: photo region \(region)") }
-            let subject = SubjectDetector.detect(in: upright)
+            let detection = SubjectDetector.detectAll(in: upright)
+            let subject = detection.main
             // Finer grid for the card's light character (spec 05 FR-013); the middle stands in without a subject.
             let light = LuminanceGrid(image: upright).flatMap { LightAnalyzer.readExample($0, subject: subject?.box) }
             // People's skin stays out of the colors (FR-004, Hikâye 4): only when the example has a person.
@@ -163,15 +172,16 @@ final class ReferenceStore {
                     .map { SkinTone.skinCells(colors: sample.colors, personMask: $0) }
                 : nil
             if let skin { Diagnostics.log("skin cells left out: \(skin.filter { $0 }.count) of \(skin.count)") }
-            return Analysis(profile: ReferenceProfile(sample: sample, excluding: skin), subject: subject, light: light,
+            return Analysis(profile: ReferenceProfile(sample: sample, excluding: skin), subject: subject, people: detection.people, light: light,
                             angle: ShotAngleEstimator.estimate(in: upright),
                             settings: settings,
                             aspect: Double(upright.width) / Double(max(upright.height, 1)),
                             thumbnail: thumb, ghost: Self.outline(of: upright))
         }.value
         guard let result else { failedToRead = true; return }
-        let reference = Reference(id: UUID(), created: Date(), profile: result.profile, subject: result.subject,
+        var reference = Reference(id: UUID(), created: Date(), profile: result.profile, subject: result.subject,
                                   aspect: result.aspect, light: result.light, angle: result.angle, settings: result.settings)
+        reference.people = result.people
         try? result.thumbnail.write(to: thumbnailURL(reference.id))
         try? result.ghost?.write(to: ghostURL(reference.id))
         let profile = result.profile
@@ -221,6 +231,7 @@ final class ReferenceStore {
     private struct Analysis: Sendable {
         let profile: ReferenceProfile
         let subject: Subject?
+        let people: [Subject]
         let light: LightReading?
         let angle: ShotAngleEstimate?
         let settings: ExampleSettings?

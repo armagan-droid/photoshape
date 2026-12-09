@@ -64,6 +64,11 @@ public enum CameraAngle: String, LabelValue {
     case eyeLevel = "eye_level"
 }
 
+/// Optional (2026-12-09): the phone against the right height for the framing (eyes, chest, hips). Spec 10 SC-004.
+public enum CameraHeight: String, LabelValue {
+    case above, right, below
+}
+
 /// Optional (2026-11-23): where light reaches the subject from, as seen by the photographer. Spec 05 SC-008.
 public enum LightDirection: String, LabelValue { case left, right, front, back, top, diffuse }
 
@@ -100,9 +105,21 @@ public struct FrameLabels: Sendable, Hashable {
     public var burstID: String? = nil
     public var eyesClosedCount: Int? = nil
     public var split: Split? = nil
+    /// Spec 10: people in the foreground; more than 6 is a crowd.
+    public var peopleCount: Int? = nil
+    /// Spec 10: the middle of each person's feet; empty when no feet are visible.
+    public var peopleFeet: [Point]? = nil
+    public var cameraHeight: CameraHeight? = nil
 
     /// Frames without `split` are test frames.
     public var isTraining: Bool { split == .train }
+}
+
+/// A point in normalized image coordinates: 0–1, origin top-left, displayed orientation (spec 10).
+public struct Point: Sendable, Hashable, Codable {
+    public var x: Double
+    public var y: Double
+    public init(x: Double, y: Double) { self.x = x; self.y = y }
 }
 
 /// A rectangle in normalized image coordinates: 0–1, origin top-left, in the orientation the

@@ -51,6 +51,21 @@ struct LabelSchemaTests {
         #expect(fields(validate(FixtureSet.labels(id: "IMG_0001", ["eyes_closed_count": true]))) == ["eyes_closed_count"])
     }
 
+    /// 2026-12-09: optional people labels (spec 10).
+    @Test func peopleLabelsAreOptional() throws {
+        let plain = try validate(FixtureSet.labels(id: "IMG_0001", [:])).get()
+        #expect(plain.peopleCount == nil && plain.peopleFeet == nil && plain.cameraHeight == nil)
+        let labeled = try validate(FixtureSet.labels(id: "IMG_0001", [
+            "people_count": 2, "people_feet": [["x": 0.3, "y": 0.9], ["x": 0.7, "y": 0.92]], "camera_height": "above",
+        ])).get()
+        #expect(labeled.peopleCount == 2 && labeled.cameraHeight == .above)
+        #expect(labeled.peopleFeet == [Point(x: 0.3, y: 0.9), Point(x: 0.7, y: 0.92)])
+        #expect(try validate(FixtureSet.labels(id: "IMG_0001", ["people_feet": []])).get().peopleFeet == [])
+        #expect(fields(validate(FixtureSet.labels(id: "IMG_0001", ["people_feet": [["x": 1.4, "y": 0.5]]]))) == ["people_feet"])
+        #expect(fields(validate(FixtureSet.labels(id: "IMG_0001", ["people_feet": [["x": 0.4]]]))) == ["people_feet"])
+        #expect(fields(validate(FixtureSet.labels(id: "IMG_0001", ["camera_height": "eye"]))) == ["camera_height"])
+    }
+
     @Test func missingRequiredFieldsAreAllReported() {
         let result = validate(FixtureSet.labels(id: "IMG_0001", ["exposure": nil, "sharpness": nil]))
         #expect(fields(result) == ["exposure", "sharpness"])

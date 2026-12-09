@@ -110,6 +110,8 @@ final class CameraModel {
     private let motion = PhoneMotion()
     /// The subject found in the last analyzed frame: a person means a series (spec 06 Hikâye 4).
     private var lastLiveSubject: Subject?
+    /// Everyone in the foreground of the last analyzed frame, in camera-frame coordinates (spec 10).
+    private var lastPeople: [Subject] = []
     /// After a memory warning, single frames for a while (spec 06 uç durum).
     private var memoryPressureUntil = -Double.infinity
     @ObservationIgnored private var memoryObserver: NSObjectProtocol?
@@ -161,9 +163,11 @@ final class CameraModel {
     private func analyzeOnce() async {
         guard let frame = backend.latestPreviewImage() else { return }
         let finder = finder, sampler = sampler
-        let (live, sample) = await Task.detached(priority: .utility) { () -> (Subject?, SceneSample?) in
+        let (detection, sample) = await Task.detached(priority: .utility) { () -> (SubjectDetector.Detection, SceneSample?) in
             (finder.detect(frame), sampler.sample(frame))
         }.value
+        let live = detection.main
+        lastPeople = detection.people
         let grid = sample?.luminanceGrid
         lastLiveSubject = live
         let now = ProcessInfo.processInfo.systemUptime
@@ -229,10 +233,16 @@ final class CameraModel {
         #endif
         guard let reference = references.current else {
             match = nil; matchValue = 0; debugLiveSubject = nil
-            freeFrame(live: live, now: now)
+            await freeFrame(live: live, now: now)
             return
         }
-        guard let example = reference.subject, let aspect = reference.aspect else {
+        var exampleSubject = reference.subject
+        #if DEBUG
+        // UI tests: people in the example, given in output-frame coordinates (spec 10 SC-006).
+        let testExamplePeople = Self.testPeople("UITestExamplePeople")
+        if testExamplePeople != nil { exampleSubject = exampleSubject ?? testExamplePeople![0] }
+        #endif
+        guard let example = exampleSubject, let aspect = reference.aspect else {
             guidance = nil; isReady = false; guidedReferenceID = nil; debugLiveSubject = nil
             match = nil; matchValue = 0
             return
@@ -242,12 +252,22 @@ final class CameraModel {
         let light = CompositionGuide.LightContext(live: liveLight, example: reference.light, isDim: await backend.isLowLight())
 
         // Compare inside the 4:5 output frame, where the example is fitted exactly as the outline is drawn.
-        let c = CropGeometry.normalizedCrop(aspectWidth: 3, aspectHeight: 4)
-        let liveInFrame = live?.cropped(to: CGRect(x: c.x, y: c.y, width: c.w, height: c.h))
-        let exampleInFrame = example.placed(in: exampleRegion(exampleAspect: CGFloat(aspect)))
+        var liveInFrame = live?.cropped(to: Self.outputCrop)
+        let livePeople = livePeopleInFrame()
+        #if DEBUG
+        if Self.testPeople("UITestPeople") != nil { liveInFrame = livePeople.max(by: { $0.box.height < $1.box.height }) }
+        #endif
+        let region = exampleRegion(exampleAspect: CGFloat(aspect))
+        var exampleInFrame = example.placed(in: region)
+        var examplePeople = reference.examplePeople.map { $0.placed(in: region) }
+        #if DEBUG
+        if let people = testExamplePeople { examplePeople = people; exampleInFrame = people[0] }
+        #endif
         let exampleAngle = reference.angle.flatMap { $0.confidence >= ShotAngleEstimator.minimumConfidence ? $0.angle : nil }
+        let people = CompositionGuide.PeopleContext(live: livePeople, example: examplePeople, gravity: motion.gravity,
+                                                    verticalFOV: await outputFieldOfView(), showing: guidance)
         let raw = CompositionGuide.instruction(live: liveInFrame, example: exampleInFrame, light: light,
-                                               phoneDownward: motion.downwardAngle, exampleAngle: exampleAngle)
+                                               phoneDownward: motion.downwardAngle, exampleAngle: exampleAngle, people: people)
         #if DEBUG
         debugLiveSubject = liveInFrame
         if now - lastGuideLog > 1 {
@@ -265,7 +285,7 @@ final class CameraModel {
             if shown?.kind != guidance?.kind { Diagnostics.log("guidance: \(shown?.kind ?? "ready?")") }
             guidance = shown
         }
-        let ready = shown == nil && raw == nil && live != nil
+        let ready = shown == nil && raw == nil && liveInFrame != nil
         if ready && !isReady { readyCount += 1 }
         isReady = ready
         let score = MatchScore.measure(live: liveInFrame, example: exampleInFrame, light: light,
@@ -277,21 +297,67 @@ final class CameraModel {
     }
 
     /// Without an example: only mistakes that are mistakes in every photo, drawn as marks (spec 09).
-    private func freeFrame(live: Subject?, now: TimeInterval) {
+    private func freeFrame(live: Subject?, now: TimeInterval) async {
         if guidedReferenceID != nil || !guidingFree { stabilizer = GuidanceStabilizer(); guidedReferenceID = nil; guidingFree = true }
-        let c = CropGeometry.normalizedCrop(aspectWidth: 3, aspectHeight: 4)
-        let liveInFrame = live?.cropped(to: CGRect(x: c.x, y: c.y, width: c.w, height: c.h))
-        let raw = FreeFraming.instruction(gravity: motion.gravity, subject: liveInFrame, showing: guidance?.kind)
+        let people = livePeopleInFrame()
+        let liveInFrame = people.max(by: { $0.box.height < $1.box.height }) ?? live?.cropped(to: Self.outputCrop)
+        let raw = FreeFraming.instruction(gravity: motion.gravity, subject: liveInFrame, showing: guidance,
+                                          people: people, verticalFOV: await outputFieldOfView())
         let shown = stabilizer.update(candidate: raw, at: now)
         if shown != guidance {
             if shown?.kind != guidance?.kind { Diagnostics.log("guidance: \(shown?.kind ?? "ready?")") }
             guidance = shown
         }
-        let ready = shown == nil && raw == nil && live != nil
+        let ready = shown == nil && raw == nil && liveInFrame != nil
         if ready && !isReady { readyCount += 1 }
         isReady = ready
     }
     private var guidingFree = false
+
+    /// The 4:5 output frame inside the 3:4 camera frame.
+    private static let outputCrop: CGRect = {
+        let c = CropGeometry.normalizedCrop(aspectWidth: 3, aspectHeight: 4)
+        return CGRect(x: c.x, y: c.y, width: c.w, height: c.h)
+    }()
+
+    /// Everyone in the foreground, in output-frame coordinates (spec 10).
+    private func livePeopleInFrame() -> [Subject] {
+        #if DEBUG
+        if let people = Self.testPeople("UITestPeople") { return people }
+        #endif
+        return lastPeople.map { $0.cropped(to: Self.outputCrop) }
+    }
+
+    /// Vertical field of view of the 4:5 output frame, degrees: the camera's, less what the crop takes off.
+    private func outputFieldOfView() async -> Double? {
+        #if DEBUG
+        if let fixed = UserDefaults.standard.string(forKey: "UITestFieldOfView").flatMap(Double.init) { return fixed }
+        #endif
+        guard let fov = await backend.verticalFieldOfView() else { return nil }
+        return 2 * atan(tan(fov / 2 * .pi / 180) * Double(Self.outputCrop.height)) * 180 / .pi
+    }
+
+    #if DEBUG
+    /// UI tests: `-UITestPeople "0.3,0.6,0.5;0.7,0.6,0.5"` puts standing people (middle x, y and height, in the output
+    /// frame) in the scene, since the simulator's camera shows nobody.
+    static func testPeople(_ key: String) -> [Subject]? {
+        guard let text = UserDefaults.standard.string(forKey: key) else { return nil }
+        let people = text.split(separator: ";").compactMap { part -> Subject? in
+            let v = part.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+            guard v.count == 3 else { return nil }
+            let x = CGFloat(v[0]), y = CGFloat(v[1]), u = CGFloat(v[2]) / 6
+            let neck = CGPoint(x: x, y: y - 1.6 * u), root = CGPoint(x: x, y: y + 0.6 * u)
+            let pose = BodyPose(joints: [
+                .nose: CGPoint(x: x, y: neck.y - 0.8 * u), .neck: neck, .root: root,
+                .leftShoulder: CGPoint(x: x + 0.8 * u, y: neck.y), .rightShoulder: CGPoint(x: x - 0.8 * u, y: neck.y),
+                .leftHip: CGPoint(x: x + 0.5 * u, y: root.y), .rightHip: CGPoint(x: x - 0.5 * u, y: root.y),
+                .leftAnkle: CGPoint(x: x + 0.5 * u, y: root.y + 2.6 * u), .rightAnkle: CGPoint(x: x - 0.5 * u, y: root.y + 2.6 * u),
+            ])
+            return pose.bounds.map { Subject(kind: .person, box: $0, pose: pose) }
+        }
+        return people.isEmpty ? nil : people
+    }
+    #endif
 
     // MARK: - Saying what the app did (spec 02 FR-010)
 
@@ -553,14 +619,15 @@ private extension LookAdjustments {
 final class SubjectFinder: @unchecked Sendable {
     private let context = CIContext(options: [.cacheIntermediates: false])
 
-    func detect(_ image: CIImage) -> Subject? {
+    func detect(_ image: CIImage) -> SubjectDetector.Detection {
+        let none = SubjectDetector.Detection(main: nil, people: [])
         let e = image.extent
-        guard e.width > 0 else { return nil }
+        guard e.width > 0 else { return none }
         let scale = 480 / max(e.width, e.height)
         let small = image.transformed(by: CGAffineTransform(translationX: -e.minX, y: -e.minY)
             .concatenating(CGAffineTransform(scaleX: scale, y: scale)))
-        guard let cg = context.createCGImage(small, from: small.extent) else { return nil }
-        return SubjectDetector.detect(in: cg)
+        guard let cg = context.createCGImage(small, from: small.extent) else { return none }
+        return SubjectDetector.detectAll(in: cg)
     }
 }
 

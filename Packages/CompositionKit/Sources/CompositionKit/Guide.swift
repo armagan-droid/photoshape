@@ -23,11 +23,17 @@ public enum CompositionGuide {
     /// - Parameters:
     ///   - phoneDownward: how far the phone looks down (`PhoneTilt.downwardAngle`), nil without motion data.
     ///   - exampleAngle: the example's shooting angle when it was read with confidence (spec 05 FR-012).
+    ///   - people: spec 10. With the example's people, everyone gets a spot to stand in (instead of the size and
+    ///     place hints); with gravity and the field of view, an eye-level example also gets the phone-height mark.
     public static func instruction(live: Subject?, example: Subject, light: LightContext? = nil,
                                    phoneDownward: Double? = nil, exampleAngle: ShotAngle? = nil,
+                                   people: PeopleContext? = nil,
                                    thresholds t: Thresholds = .init()) -> GuidanceInstruction? {
         // The angle comes first: from the wrong height, the subject's place and size cannot match anyway.
         if let angle = PhoneTilt.instruction(downward: phoneDownward, example: exampleAngle) { return angle }
+        if let people, exampleAngle == .eyeLevel, example.kind == .person,
+           let height = Placement.heightInstruction(person: live, gravity: people.gravity, verticalFOV: people.verticalFOV,
+                                                    showing: people.showing?.kind) { return height }
 
         guard let live, live.kind == example.kind || example.kind == .object else {
             return example.kind == .person
@@ -36,6 +42,13 @@ public enum CompositionGuide {
         }
 
         if let problem = lightProblem(light) { return problem }
+
+        let examplePeople = people?.example.filter { $0.kind == .person && $0.pose != nil } ?? []
+        if let people, example.kind == .person, !examplePeople.isEmpty, examplePeople.count <= Placement.Thresholds().maxPeople {
+            if let spots = Placement.exampleSpots(live: people.live.isEmpty ? [live] : people.live, example: examplePeople,
+                                                  previous: people.showing?.mark) { return spots }
+            return poseOrLight(live: live, example: example, light: light, t)
+        }
 
         let ratio = live.box.height / max(example.box.height, 0.01)
         // The brackets keep the live subject's middle and take the example's size.
@@ -56,6 +69,25 @@ public enum CompositionGuide {
                           : GuidanceInstruction(kind: "frame.tiltUp", direction: .up, priority: 2, phraseKey: "guide.tiltUp", mark: moved)
         }
 
+        return poseOrLight(live: live, example: example, light: light, t)
+    }
+
+    /// Spec 10: everyone in the frame and in the example, and what the phone senses, for the spots and the height mark.
+    public struct PeopleContext: Sendable {
+        public var live: [Subject]
+        public var example: [Subject]
+        public var gravity: FreeFraming.Gravity?
+        /// Vertical field of view of the output frame, degrees.
+        public var verticalFOV: Double?
+        /// What is on screen now (keeps filled spots filled until the person really leaves).
+        public var showing: GuidanceInstruction?
+        public init(live: [Subject], example: [Subject], gravity: FreeFraming.Gravity? = nil, verticalFOV: Double? = nil,
+                    showing: GuidanceInstruction? = nil) {
+            self.live = live; self.example = example; self.gravity = gravity; self.verticalFOV = verticalFOV; self.showing = showing
+        }
+    }
+
+    static func poseOrLight(live: Subject, example: Subject, light: LightContext?, _ t: Thresholds) -> GuidanceInstruction? {
         if example.kind == .person, let a = live.pose, let b = example.pose, let pose = poseInstruction(live: a, example: b, thresholds: t) {
             return pose.marked(limbMark(pose.kind, live: a, example: b))
         }
@@ -69,7 +101,7 @@ public enum CompositionGuide {
             + ["leftArm", "rightArm"].flatMap { a in ["up", "down"].map { "guide.\(a).\($0)" } }
             + ["leftLeg", "rightLeg"].flatMap { l in ["out", "in"].map { "guide.\(l).\($0)" } }
             + ["torso", "head"].flatMap { p in ["left", "right"].map { "guide.\(p).\($0)" } }
-            + PhoneTilt.allPhraseKeys
+            + PhoneTilt.allPhraseKeys + Placement.allPhraseKeys
     }
 
     // MARK: - Pose

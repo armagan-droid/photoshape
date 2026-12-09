@@ -698,6 +698,40 @@
         }
       }
     },
+    "guide.height.lower": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the phone lower"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonu biraz indir"
+          }
+        }
+      }
+    },
+    "guide.height.raise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the phone higher"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonu biraz kaldır"
+          }
+        }
+      }
+    },
     "guide.leftArm.down": {
       "extractionState": "manual",
       "localizations": {
@@ -881,6 +915,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kişiyi kareye al"
+          }
+        }
+      }
+    },
+    "guide.place.here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move into the marked spot"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kişi işaretli yere geçsin"
+          }
+        }
+      }
+    },
+    "guide.place.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Someone is missing"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir kişi eksik"
+          }
+        }
+      }
+    },
+    "guide.place.turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn like the example"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Örnekteki gibi dön"
           }
         }
       }

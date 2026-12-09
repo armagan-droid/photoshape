@@ -39,7 +39,8 @@ Fotoğraftan anlamayan, Instagram için güzel fotoğraf çekmek isteyen insanla
     Ayrı bir parlaklık kaydırıcısı yoktur. Bu listeye ekleme yapmak constitution değişikliği gerektirir. Örneğin "yönlendirmeleri kapat" ya da "konumu ekle" gibi bir ayar eklemek de değişiklik gerektirir.
   - **Eylem ve gezinme öğeleri (açık grup):** Çekilmiş bir sonucu kullanan ya da uygulamada dolaşmayı sağlayan öğeler. Örnekler: son çekim önizlemesi, Paylaş, Instagram'a gönder, "diğer kareler"den kare seçimi, "kendi fotoğrafını ekle", görünümü yeniden adlandırma ve silme, ödeme ekranı, satın alımları geri yükleme, izin ve Ayarlar yönlendirmeleri. Bu öğelerin listede olması gerekmez, ama her biri bir spec'te tanımlanmış olmalıdır.
   - Ayrım ölçütü: Öğe, sonraki çekimlerin sonucunu ya da kamera ekranının davranışını değiştiriyorsa çekim kontrolüdür. Var olan bir sonucu kullanıyor ya da yalnızca bir yere götürüyorsa eylem öğesidir.
-- Yönlendirmeler görüntünün üstündeki **işaretlerle** verilir: düzlük çizgisi, hedef köşeleri, konunun gideceği halka, uzvun yerine giden ok (2.3.0, spec 09). Ekranda cümle yazılmaz; her işaretin kısa cümlesi ("biraz geri çekil", "telefonu düz tut") VoiceOver için okunur. İşaret çizilemediğinde yalnızca o an kısa cümle gösterilir. Aynı anda tek işaret görünür. İşaretler kontrol değildir, kullanıcı ayarlamaz.
+- Yönlendirmeler görüntünün üstündeki **işaretlerle** verilir: düzlük çizgisi, hedef köşeleri, konunun gideceği halka, uzvun yerine giden ok (2.3.0, spec 09). Ekranda cümle yazılmaz; her işaretin kısa cümlesi ("biraz geri çekil", "telefonu düz tut") VoiceOver için okunur. İşaret çizilemediğinde yalnızca o an kısa cümle gösterilir. Aynı anda tek işaret görünür; en fazla 6 kişinin duracağı yeri gösteren çember grubu tek işaret sayılır (yerleşim işareti, 2.4.0, spec 10). İşaretler kontrol değildir, kullanıcı ayarlamaz.
+- Örnek seçili değilken uygulama yalnızca her fotoğrafta hata sayılan şeyleri gösterir (spec 09). Tek istisna kişilerdir: kişinin duracağı yer ve telefonun yüksekliği için profesyonel portre kurallarına göre **öneri** gösterilebilir (2.4.0, spec 10). Öneri hata işaretinden görünüşüyle ayrılır (kesikli çizgi), ısrar etmez ve kullanıcı uymadan çekebilir.
 - Örnek fotoğraf seçiliyse, örneğin yarı saydam **taslağı** canlı görüntünün üstünde gösterilir: kenar çizgileri ve örnekte kişi varsa iskelet çizgisi. Taslak bir kontrol değildir, kullanıcı onu ayarlamaz. Aynı anda yine yalnızca bir işaret görünür.
 - Uygulama yaptığı belirgin bir ayarı sade bir cümleyle söyleyebilir: "ışık kişiye göre ayarlandı", "renkler örneğine benzetildi". Yönlendirme cümlesiyle aynı anda görünmez.
 - **Örneğin tarifi kartı (bilgi ve eylem öğesi):** Örnek seçildiğinde uygulama, örnekten ne okuduğunu ("bu fotoğraf nasıl çekilmiş?") sade cümlelerle bir kartta anlatır: ışığın nereden geldiği ve karakteri, aydınlık, renk, çekim açısı, konunun yeri ve boyu. Kartın altında kullanıcının bu fotoğrafı çekmek için yapacakları 2–3 madde olarak yazar. Kart bir çekim kontrolü değildir: çekimi ve kamera ekranının davranışını değiştirmez, yalnızca bilgi verir ve örneği değiştirmeye götürebilir. Uygulamanın emin olmadığı bir okuma kartta gösterilmez; yerine hata ya da "bilinmiyor" yazılmaz. Kart açıkken kamera ekranındaki yönlendirme ve durum cümleleri görünmez.
@@ -178,7 +179,13 @@ Geliştirici, aynı anda GymSpot (Muay Thai için kamerayla eskiv ve form koçlu
   - **Gerekçe:** Yönlendirme okunarak değil görülerek anlaşılmalı. İşaret hatanın kendisinin üstünde durur; göz kareden ayrılmaz.
   - Geliştiricinin onayı: 2026-12-06.
 
-**Version**: 2.3.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-06
+- **2.4.0 (2026-12-09, MINOR):**
+  - II: En fazla 6 kişinin duracağı yeri gösteren çember grubu tek işaret sayılır (yerleşim işareti, spec 10).
+  - II: Örneksiz modda kişi yerleşimi ve telefonun yüksekliği için profesyonel portre kurallarına göre öneri gösterilebilir; öneri kesikli çizilir ve ısrar etmez. Nesne konularında örneksiz mod yalnızca hataları gösterir (spec 09). Çekim kontrolleri listesi değişmedi.
+  - **Gerekçe:** Kişi çekiminde çeken de çekilen de nerede durulacağını ve telefonun nasıl tutulacağını bilmiyor; ürünün vaadi örneksiz modda da yer göstermeyi gerektiriyor.
+  - Geliştiricinin onayı: 2026-12-09.
+
+**Version**: 2.4.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-09
 
 ## Açık sorular
 

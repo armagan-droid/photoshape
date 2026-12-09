@@ -15,6 +15,8 @@ public enum LabelSchema {
             case region
             /// Non-empty array of regions.
             case regions
+            /// Array of `{"x", "y"}`, normalized 0–1, top-left origin; may be empty.
+            case points
         }
 
         public enum Requirement: Sendable {
@@ -75,6 +77,12 @@ public enum LabelSchema {
               summary: "How many visible people have their eyes closed (spec 06 SC-002)"),
         Field(key: "split", kind: .oneOf(values(Split.self)), requirement: .optional,
               summary: "train: used to train a model, never measured; absent or test: measured (spec 04 FR-010)"),
+        Field(key: "people_count", kind: .count, requirement: .optional,
+              summary: "People in the foreground, background excluded; more than 6 is a crowd (spec 10 SC-004)"),
+        Field(key: "people_feet", kind: .points, requirement: .optional,
+              summary: "Middle of each foreground person's feet; empty when no feet are visible (spec 10)"),
+        Field(key: "camera_height", kind: .oneOf(values(CameraHeight.self)), requirement: .optional,
+              summary: "Phone against the right height for the framing: close eyes, half chest, full hips (spec 10 SC-004)"),
     ]
 
     /// Read from the image file (FR-005); writing them by hand is an error.
@@ -144,7 +152,10 @@ public enum LabelSchema {
             lightQuality: (dict["light_quality"] as? String).flatMap(LightQuality.init(rawValue:)),
             burstID: dict["burst_id"] as? String,
             eyesClosedCount: (dict["eyes_closed_count"] as? NSNumber)?.intValue,
-            split: (dict["split"] as? String).flatMap(Split.init(rawValue:))
+            split: (dict["split"] as? String).flatMap(Split.init(rawValue:)),
+            peopleCount: (dict["people_count"] as? NSNumber)?.intValue,
+            peopleFeet: (dict["people_feet"] as? [Any])?.map { point(from: $0)! },
+            cameraHeight: (dict["camera_height"] as? String).flatMap(CameraHeight.init(rawValue:))
         )
         return .success(labels)
     }
@@ -171,6 +182,13 @@ public enum LabelSchema {
         return Region(x: x, y: y, w: w, h: h)
     }
 
+    public static func point(from value: Any) -> Point? {
+        guard let dict = value as? [String: Any], Set(dict.keys) == ["x", "y"],
+              let x = dict["x"] as? NSNumber, let y = dict["y"] as? NSNumber,
+              CFGetTypeID(x) != CFBooleanGetTypeID(), CFGetTypeID(y) != CFBooleanGetTypeID() else { return nil }
+        return Point(x: x.doubleValue, y: y.doubleValue)
+    }
+
     static func checkRegion(_ value: Any) -> String? {
         guard let r = region(from: value) else { return "expected {\"x\", \"y\", \"w\", \"h\"} with numbers only" }
         let e = Region.epsilon
@@ -191,6 +209,14 @@ public enum LabelSchema {
             guard !array.isEmpty else { return "must contain at least one region" }
             for (i, item) in array.enumerated() {
                 if let problem = checkRegion(item) { return "region \(i): \(problem)" }
+            }
+            return nil
+        case .points:
+            guard let array = value as? [Any] else { return "expected an array of points, e.g. [{\"x\": 0.4, \"y\": 0.9}]" }
+            for (i, item) in array.enumerated() {
+                guard let p = point(from: item) else { return "point \(i): expected {\"x\", \"y\"} with numbers only" }
+                let e = Region.epsilon
+                guard (-e...(1 + e)).contains(p.x), (-e...(1 + e)).contains(p.y) else { return "point \(i): must lie inside the image (0–1)" }
             }
             return nil
         case .string:
@@ -249,6 +275,10 @@ public enum LabelSchema {
                 p["items"] = ["type": "string", "enum": values]
             case .region: p.merge(regionSchema) { $1 }
             case .regions: p["type"] = "array"; p["minItems"] = 1; p["items"] = regionSchema
+            case .points:
+                let unit: [String: Any] = ["type": "number", "minimum": 0, "maximum": 1]
+                p["type"] = "array"
+                p["items"] = ["type": "object", "properties": ["x": unit, "y": unit], "required": ["x", "y"], "additionalProperties": false] as [String: Any]
             }
             if case .expectedWhen(let condition) = field.requirement {
                 p["description"] = "\(field.summary). Expected when \(condition)."

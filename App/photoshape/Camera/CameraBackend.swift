@@ -27,10 +27,13 @@ protocol CameraBackend: AnyObject, Sendable {
     /// Several frames from one press, one shutter sound (spec 06 Hikâye 1.1). Falls back to one frame when the
     /// camera cannot take a series right now.
     func capturePhotos(count: Int) async throws -> [Data]
+    /// Vertical field of view of the upright preview frame at the current zoom, degrees (spec 10, phone height).
+    func verticalFieldOfView() async -> Double?
 }
 
 extension CameraBackend {
     func capturePhotos(count: Int) async throws -> [Data] { [try await capturePhoto()] }
+    func verticalFieldOfView() async -> Double? { nil }
 }
 
 /// The camera's own values at this moment (spec 05 Hikâye 8.5).
