@@ -39,6 +39,8 @@ Doğrulama aracı, her etiket değerinden kaç kare olduğunu ve zor durum kotal
 
 ## Etiketleme yapısı
 
+**Kişili kareler (2026-12-09):** Yüzü görünen kişili kareler geliştiricinin telefonunda ve Mac'te yerel kalır, depoya girmez (depo herkese açık). Etiket dosyaları da onlarla birlikte yerelde durur; ölçüm yerelde çalışır.
+
 Her kare için aynı ada sahip bir etiket dosyası bulunur (örneğin `IMG_0012.heic` + `IMG_0012.json`). Etiketler İngilizce anahtar ve değerlerle yazılır. Serbest not alanı Türkçe olabilir.
 
 | Alan | Zorunlu | Değerler | Açıklama |
@@ -63,6 +65,9 @@ Her kare için aynı ada sahip bir etiket dosyası bulunur (örneğin `IMG_0012.
 | `light_quality` | hayır (2026-11-23) | `soft`, `hard` | Gölge kenarları yumuşak mı keskin mi. Spec 05 SC-009 |
 | `burst_id` | hayır (2026-11-25) | metin | Aynı seri çekimin kareleri aynı değeri taşır. Spec 06 SC-001, SC-002 |
 | `eyes_closed_count` | hayır (2026-11-25) | 0 ve üstü tam sayı | Gözü kapalı görünen kişi sayısı. Spec 06 SC-002 |
+| `people_count` | hayır (2026-12-09) | 0–6 tam sayı ya da `many` | Karedeki ana kişi sayısı, arka plandakiler hariç. Spec 10 SC-004 |
+| `people_feet` | hayır (2026-12-09) | nokta listesi: `x`, `y` | Her ana kişinin iki ayağının ortası; ayaklar görünmüyorsa boş. Spec 10 |
+| `camera_height` | hayır (2026-12-09) | `above`, `right`, `below` | Telefon, kadraja göre doğru yüksekliğin (yakın: göz, belden yukarı: göğüs, tam boy: bel) üstünde mi, doğru mu, altında mı. Spec 10 SC-004 |
 | `pair_id` | hayır | serbest | Aynı sahnenin farklı denemelerini bağlar (örneğin iyi ve kötü pozlanmış hali) |
 | `split` | hayır (2026-12-04, açık soru 5 kararı) | `train`, `test` | Karenin bir modeli eğitmek için mi, ölçmek için mi kullanılacağı. Boşsa `test` sayılır. Eğitimde kullanılan kare hiçbir kabul kriterinin ölçümüne girmez (spec 04 FR-010) |
 | `notes` | hayır | serbest | — |
