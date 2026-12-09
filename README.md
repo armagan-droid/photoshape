@@ -21,7 +21,7 @@ Kod adı: **photoshape** (ürün adı sonra belirlenecek). Spec dili Türkçe; k
 | Sürüm | İçerik | Kategori |
 |---|---|---|
 | Ön hazırlık | 00 Test seti ve etiketleme | kafe/yemek |
-| **v1 (MVP)**, tamamen ücretsiz | 01 Temel kamera · **05 Örnek fotoğraf (ana akış)** · **04 Örneğe göre kompozisyon, poz ve ışık yönlendirmesi** · 02 Akıllı pozlama ve beyaz dengesi (örneğe göre hedefler dahil) · 03 Tarif formatı ve renk motoru (arka planda) · 06 Seri çekim ve en iyi kare · 07a Instagram paylaşımı · 08 Paylaş menüsünden giriş, benzerlik halkası, örnek ve seninki · 09 İşaretlerle yönlendirme ve örneksiz kadraj | kafe/yemek + kişiler |
+| **v1 (MVP)**, tamamen ücretsiz | 01 Temel kamera · **05 Örnek fotoğraf (ana akış)** · **04 Örneğe göre kompozisyon, poz ve ışık yönlendirmesi** · 02 Akıllı pozlama ve beyaz dengesi (örneğe göre hedefler dahil) · 03 Tarif formatı ve renk motoru (arka planda) · 06 Seri çekim ve en iyi kare · 07a Instagram paylaşımı · 08 Paylaş menüsünden giriş, benzerlik halkası, örnek ve seninki · 09 İşaretlerle yönlendirme ve örneksiz kadraj · 10 Kişiyi yerleştirme ve doğru açı (taslak) | kafe/yemek + kişiler |
 | **v2** | 07b Ödeme ve kota (kodda hazır, kapalı) · görünüm paketleri | kafe/yemek |
 | **v3** | Seyahat/manzara kategorisi | + seyahat |
 | **v4** | Portre ayrıntıları: cilt tonu koruma, ön kamera, gruplarda göz kırpma | + portre |
@@ -42,4 +42,5 @@ Seyahat ve portre kategorileri için spec'ler, o sürümlere gelindiğinde 04'ü
 - `specs/07-paylasim-ve-odeme.md`
 - `specs/08-ayirt-edici-akis.md`
 - `specs/09-ornegsiz-kadraj.md`
+- `specs/10-kisiyi-yerlestirme.md`
 - `docs/ortak-kamera-paketi.md`

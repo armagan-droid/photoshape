@@ -5,6 +5,8 @@
 > **2026-12-06:** Geliştiricinin isteğiyle yazıldı. Örnek seçili değilken uygulama kadraj hakkında hiçbir şey söylemiyordu; ilk açılışta ya da aceleyle çeken kullanıcı uygulamanın asıl gücünü görmüyordu. Geliştiricinin kararı: yönlendirme bu modda **cümleyle değil, görüntünün üstündeki işaretlerle** verilir. Constitution 2.3.0 ile onaylandı (2026-12-06).
 >
 > **2026-12-06, karar:** İşaretler örnekli modda da cümlenin yerini alır (açık soru 1 kapandı). Spec 04'ün bütün yönlendirmeleri aşağıdaki "Örnekli modda işaretler" tablosuna göre çizilir; cümleler yalnızca VoiceOver için kalır.
+>
+> **2026-12-09:** Kişi konularında yer önerisi spec 10'a taşındı ("Kişiyi yerleştirme ve doğru açı"). Aşağıdaki "üçte bir yapılmaz" kararı nesne konuları için geçerli kalır; kişi için spec 10 bir öneri (kesikli çember) açar.
 
 **Durum (2026-12-06):** Uygulandı: `FrameKit.GuidanceMark`, `CompositionKit.FreeFraming`, `CompositionGuide` işaretleri, uygulamada `GuidanceMarkView`. SC-001, SC-002, SC-005 macOS'ta geçiyor; SC-004 UI testlerinde. SC-003 test setinde 10'ar kare olunca zorunlu olur (şimdilik yalnızca raporlanıyor). Elle test listesi telefonda bekliyor.
 
