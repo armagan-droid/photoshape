@@ -28,6 +28,9 @@ final class ReferenceStore {
         /// Every person in the foreground of the example, left to right (spec 10). Nil when saved before 2026-12-09:
         /// the main subject then stands in.
         var people: [Subject]?
+        /// Faces, horizon, classification and sharpness (spec 11). Nil when saved before 2026-12-20: read once
+        /// from the small picture when the card opens (FR-005).
+        var details: ExampleDetails?
 
         /// The people the spots come from (spec 10).
         var examplePeople: [Subject] {
@@ -37,10 +40,18 @@ final class ReferenceStore {
         /// Approximate values read from the picture (spec 05 FR-020).
         var measurements: ExampleMeasurements { ExampleMeasurements(stats: profile.stats) }
 
-        /// The "how was this shot" card (spec 05 Hikâye 7); computed from what is stored (FR-017).
-        var reading: ExampleReading {
-            ExampleReading(tone: profile.stats, isMonochrome: profile.isMonochrome, subject: subject, light: light, angle: angle)
+        /// The "how was this shot" card (spec 05 Hikâye 7, spec 11); computed from what is stored (FR-017).
+        /// - Parameter currentLens: the camera's lens now; nil where the card is not shown (the summary).
+        func reading(currentLens: String?) -> ExampleReading {
+            ExampleReading(tone: profile.stats, isMonochrome: profile.isMonochrome, subject: subject, light: light, angle: angle,
+                           people: people ?? [], settings: settings, measurements: measurements, details: details,
+                           aspect: aspect, currentLens: currentLens)
         }
+
+        var reading: ExampleReading { reading(currentLens: nil) }
+
+        /// The lens button the example was shot with (spec 11 karar 1).
+        var lens: DetailReader.Lens? { DetailReader.lens(settings) }
     }
 
     private(set) var references: [Reference] = []
@@ -163,7 +174,9 @@ final class ReferenceStore {
             else { return nil }
             if let region { Diagnostics.log("screenshot: photo region \(region)") }
             let detection = SubjectDetector.detectAll(in: upright)
-            let subject = detection.main
+            // Spec 11: faces, horizon, what the subject is; a dog or cat is a better subject than saliency.
+            let found = DetailDetector.detect(in: upright, subject: detection.main)
+            let subject = found.animal ?? detection.main
             // Finer grid for the card's light character (spec 05 FR-013); the middle stands in without a subject.
             let light = LuminanceGrid(image: upright).flatMap { LightAnalyzer.readExample($0, subject: subject?.box) }
             // People's skin stays out of the colors (FR-004, Hikâye 4): only when the example has a person.
@@ -172,7 +185,8 @@ final class ReferenceStore {
                     .map { SkinTone.skinCells(colors: sample.colors, personMask: $0) }
                 : nil
             if let skin { Diagnostics.log("skin cells left out: \(skin.filter { $0 }.count) of \(skin.count)") }
-            return Analysis(profile: ReferenceProfile(sample: sample, excluding: skin), subject: subject, people: detection.people, light: light,
+            return Analysis(profile: ReferenceProfile(sample: sample, excluding: skin), subject: subject, people: detection.people,
+                            details: found.details, light: light,
                             angle: ShotAngleEstimator.estimate(in: upright),
                             settings: settings,
                             aspect: Double(upright.width) / Double(max(upright.height, 1)),
@@ -182,6 +196,7 @@ final class ReferenceStore {
         var reference = Reference(id: UUID(), created: Date(), profile: result.profile, subject: result.subject,
                                   aspect: result.aspect, light: result.light, angle: result.angle, settings: result.settings)
         reference.people = result.people
+        reference.details = result.details
         try? result.thumbnail.write(to: thumbnailURL(reference.id))
         try? result.ghost?.write(to: ghostURL(reference.id))
         let profile = result.profile
@@ -191,8 +206,33 @@ final class ReferenceStore {
         select(reference.id)
         Diagnostics.log("reference added: meanL \(profile.stats.meanL), chroma \(profile.stats.meanChroma), neutralB \(profile.stats.neutralB ?? .nan), subject \(result.subject?.kind.rawValue ?? "none"), angle \(String(describing: result.angle)), light \(String(describing: result.light))")
         Diagnostics.log("settings: \(String(describing: result.settings))")
+        Diagnostics.log("details: \(result.details)")
         Diagnostics.log("reading: \(reference.reading.lines.flatMap(\.phraseKeys)) steps \(reference.reading.steps)")
         summarize(reference.id)
+    }
+
+    // MARK: - Older examples (spec 11 FR-005)
+
+    private var readingDetails: Set<UUID> = []
+
+    /// Examples saved before spec 11 have no details. The photo itself is not kept, so the small picture is read
+    /// once; whatever it cannot show stays off the card. The card does not wait for it.
+    func readDetailsIfMissing(_ id: UUID) {
+        guard let reference = references.first(where: { $0.id == id }), reference.details == nil,
+              !readingDetails.contains(id), let image = thumbnail(id)?.cgImage else { return }
+        readingDetails.insert(id)
+        let subject = reference.subject
+        Task {
+            let found = await Task.detached(priority: .utility) { DetailDetector.detect(in: image, subject: subject) }.value
+            readingDetails.remove(id)
+            guard let index = references.firstIndex(where: { $0.id == id }) else { return }
+            references[index].details = found.details
+            if references[index].subject == nil || references[index].subject?.kind == .object, let animal = found.animal {
+                references[index].subject = animal
+            }
+            saveIndex()
+            Diagnostics.log("details read from the thumbnail: \(found.details)")
+        }
     }
 
     // MARK: - Summary (spec 05 Hikâye 9)
@@ -232,6 +272,7 @@ final class ReferenceStore {
         let profile: ReferenceProfile
         let subject: Subject?
         let people: [Subject]
+        let details: ExampleDetails
         let light: LightReading?
         let angle: ShotAngleEstimate?
         let settings: ExampleSettings?

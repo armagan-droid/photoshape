@@ -11,6 +11,8 @@ struct ExampleSettingsView: View {
     /// Brightness the app applies for this example, EV.
     let appBias: Double
     let lensKey: String
+    /// Camera-to-person distance read from the example, meters (spec 11 karar 2).
+    var distance: Double? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -71,6 +73,10 @@ struct ExampleSettingsView: View {
 
     @ViewBuilder private var estimatedRows: some View {
         let m = measurements
+        if let distance {
+            SettingRow(title: "settings.distance", value: Fmt.meters(distance), explanation: nil, camera: nil)
+                .accessibilityIdentifier("settings.distance")
+        }
         SettingRow(title: "settings.brightness", value: Fmt.ev(m.brightnessEV), explanation: m.brightnessKey,
                    camera: Fmt.appAdjustment(appBias)).accessibilityIdentifier("settings.brightness")
         SettingRow(title: "settings.contrast", value: Fmt.stops(m.contrastStops), explanation: m.contrastKey, camera: nil)
@@ -135,6 +141,11 @@ enum Fmt {
     static func stops(_ v: Double) -> String { String(localized: "settings.unit.stops \(v.formatted(.number.precision(.fractionLength(0...1))))") }
 
     static func percent(_ v: Double) -> String { v.formatted(.percent.precision(.fractionLength(0))) }
+
+    /// Rounded to a tenth below 10 m, whole meters above: an estimate, not a measurement (spec 05 FR-021).
+    static func meters(_ m: Double) -> String {
+        String(localized: "settings.unit.meters \(m.formatted(.number.precision(.fractionLength(m < 10 ? 1 : 0))))")
+    }
 
     static func kelvin(_ k: Double) -> String { "≈ " + Int(k.rounded()).formatted() + " K" }
 

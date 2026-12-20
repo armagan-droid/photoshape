@@ -142,21 +142,28 @@ struct DetailTests {
     // MARK: - Gray-grid measurements
 
     @Test func blurredBackgroundAndFaceSide() throws {
-        // Checkerboard inside the box (sharp), flat outside (blurred).
-        let w = 40, h = 50
+        // Stripes everywhere: hard-edged inside the box (sharp), smooth outside (blurred); a plain table says nothing.
+        let w = 160, h = 200
         let box = CGRect(x: 0.3, y: 0.3, width: 0.4, height: 0.4)
-        var values = [Double](repeating: 0.5, count: w * h)
-        for y in 0..<h { for x in 0..<w {
-            let p = CGPoint(x: (CGFloat(x) + 0.5) / CGFloat(w), y: (CGFloat(y) + 0.5) / CGFloat(h))
-            if box.contains(p) { values[y * w + x] = (x + y) % 2 == 0 ? 0.2 : 0.8 }
-        } }
-        let s = try #require(DetailReader.sharpness(LuminanceGrid(width: w, height: h, values: values), inside: box))
-        #expect(DetailReader.backgroundBlurred(ExampleDetails(subjectSharpness: s.inside, backgroundSharpness: s.outside)))
-        #expect(!DetailReader.backgroundBlurred(ExampleDetails(subjectSharpness: 0.3, backgroundSharpness: 0.25)))
+        func grid(outside: (Int) -> Double) -> LuminanceGrid {
+            var values = [Double](repeating: 0.5, count: w * h)
+            for y in 0..<h { for x in 0..<w {
+                let p = CGPoint(x: (CGFloat(x) + 0.5) / CGFloat(w), y: (CGFloat(y) + 0.5) / CGFloat(h))
+                values[y * w + x] = box.contains(p) ? ((x / 8) % 2 == 0 ? 0.2 : 0.8) : outside(x)
+            } }
+            return LuminanceGrid(width: w, height: h, values: values)
+        }
+        let soft = grid { 0.5 + 0.3 * sin(Double($0) * .pi / 8) }
+        let s = try #require(DetailReader.sharpness(soft, inside: box))
+        #expect(DetailReader.backgroundBlurred(ExampleDetails(subjectSharpness: s.inside, backgroundSharpness: s.outside)), "\(s)")
+        let crisp = try #require(DetailReader.sharpness(grid { ($0 / 8) % 2 == 0 ? 0.2 : 0.8 }, inside: box))
+        #expect(!DetailReader.backgroundBlurred(ExampleDetails(subjectSharpness: crisp.inside, backgroundSharpness: crisp.outside)), "\(crisp)")
+        #expect(DetailReader.sharpness(grid { 0.4 + Double($0) / Double(w) * 0.2 }, inside: box) == nil, "a plain gradient: nothing said")
 
         // Face: left half dark, right half bright.
         var face = [Double](repeating: 0.5, count: w * h)
         for y in 0..<h { for x in 0..<w { face[y * w + x] = x < w / 2 ? 0.2 : 0.7 } }
+
         let b = try #require(DetailReader.faceBalance(LuminanceGrid(width: w, height: h, values: face), face: CGRect(x: 0.25, y: 0.2, width: 0.5, height: 0.4)))
         #expect(b > 0.4)
     }
@@ -230,8 +237,8 @@ struct DetailTests {
                                  light: LightReading(subjectToBackground: 0.4, sideBalance: 0, shadowDepth: 2.5, edgeSharpness: 0.4),
                                  angle: nil, people: [Self.person(pose)],
                                  settings: ExampleSettings(iso: 50, focalLength: 9, focalLength35: 48),
-                                 details: ExampleDetails(horizonAngle: 12, labels: ["sunset_sunrise": 0.9], subjectSharpness: 0.3,
-                                                         backgroundSharpness: 0.02, aspect: 0.75))
+                                 details: ExampleDetails(horizonAngle: 12, labels: ["sunset_sunrise": 0.9], subjectSharpness: 0.5,
+                                                         backgroundSharpness: 0.1, aspect: 0.75))
         #expect(all.steps.count == ExampleReading.maxSteps, "\(all.steps)")
         let listed = Set(ExampleReading.allPhraseKeys)
         for key in all.lines.flatMap(\.phraseKeys) + all.steps + r.lines.flatMap(\.phraseKeys) + r.steps {

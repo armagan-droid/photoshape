@@ -183,10 +183,10 @@ public enum DetailReader {
         return .steps(min(maxSteps, max(1, Int(n.rounded()))))
     }
 
-    /// Background clearly softer than the subject (shallow depth of field).
+    /// Background detail clearly softer than the subject's (shallow depth of field).
     public static func backgroundBlurred(_ d: ExampleDetails?) -> Bool {
-        guard let s = d?.subjectSharpness, let b = d?.backgroundSharpness, s > 0.02 else { return false }
-        return b / s < 0.35
+        guard let s = d?.subjectSharpness, let b = d?.backgroundSharpness, s > 0.05 else { return false }
+        return b / s < 0.5
     }
 
     // MARK: - Light
@@ -257,23 +257,42 @@ public enum DetailReader {
 // MARK: - Measurements from a gray grid (pure, so they are tested on macOS)
 
 extension DetailReader {
-    /// Mean edge energy (absolute Laplacian) inside a box and outside it. Background blur shows as a much lower outside value.
-    public static func sharpness(_ g: LuminanceGrid, inside box: CGRect) -> (inside: Double, outside: Double)? {
-        guard g.width >= 8, g.height >= 8 else { return nil }
-        var inSum = 0.0, inCount = 0, outSum = 0.0, outCount = 0
-        for y in 1..<(g.height - 1) {
-            for x in 1..<(g.width - 1) {
+    /// How crisp the detail is inside a box and outside it: fine-scale edge energy against coarse-scale structure,
+    /// over the blocks that have structure. A plain surface (a smooth table) has no structure and says nothing, so it
+    /// is never mistaken for a blurred background. Nil when either side has too few structured blocks.
+    public static func sharpness(_ g: LuminanceGrid, inside box: CGRect, block: Int = 4) -> (inside: Double, outside: Double)? {
+        let cw = g.width / block, ch = g.height / block
+        guard cw >= 6, ch >= 6 else { return nil }
+        var coarse = [Double](repeating: 0, count: cw * ch), fine = coarse
+        for cy in 0..<ch { for cx in 0..<cw {
+            var sum = 0.0, lap = 0.0
+            for y in (cy * block)..<(cy * block + block) { for x in (cx * block)..<(cx * block + block) {
                 let i = y * g.width + x
-                let lap = abs(4 * g.values[i] - g.values[i - 1] - g.values[i + 1] - g.values[i - g.width] - g.values[i + g.width])
-                let p = CGPoint(x: (CGFloat(x) + 0.5) / CGFloat(g.width), y: (CGFloat(y) + 0.5) / CGFloat(g.height))
-                if box.contains(p) { inSum += lap; inCount += 1 } else { outSum += lap; outCount += 1 }
-            }
-        }
-        // Too little of either side to compare.
-        let total = Double(inCount + outCount)
-        guard Double(inCount) >= total * 0.04, Double(outCount) >= total * 0.15 else { return nil }
-        return (inSum / Double(inCount), outSum / Double(outCount))
+                sum += g.values[i]
+                if x > 0, y > 0, x < g.width - 1, y < g.height - 1 {
+                    lap += abs(4 * g.values[i] - g.values[i - 1] - g.values[i + 1] - g.values[i - g.width] - g.values[i + g.width])
+                }
+            } }
+            coarse[cy * cw + cx] = sum / Double(block * block)
+            fine[cy * cw + cx] = lap / Double(block * block)
+        } }
+        var inRatios: [Double] = [], outRatios: [Double] = []
+        var inBlocks = 0, outBlocks = 0
+        for cy in 1..<(ch - 1) { for cx in 1..<(cw - 1) {
+            let i = cy * cw + cx
+            let structure = abs(coarse[i + 1] - coarse[i - 1]) + abs(coarse[i + cw] - coarse[i - cw])
+            let p = CGPoint(x: (CGFloat(cx) + 0.5) / CGFloat(cw), y: (CGFloat(cy) + 0.5) / CGFloat(ch))
+            let isIn = box.contains(p)
+            if isIn { inBlocks += 1 } else { outBlocks += 1 }
+            guard structure >= structureMin else { continue }
+            if isIn { inRatios.append(fine[i] / structure) } else { outRatios.append(fine[i] / structure) }
+        } }
+        guard inRatios.count >= max(4, inBlocks / 20), outRatios.count >= max(8, outBlocks / 20) else { return nil }
+        func median(_ v: [Double]) -> Double { let s = v.sorted(); return s[s.count / 2] }
+        return (median(inRatios), median(outRatios))
     }
+
+    static let structureMin = 0.06
 
     /// (right − left) / (right + left) brightness of a face's cheeks, as seen in the image. Nil for a face too small to read.
     public static func faceBalance(_ g: LuminanceGrid, face box: CGRect) -> Double? {

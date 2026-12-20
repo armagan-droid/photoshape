@@ -50,11 +50,13 @@ struct CameraScreen: View {
                 }, shootWithout: {
                     model.references.shootWithoutExample()
                     model.showingCard = false
-                }, live: model.liveExposure, appBias: model.exposureBias, lensKey: "lens.\(model.selectedLens.rawValue)")
+                }, live: model.liveExposure, appBias: model.exposureBias, lensKey: "lens.\(model.selectedLens.rawValue)",
+                   currentLens: model.selectedLens.rawValue)
             }
         }
         // Every pick opens the card, not the launch with the last example (spec 05 Hikâye 7.1).
         .onChange(of: model.references.selectionCount) {
+            Task { await model.followExampleLens() }
             if model.showingReferences { cardAfterReferences = true } else { model.showingCard = true }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -115,7 +117,9 @@ struct CameraScreen: View {
         let exif: [String: Any] = [
             kCGImagePropertyExifExposureTime as String: 1.0 / 125, kCGImagePropertyExifFNumber as String: 1.78,
             kCGImagePropertyExifISOSpeedRatings as String: [64], kCGImagePropertyExifFocalLength as String: 6.86,
-            kCGImagePropertyExifFocalLenIn35mmFilm as String: 24, kCGImagePropertyExifExposureBiasValue as String: -0.7,
+            // `-UITestReferenceFocal35 48`: a telephoto example (spec 11: the camera follows its lens).
+            kCGImagePropertyExifFocalLenIn35mmFilm as String: UserDefaults.standard.string(forKey: "UITestReferenceFocal35").flatMap(Int.init) ?? 24,
+            kCGImagePropertyExifExposureBiasValue as String: -0.7,
             kCGImagePropertyExifFlash as String: 16,
         ]
         CGImageDestinationAddImage(dest, image, [kCGImagePropertyExifDictionary as String: exif,

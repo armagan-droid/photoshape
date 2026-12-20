@@ -95,6 +95,31 @@ final class ReferenceFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["referenceChip"].label.contains("Choose"))
     }
 
+    /// Spec 11 SC-006: a telephoto example switches the camera to Close and the card says so; a later manual
+    /// choice is left alone and the card then asks for the lens.
+    func testCameraFollowsTheExamplesLens() {
+        let app = launch(["-ResetReferences", "YES", "-UITestReference", "03-moody-table.jpg",
+                          "-UITestReferenceCameraData", "YES", "-UITestReferenceFocal35", "48"], language: "tr")
+        XCTAssertTrue(app.staticTexts["Bu fotoğraf nasıl çekilmiş?"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["card.line.camera"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["card.line.camera"].label.contains("Kamera Yakın lense geçti"))
+        XCTAssertFalse(lensStep(app).exists)
+        closeCard(app)
+        XCTAssertTrue(app.buttons["lens.close"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["lens.close"].isSelected, "the camera switched to the example's lens")
+        app.buttons["lens.normal"].tap()
+        XCTAssertTrue(app.buttons["lens.normal"].isSelected)
+        app.buttons["referenceChip"].tap()
+        XCTAssertTrue(lensStep(app).waitForExistence(timeout: 5), "the card asks; the camera is left alone")
+        closeCard(app)
+        XCTAssertTrue(app.buttons["lens.normal"].isSelected)
+    }
+
+    private func lensStep(_ app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "card.step")
+            .matching(NSPredicate(format: "label CONTAINS %@", "Yakın lense geç")).firstMatch
+    }
+
     /// The card reads the example in plain sentences, in Turkish too, and hides the camera sentences (Hikâye 7).
     func testCardShowsTheReadingAndSteps() {
         let app = launch(["-ResetReferences", "YES", "-UITestReference", "03-moody-table.jpg"], language: "tr")
@@ -104,7 +129,7 @@ final class ReferenceFlowUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["card.line.tone"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["card.line.color"].exists)
         XCTAssertGreaterThanOrEqual(app.descendants(matching: .any).matching(identifier: "card.step").count, 1)
-        XCTAssertLessThanOrEqual(app.descendants(matching: .any).matching(identifier: "card.step").count, 3)
+        XCTAssertLessThanOrEqual(app.descendants(matching: .any).matching(identifier: "card.step").count, 5) // spec 11 FR-002
         XCTAssertFalse(app.descendants(matching: .any)["status"].exists)
         XCTAssertTrue(app.buttons["Çekime başla"].exists)
         // Without a summary the lines are open; the buttons are reachable without scrolling (spec 05 "Yerleşim").

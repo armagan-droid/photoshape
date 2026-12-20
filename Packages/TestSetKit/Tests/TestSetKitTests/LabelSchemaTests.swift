@@ -66,6 +66,20 @@ struct LabelSchemaTests {
         #expect(fields(validate(FixtureSet.labels(id: "IMG_0001", ["camera_height": "eye"]))) == ["camera_height"])
     }
 
+    /// 2026-12-20: optional detail labels (spec 11).
+    @Test func detailLabelsAreOptional() throws {
+        let plain = try validate(FixtureSet.labels(id: "IMG_0001", [:])).get()
+        #expect(plain.subjectName == nil && plain.shotHeight == nil && plain.tilted == nil)
+        let labeled = try validate(FixtureSet.labels(id: "IMG_0001", [
+            "subject_name": "cup", "posture": "sitting", "gaze": "camera", "shot_height": "waist",
+            "light_type": "window", "face_light": "left", "tilted": true,
+        ])).get()
+        #expect(labeled.subjectName == .cup && labeled.posture == .sitting && labeled.gaze == .camera)
+        #expect(labeled.shotHeight == .waist && labeled.lightType == .window && labeled.faceLight == .left && labeled.tilted == true)
+        #expect(fields(validate(FixtureSet.labels(id: "IMG_0001", ["shot_height": "below"]))) == ["shot_height"])
+        #expect(fields(validate(FixtureSet.labels(id: "IMG_0001", ["tilted": "yes"]))) == ["tilted"])
+    }
+
     @Test func missingRequiredFieldsAreAllReported() {
         let result = validate(FixtureSet.labels(id: "IMG_0001", ["exposure": nil, "sharpness": nil]))
         #expect(fields(result) == ["exposure", "sharpness"])

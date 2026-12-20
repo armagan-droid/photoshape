@@ -69,6 +69,21 @@ public enum CameraHeight: String, LabelValue {
     case above, right, below
 }
 
+/// Optional (2026-12-20): what the subject is, from spec 11's list; `other` for anything else. Spec 11 SC-003.
+public enum SubjectName: String, LabelValue {
+    case cup, drink, food, dessert, bread, flower, plant, dog, cat, book, building, landscape, sea, car, other
+}
+
+/// Optional (2026-12-20), spec 11 SC-004.
+public enum Posture: String, LabelValue { case standing, sitting, other }
+public enum Gaze: String, LabelValue { case camera, left, right, down, away }
+/// Camera height against the person in an example (spec 11), unlike `CameraHeight` (spec 10, a live frame).
+public enum ShotHeight: String, LabelValue { case knee, waist, eye, above }
+
+/// Optional (2026-12-20), spec 11 SC-005.
+public enum LightType: String, LabelValue { case golden, window, overcast, night, flash, other }
+public enum FaceLight: String, LabelValue { case left, right, even }
+
 /// Optional (2026-11-23): where light reaches the subject from, as seen by the photographer. Spec 05 SC-008.
 public enum LightDirection: String, LabelValue { case left, right, front, back, top, diffuse }
 
@@ -110,6 +125,14 @@ public struct FrameLabels: Sendable, Hashable {
     /// Spec 10: the middle of each person's feet; empty when no feet are visible.
     public var peopleFeet: [Point]? = nil
     public var cameraHeight: CameraHeight? = nil
+    /// Spec 11.
+    public var subjectName: SubjectName? = nil
+    public var posture: Posture? = nil
+    public var gaze: Gaze? = nil
+    public var shotHeight: ShotHeight? = nil
+    public var lightType: LightType? = nil
+    public var faceLight: FaceLight? = nil
+    public var tilted: Bool? = nil
 
     /// Frames without `split` are test frames.
     public var isTraining: Bool { split == .train }

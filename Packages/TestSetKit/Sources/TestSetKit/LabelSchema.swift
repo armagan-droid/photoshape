@@ -83,6 +83,20 @@ public enum LabelSchema {
               summary: "Middle of each foreground person's feet; empty when no feet are visible (spec 10)"),
         Field(key: "camera_height", kind: .oneOf(values(CameraHeight.self)), requirement: .optional,
               summary: "Phone against the right height for the framing: close eyes, half chest, full hips (spec 10 SC-004)"),
+        Field(key: "subject_name", kind: .oneOf(values(SubjectName.self)), requirement: .optional,
+              summary: "What the subject is, from spec 11's list; other for anything else (spec 11 SC-003)"),
+        Field(key: "posture", kind: .oneOf(values(Posture.self)), requirement: .optional,
+              summary: "The main person standing or sitting (spec 11 SC-004)"),
+        Field(key: "gaze", kind: .oneOf(values(Gaze.self)), requirement: .optional,
+              summary: "Where the main person looks, photographer's view (spec 11 SC-004)"),
+        Field(key: "shot_height", kind: .oneOf(values(ShotHeight.self)), requirement: .optional,
+              summary: "Camera height against the person: knee, waist, eye, above (spec 11 SC-004)"),
+        Field(key: "light_type", kind: .oneOf(values(LightType.self)), requirement: .optional,
+              summary: "Kind of light: golden hour, window, overcast, night, flash (spec 11 SC-005)"),
+        Field(key: "face_light", kind: .oneOf(values(FaceLight.self)), requirement: .optional,
+              summary: "Lit side of the main face, photographer's view; even when neither (spec 11 SC-005)"),
+        Field(key: "tilted", kind: .boolean, requirement: .optional,
+              summary: "The frame is deliberately tilted (spec 11)"),
     ]
 
     /// Read from the image file (FR-005); writing them by hand is an error.
@@ -155,7 +169,14 @@ public enum LabelSchema {
             split: (dict["split"] as? String).flatMap(Split.init(rawValue:)),
             peopleCount: (dict["people_count"] as? NSNumber)?.intValue,
             peopleFeet: (dict["people_feet"] as? [Any])?.map { point(from: $0)! },
-            cameraHeight: (dict["camera_height"] as? String).flatMap(CameraHeight.init(rawValue:))
+            cameraHeight: (dict["camera_height"] as? String).flatMap(CameraHeight.init(rawValue:)),
+            subjectName: (dict["subject_name"] as? String).flatMap(SubjectName.init(rawValue:)),
+            posture: (dict["posture"] as? String).flatMap(Posture.init(rawValue:)),
+            gaze: (dict["gaze"] as? String).flatMap(Gaze.init(rawValue:)),
+            shotHeight: (dict["shot_height"] as? String).flatMap(ShotHeight.init(rawValue:)),
+            lightType: (dict["light_type"] as? String).flatMap(LightType.init(rawValue:)),
+            faceLight: (dict["face_light"] as? String).flatMap(FaceLight.init(rawValue:)),
+            tilted: (dict["tilted"] as? NSNumber)?.boolValue
         )
         return .success(labels)
     }

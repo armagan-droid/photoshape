@@ -437,7 +437,33 @@ final class CameraModel {
         startMatching()
         startAnalyzing()
         motion.start()
+        adoptExampleLens()
         if let option = lensOptions.first(where: { $0.kind == selectedLens }) { await backend.select(option) }
+    }
+
+    // MARK: - The example's lens (spec 11 karar 1)
+
+    /// The example the lens was last set for. A later manual choice is the user's and is never undone.
+    private var lensFollowedReferenceID: UUID?
+
+    /// Points `selectedLens` at the example's lens once per example. Returns the option when it changed.
+    @discardableResult
+    private func adoptExampleLens() -> LensOption? {
+        guard !lensOptions.isEmpty, let reference = references.current, reference.id != lensFollowedReferenceID else { return nil }
+        lensFollowedReferenceID = reference.id
+        guard let lens = reference.lens else { return nil }
+        let wanted = LensKind(rawValue: lens.rawValue) ?? .normal
+        guard let option = lensOptions.first(where: { $0.kind == wanted }) ?? lensOptions.first(where: { $0.kind == .normal }),
+              option.kind != selectedLens else { return nil }
+        selectedLens = option.kind
+        Diagnostics.log("lens follows the example: \(option.kind)")
+        return option
+    }
+
+    /// A newly picked example switches the camera to its lens.
+    func followExampleLens() async {
+        guard isActive, let option = adoptExampleLens() else { return }
+        await backend.select(option)
     }
 
     func deactivate() async {

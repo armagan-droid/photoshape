@@ -4,7 +4,12 @@
 >
 > **2026-12-20:** Geliştiricinin isteğiyle yazıldı: "Fotoğraf analizini daha da iyileştirmemiz lazım. Daha detaylı bir yönlendirme gerekiyor." Kapsam geliştiricinin seçimiyle dört grup: kişi ayrıntıları, mesafe ve lens, ışık ayrıntısı, konunun adı.
 
-**Durum (2026-12-20):** Açık sorular kapandı (geliştiricinin kararları, aşağıda). Uygulamada.
+**Durum (2026-12-20):** Uygulandı: `CompositionKit.DetailReader` (okumalar), `DetailDetector` (Vision: yüz, ufuk, sınıflandırma, hayvan, netlik), `ExampleReading` (yeni satırlar, en fazla 5 sıralı adım), özet denetimi, uygulamada lensin örneği izlemesi, Ayrıntılar'da metre, eski örneklerin küçük resimden okunması; test seti şemasına spec 11 alanları. SC-001, SC-002 macOS'ta, SC-006 UI testinde geçiyor. SC-003, SC-004, SC-005 etiketli kareler olunca ölçülecek (henüz yok). Elle test listesi telefonda bekliyor. Constitution 2.5.0 geliştiricinin onayını bekliyor.
+
+**Uygulama notları (2026-12-20):**
+- Arka plan bulanıklığı, yalnızca deseni olan bölgelerde ince ayrıntının kaba yapıya oranıyla ölçülür. Düz bir masa ya da duvar "bulanık" sayılmaz, hiçbir şey söylenmez (uygulamanın kendi örneklerinde ilk ölçüm düz zemini bulanık sanıyordu).
+- Uygulamanın kendi örnekleri çizim olduğu için konu adı ve ışık türü onlarda okunmaz; bu beklenen davranıştır.
+- Ek okuma Mac'te örnek başına yaklaşık 30 ms sürdü; telefonda SC-007 ile ölçülecek.
 
 ## Ne ve neden
 

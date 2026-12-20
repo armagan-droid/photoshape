@@ -12,12 +12,14 @@ struct ExampleCardView: View {
     var live: LiveExposure?
     var appBias = 0.0
     var lensKey = "lens.normal"
+    /// The camera's lens now (`LensKind` raw value): the card says it switched, or asks to switch (spec 11 karar 1).
+    var currentLens: String?
     @Environment(\.dismiss) private var dismiss
 
     @State private var showingDetails = false
 
     var body: some View {
-        let reading = reference.reading
+        let reading = reference.reading(currentLens: currentLens)
         let summary = store.summary(for: reference.id)
         NavigationStack {
             ScrollView {
@@ -43,7 +45,7 @@ struct ExampleCardView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("exampleCard")
         // Older examples and a changed language get their summary when the card is opened (FR-028, 9.5).
-        .task { store.summarize(reference.id) }
+        .task { store.summarize(reference.id); store.readDetailsIfMissing(reference.id) }
     }
 
     private func lines(_ reading: ExampleReading) -> some View {
@@ -74,7 +76,7 @@ struct ExampleCardView: View {
             if showingDetails {
                 if linesInside { lines(reading) }
                 ExampleSettingsView(settings: reference.settings, measurements: reference.measurements,
-                                    live: live, appBias: appBias, lensKey: lensKey)
+                                    live: live, appBias: appBias, lensKey: lensKey, distance: reading.distanceMeters)
             }
         }
     }
@@ -158,7 +160,7 @@ private struct LineRow: View {
         case .light: "sun.max"
         case .tone: "circle.lefthalf.filled"
         case .color: "paintpalette"
-        case .angle: "camera.viewfinder"
+        case .camera: "camera.viewfinder"
         case .subject: "viewfinder.rectangular"
         }
     }

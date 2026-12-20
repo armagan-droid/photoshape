@@ -68,6 +68,13 @@ Her kare için aynı ada sahip bir etiket dosyası bulunur (örneğin `IMG_0012.
 | `people_count` | hayır (2026-12-09) | 0–6 tam sayı ya da `many` | Karedeki ana kişi sayısı, arka plandakiler hariç. Spec 10 SC-004 |
 | `people_feet` | hayır (2026-12-09) | nokta listesi: `x`, `y` | Her ana kişinin iki ayağının ortası; ayaklar görünmüyorsa boş. Spec 10 |
 | `camera_height` | hayır (2026-12-09) | `above`, `right`, `below` | Telefon, kadraja göre doğru yüksekliğin (yakın: göz, belden yukarı: göğüs, tam boy: bel) üstünde mi, doğru mu, altında mı. Spec 10 SC-004 |
+| `subject_name` | hayır (2026-12-20) | `cup`, `drink`, `food`, `dessert`, `bread`, `flower`, `plant`, `dog`, `cat`, `book`, `building`, `landscape`, `sea`, `car`, `other` | Konunun ne olduğu, spec 11'in listesinden. Spec 11 SC-003 |
+| `posture` | hayır (2026-12-20) | `standing`, `sitting`, `other` | Ana kişi ayakta mı, oturuyor mu. Spec 11 SC-004 |
+| `gaze` | hayır (2026-12-20) | `camera`, `left`, `right`, `down`, `away` | Ana kişinin baktığı yer, çekenin gözünden. Spec 11 SC-004 |
+| `shot_height` | hayır (2026-12-20) | `knee`, `waist`, `eye`, `above` | Kameranın kişiye göre yüksekliği (örnek fotoğrafta). `camera_height`'tan ayrıdır. Spec 11 SC-004 |
+| `light_type` | hayır (2026-12-20) | `golden`, `window`, `overcast`, `night`, `flash`, `other` | Işığın türü. Spec 11 SC-005 |
+| `face_light` | hayır (2026-12-20) | `left`, `right`, `even` | Ana yüzün aydınlık tarafı, çekenin gözünden. Spec 11 SC-005 |
+| `tilted` | hayır (2026-12-20) | `true`, `false` | Kadraj bilerek eğik mi. Spec 11 |
 | `pair_id` | hayır | serbest | Aynı sahnenin farklı denemelerini bağlar (örneğin iyi ve kötü pozlanmış hali) |
 | `split` | hayır (2026-12-04, açık soru 5 kararı) | `train`, `test` | Karenin bir modeli eğitmek için mi, ölçmek için mi kullanılacağı. Boşsa `test` sayılır. Eğitimde kullanılan kare hiçbir kabul kriterinin ölçümüne girmez (spec 04 FR-010) |
 | `notes` | hayır | serbest | — |
