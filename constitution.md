@@ -43,7 +43,8 @@ Fotoğraftan anlamayan, Instagram için güzel fotoğraf çekmek isteyen insanla
 - Örnek seçili değilken uygulama yalnızca her fotoğrafta hata sayılan şeyleri gösterir (spec 09). Tek istisna kişilerdir: kişinin duracağı yer ve telefonun yüksekliği için profesyonel portre kurallarına göre **öneri** gösterilebilir (2.4.0, spec 10). Öneri hata işaretinden görünüşüyle ayrılır (kesikli çizgi), ısrar etmez ve kullanıcı uymadan çekebilir.
 - Örnek fotoğraf seçiliyse, örneğin yarı saydam **taslağı** canlı görüntünün üstünde gösterilir: kenar çizgileri ve örnekte kişi varsa iskelet çizgisi. Taslak bir kontrol değildir, kullanıcı onu ayarlamaz. Aynı anda yine yalnızca bir işaret görünür.
 - Uygulama yaptığı belirgin bir ayarı sade bir cümleyle söyleyebilir: "ışık kişiye göre ayarlandı", "renkler örneğine benzetildi". Yönlendirme cümlesiyle aynı anda görünmez.
-- **Örneğin tarifi kartı (bilgi ve eylem öğesi):** Örnek seçildiğinde uygulama, örnekten ne okuduğunu ("bu fotoğraf nasıl çekilmiş?") sade cümlelerle bir kartta anlatır: ışığın nereden geldiği ve karakteri, aydınlık, renk, çekim açısı, konunun yeri ve boyu. Kartın altında kullanıcının bu fotoğrafı çekmek için yapacakları 2–3 madde olarak yazar. Kart bir çekim kontrolü değildir: çekimi ve kamera ekranının davranışını değiştirmez, yalnızca bilgi verir ve örneği değiştirmeye götürebilir. Uygulamanın emin olmadığı bir okuma kartta gösterilmez; yerine hata ya da "bilinmiyor" yazılmaz. Kart açıkken kamera ekranındaki yönlendirme ve durum cümleleri görünmez.
+- **Örneğin tarifi kartı (bilgi ve eylem öğesi):** Örnek seçildiğinde uygulama, örnekten ne okuduğunu ("bu fotoğraf nasıl çekilmiş?") sade cümlelerle bir kartta anlatır: ışığın nereden geldiği, karakteri ve türü, aydınlık, renk, çekim açısı, lens, uzaklık, konunun adı, yeri, boyu ve kişinin duruşu. Kartın altında kullanıcının bu fotoğrafı çekmek için yapacakları en fazla 5 madde olarak, yapılacak sırayla yazar (2.5.0, spec 11). Kart bir çekim kontrolü değildir: çekimi ve kamera ekranının davranışını değiştirmez, yalnızca bilgi verir ve örneği değiştirmeye götürebilir. Uygulamanın emin olmadığı bir okuma kartta gösterilmez; yerine hata ya da "bilinmiyor" yazılmaz. Kart açıkken kamera ekranındaki yönlendirme ve durum cümleleri görünmez.
+- Örnek seçildiğinde uygulama lensi örneğin lensine kendiliğinden geçirebilir ve bunu kartta söyler (2.5.0, spec 11). Bu geçiş örnek seçiminin bir sonucudur, kartın değil. Kullanıcı lensi elle değiştirirse uygulama onun seçimini geri almaz.
 - Uygulamanın teknik bir kararı yapamadığı durumlarda (örneğin derinlik verisi yoksa bulanıklığın atlanması) kullanıcıya hata gösterilmez. Uygulama sessizce en iyi alternatifi uygular.
 - Geliştirici ekranları bu ilkeden muaftır, ancak yalnızca geliştirici derlemelerinde bulunur, App Store sürümüne girmez.
 
@@ -185,7 +186,13 @@ Geliştirici, aynı anda GymSpot (Muay Thai için kamerayla eskiv ve form koçlu
   - **Gerekçe:** Kişi çekiminde çeken de çekilen de nerede durulacağını ve telefonun nasıl tutulacağını bilmiyor; ürünün vaadi örneksiz modda da yer göstermeyi gerektiriyor.
   - Geliştiricinin onayı: 2026-12-09.
 
-**Version**: 2.4.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-09
+- **2.5.0 (2026-12-20, MINOR):**
+  - II: Örneğin tarifi kartı en fazla 5 madde yazar, yapılacak sırayla. Okunanlara lens, uzaklık, kişinin duruşu, ışığın türü ve konunun adı eklendi (spec 11).
+  - II: Örnek seçildiğinde uygulama lensi örneğinkine kendiliğinden geçirebilir; kullanıcının elle seçtiği lens geri alınmaz. Çekim kontrolleri listesi değişmedi.
+  - **Gerekçe:** Kullanıcı örneği yeniden çekmek için daha ayrıntılı tarif istedi. Lens ve uzaklık gibi adımlar sırayla yapılınca sonuç örneğe yaklaşır; 2–3 madde bunlara yetmiyordu.
+  - Geliştiricinin onayı: 2026-12-20.
+
+**Version**: 2.5.0 | **Ratified**: 2026-11-19 | **Last Amended**: 2026-12-20
 
 ## Açık sorular
 

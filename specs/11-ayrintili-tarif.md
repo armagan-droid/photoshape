@@ -4,7 +4,7 @@
 >
 > **2026-12-20:** Geliştiricinin isteğiyle yazıldı: "Fotoğraf analizini daha da iyileştirmemiz lazım. Daha detaylı bir yönlendirme gerekiyor." Kapsam geliştiricinin seçimiyle dört grup: kişi ayrıntıları, mesafe ve lens, ışık ayrıntısı, konunun adı.
 
-**Durum (2026-12-20):** Uygulandı: `CompositionKit.DetailReader` (okumalar), `DetailDetector` (Vision: yüz, ufuk, sınıflandırma, hayvan, netlik), `ExampleReading` (yeni satırlar, en fazla 5 sıralı adım), özet denetimi, uygulamada lensin örneği izlemesi, Ayrıntılar'da metre, eski örneklerin küçük resimden okunması; test seti şemasına spec 11 alanları. SC-001, SC-002 macOS'ta, SC-006 UI testinde geçiyor. SC-003, SC-004, SC-005 etiketli kareler olunca ölçülecek (henüz yok). Elle test listesi telefonda bekliyor. Constitution 2.5.0 geliştiricinin onayını bekliyor.
+**Durum (2026-12-20):** Uygulandı: `CompositionKit.DetailReader` (okumalar), `DetailDetector` (Vision: yüz, ufuk, sınıflandırma, hayvan, netlik), `ExampleReading` (yeni satırlar, en fazla 5 sıralı adım), özet denetimi, uygulamada lensin örneği izlemesi, Ayrıntılar'da metre, eski örneklerin küçük resimden okunması; test seti şemasına spec 11 alanları. SC-001, SC-002 macOS'ta, SC-006 UI testinde geçiyor. SC-003, SC-004, SC-005 etiketli kareler olunca ölçülecek (henüz yok). Elle test listesi telefonda bekliyor. Constitution 2.5.0 işlendi (2026-12-20).
 
 **Uygulama notları (2026-12-20):**
 - Arka plan bulanıklığı, yalnızca deseni olan bölgelerde ince ayrıntının kaba yapıya oranıyla ölçülür. Düz bir masa ya da duvar "bulanık" sayılmaz, hiçbir şey söylenmez (uygulamanın kendi örneklerinde ilk ölçüm düz zemini bulanık sanıyordu).
@@ -234,7 +234,7 @@ Test setinde yeterli kare yoksa ilgili SC atlanır ve raporlanır. 10'ar kare ol
 
 Yeni okumalar Apple'ın telefondaki araçlarıyla yapılır (I, V), sayılar 2.0.0'dan beri gösterilebilir (II), cümleler en fazla 6 kelimedir (VI).
 
-İki nokta II'nin metnine dokunuyor. **Constitution 2.5.0 (MINOR) önerildi, geliştiricinin onayını bekliyor:**
+İki nokta II'nin metnine dokunuyor. **Constitution 2.5.0 (MINOR), geliştiricinin onayıyla işlendi (2026-12-20):**
 - II, kart maddesi: kartın altındaki adımlar "2–3 madde" yerine "en fazla 5 madde, yapılacak sırayla" olur. Okunanlar listesine lens, uzaklık, kişinin duruşu, ışığın türü ve konunun adı eklenir.
 - II, yeni cümle: örnek seçilince uygulama lensi örneğinkine kendiliğinden geçirebilir. Bu, kullanıcıya ayar yaptırmamanın bir parçasıdır. Kullanıcı lensi elle değiştirirse uygulama onun seçimini geri almaz.
 - **Gerekçe:** "Daha detaylı bir yönlendirme gerekiyor" (2026-12-20). Kart 2–3 maddeyle örneği yeniden çekmeye yetmiyor. Lensi kullanıcıya bırakmak teknik bir ayarı ona yaptırmak olurdu.
