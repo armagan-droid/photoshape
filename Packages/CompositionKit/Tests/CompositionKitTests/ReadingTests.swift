@@ -99,31 +99,32 @@ struct ReadingTests {
 
     @Test func unreadableLinesAreLeftOutAndStepsFallBack() throws {
         let r = Self.reading(try Self.profile(Self.neutralScene()))
-        #expect(!r.lines.contains { [.light, .angle, .subject].contains($0.topic) })
+        #expect(!r.lines.contains { [.light, .camera, .subject].contains($0.topic) })
         #expect(r.steps == ["step.followOutline"])
         let unsure = Self.reading(try Self.profile(Self.neutralScene()), angle: ShotAngleEstimate(angle: .topDown, confidence: 0.2))
-        #expect(!unsure.lines.contains { $0.topic == .angle })
+        #expect(!unsure.lines.contains { $0.topic == .camera })
     }
 
-    @Test func stepsGoAngleThenFramingThenLightAndStopAtThree() throws {
+    /// Spec 11 FR-002: the most important steps are picked, then put in the order the user does them.
+    @Test func stepsArePickedByWeightThenOrderedByDoing() throws {
         let subject = Subject(kind: .object, box: CGRect(x: 0.05, y: 0.1, width: 0.85, height: 0.8)) // fills, centered-left
         let light = LightReading(subjectToBackground: 1, sideBalance: -0.3, verticalBalance: 0, shadowDepth: 2.5, edgeSharpness: 0.4)
         let r = Self.reading(try Self.profile(Self.neutralScene()), subject: subject, light: light,
                              angle: ShotAngleEstimate(angle: .topDown, confidence: 0.9))
-        #expect(r.steps == ["step.angle.topDown", "step.size.fills", "step.light.left"])
+        #expect(r.steps == ["step.size.fills", "step.angle.topDown", "step.light.left", "step.light.hard"])
         #expect(Self.keys(r, .light) == ["reading.light.left", "reading.light.hard"])
-        #expect(Self.keys(r, .angle) == ["reading.angle.topDown"])
+        #expect(Self.keys(r, .camera) == ["reading.angle.topDown"])
         #expect(Self.keys(r, .subject) == ["reading.subject.object.fills", "reading.subject.at.center"])
     }
 
     @Test func subjectPositionAndPerson() throws {
         let left = Subject(kind: .person, box: CGRect(x: 0.1, y: 0.2, width: 0.25, height: 0.6))
         let r = Self.reading(try Self.profile(Self.neutralScene()), subject: left)
-        #expect(Self.keys(r, .subject) == ["reading.subject.at.left"])
+        #expect(Self.keys(r, .subject) == ["reading.people.1", "reading.subject.at.left"])
         #expect(r.steps == ["step.place.left"])
         let small = Subject(kind: .person, box: CGRect(x: 0.45, y: 0.6, width: 0.12, height: 0.3))
         #expect(Self.keys(Self.reading(try Self.profile(Self.neutralScene()), subject: small), .subject)
-            == ["reading.subject.person.small", "reading.subject.at.lower"])
+            == ["reading.people.1", "reading.subject.person.small", "reading.subject.at.lower"])
     }
 
     /// FR-016: a backlit example asks for light behind the subject, never "light beside you" (spec 04 FR-L3).

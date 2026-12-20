@@ -18,12 +18,16 @@ public struct ExampleSettings: Codable, Sendable, Hashable {
     public var flashFired: Bool?
     /// "iPhone 15 Pro", "X-T5".
     public var cameraModel: String?
+    /// Taken with a phone's front camera (its lens name says so). Nil when unknown (spec 11).
+    public var isFrontCamera: Bool?
 
     public init(exposureTime: Double? = nil, fNumber: Double? = nil, iso: Int? = nil, focalLength: Double? = nil,
-                focalLength35: Double? = nil, exposureBias: Double? = nil, flashFired: Bool? = nil, cameraModel: String? = nil) {
+                focalLength35: Double? = nil, exposureBias: Double? = nil, flashFired: Bool? = nil, cameraModel: String? = nil,
+                isFrontCamera: Bool? = nil) {
         self.exposureTime = exposureTime; self.fNumber = fNumber; self.iso = iso; self.focalLength = focalLength
         self.focalLength35 = focalLength35; self.exposureBias = exposureBias; self.flashFired = flashFired
         self.cameraModel = cameraModel
+        self.isFrontCamera = isFrontCamera
     }
 
     /// From an image's property dictionary (`CGImageSourceCopyPropertiesAtIndex`). Nil when the photo has no
@@ -35,6 +39,7 @@ public struct ExampleSettings: Codable, Sendable, Hashable {
         let iso = (exif[kCGImagePropertyExifISOSpeedRatings as String] as? [NSNumber])?.first?.intValue
         let flash = (exif[kCGImagePropertyExifFlash as String] as? NSNumber).map { $0.intValue & 1 == 1 }
         let model = (tiff[kCGImagePropertyTIFFModel as String] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let lensModel = (exif[kCGImagePropertyExifLensModel as String] as? String)?.lowercased()
         self.init(exposureTime: number(kCGImagePropertyExifExposureTime).flatMap { $0 > 0 ? $0 : nil },
                   fNumber: number(kCGImagePropertyExifFNumber).flatMap { $0 > 0 ? $0 : nil },
                   iso: iso.flatMap { $0 > 0 ? $0 : nil },
@@ -42,7 +47,8 @@ public struct ExampleSettings: Codable, Sendable, Hashable {
                   focalLength35: number(kCGImagePropertyExifFocalLenIn35mmFilm).flatMap { $0 > 0 ? $0 : nil },
                   exposureBias: number(kCGImagePropertyExifExposureBiasValue),
                   flashFired: flash,
-                  cameraModel: model?.isEmpty == false ? model : nil)
+                  cameraModel: model?.isEmpty == false ? model : nil,
+                  isFrontCamera: lensModel.map { $0.contains("front") })
         guard exposureTime != nil || fNumber != nil || iso != nil else { return nil }
     }
 

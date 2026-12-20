@@ -4,7 +4,7 @@
 >
 > **2026-12-20:** Geliştiricinin isteğiyle yazıldı: "Fotoğraf analizini daha da iyileştirmemiz lazım. Daha detaylı bir yönlendirme gerekiyor." Kapsam geliştiricinin seçimiyle dört grup: kişi ayrıntıları, mesafe ve lens, ışık ayrıntısı, konunun adı.
 
-**Durum (2026-12-20):** Taslak. Açık sorular kapanınca plan ve uygulama.
+**Durum (2026-12-20):** Açık sorular kapandı (geliştiricinin kararları, aşağıda). Uygulamada.
 
 ## Ne ve neden
 
@@ -38,7 +38,7 @@ Satırlar konuya göre gruplanır. Her satır bir ya da birkaç kısa cümledir.
 | Satır | Söyleyebileceği (örnek cümleler) | Kaynak |
 |---|---|---|
 | **Konu** | "Fincan, sağ altta." · "İki kişi, belden yukarı." · "Ayakta, yana dönük." · "Oturuyor, kameraya bakıyor." · "Gözler üst üçte birde." | konunun adı, kişi sayısı, kadraj sınıfı (spec 10), duruş, bakış, gözlerin yeri |
-| **Kamera** | "2x lensle çekilmiş." · "Yaklaşık 3 adım uzaktan." · "Bel hizasından çekilmiş." · "Arka plan bulanık." · "Kadraj bilerek eğik." · "Tepeden çekilmiş." (bugünkü açı satırı buraya taşınır) | EXIF lens, uzaklık tahmini, kameranın yüksekliği, arka plan netliği, ufuk |
+| **Kamera** | "Yakın lensle çekilmiş." · "Kamera Yakın lense geçti." · "Yaklaşık 3 adım uzaktan." · "Bel hizasından çekilmiş." · "Arka plan bulanık." · "Kadraj bilerek eğik." · "Tepeden çekilmiş." (bugünkü açı satırı buraya taşınır) | EXIF lens, uzaklık tahmini, kameranın yüksekliği, arka plan netliği, ufuk |
 | **Işık** | "Gün batımı ışığı." · "Pencere ışığı, soldan." · "Yüzün sağı aydınlık." · "Bulutlu gün, yumuşak ışık." · "Flaşla çekilmiş." | ışık türü, yüzdeki ışık, bugünkü yön ve karakter |
 | **Aydınlık** | değişmez (spec 05) | |
 | **Renk** | değişmez (spec 05) | |
@@ -47,7 +47,7 @@ Satırlar konuya göre gruplanır. Her satır bir ya da birkaç kısa cümledir.
 
 Bugün en fazla 3 madde var ve "en önemli olandan" sıralanıyor. Yeni kuralda en fazla **5** madde var. Maddeler kullanıcının **yapacağı sırayla** dizilir; her adım bir öncekinin üstüne kurulur:
 
-1. **Lens:** "2x'e geç" (kamera zaten geçtiyse yazılmaz, bkz. Açık soru 1)
+1. **Lens:** "Yakın lense geç" (yalnızca kullanıcı lensi elle değiştirdiyse; kamera örnek seçilince kendiliğinden geçer)
 2. **Mesafe:** "Üç adım geri çekil" / "Yaklaşık 3 adım uzakta dur"
 3. **Telefonun yüksekliği:** "Telefonu bel hizasına indir"
 4. **Kişinin duruşu:** "Yarı yana dön" · "Otur, kameraya bak" · nesnede "Fincanı sağ alta koy"
@@ -69,11 +69,12 @@ Bugün en fazla 3 madde var ve "en önemli olandan" sıralanıyor. Yeni kuralda 
   - Binalarda dikey çizgilerin birbirine yaklaşmasından. Aşağı doğru yaklaşıyorsa yukarıdan, yukarı doğru yaklaşıyorsa aşağıdan çekilmiştir.
   - Güven düşükse yazılmaz.
 
-  Tahmin **canlı yükseklik işaretine de** bağlanır. Spec 10 bugün örnekte göz hizası okunduğunda kadraja göre bir hedef seçiyordu. Yeni kuralda hedef eklem örnekten okunan yüksekliktir: "diz hizası" okunduysa ufuk çizgisi dizlere gelene kadar "indir".
+  **Karar 3:** tahmin önce **yalnızca kartta** yazılır. Canlı yükseklik işaretine (spec 10) bağlanması, kişili fotoğraflarla yerelde yapılan ölçümde SC-004'ün yükseklik maddesi (en az %75 doğru) tuttuğunda açılır. O zaman hedef eklem örnekten okunan yükseklik olur: "diz hizası" okunduysa ufuk çizgisi dizlere gelene kadar "indir". O güne kadar spec 10'un bugünkü kuralı geçerlidir.
+  İlk sürümde yalnızca vücut oranları kullanılır. Dikey çizgilerin yaklaşması ikinci adımdır: ölçüm vücut oranlarıyla tutmazsa eklenir.
 
 ### 2. Mesafe ve lens
 
-- **Lens:** EXIF'teki 35 mm karşılığından en yakın lens düğmesi: 0.5x / 1x / 2x / 3x / 5x. Hangi düğmelerin var olduğu `LensCatalog`'dan gelir; telefonda o lens yoksa en yakın olan söylenir.
+- **Lens:** EXIF'teki 35 mm karşılığından en yakın lens düğmesi. Uygulamada üç düğme var: Geniş, Normal, Yakın (spec 01; Yakın, telefona göre 2x, 3x ya da 5x'tir). Kart düğmenin adını kullanır ("Yakın lensle çekilmiş"), çünkü kullanıcı ekranda o adı görür; "2x" yazmaz. Eşikler spec 05'in lens satırıyla aynıdır: 20 mm altı Geniş, 35 mm altı Normal, üstü Yakın. Telefonda Geniş yoksa Normal seçilir.
   - EXIF yoksa (ekran görüntüsü, indirilen fotoğraf) lens yazılmaz. Lens tahmin edilmez.
   - Örnek bir telefonla çekilmediyse (`isPhone` false, ör. 85 mm portre objektifi) en yakın düğme söylenir ve "geri çekil" adımı uzaklığı telafi eder.
 - **Uzaklık:** kişinin karedeki boyu, kadraj sınıfına göre bilinen ortalama ölçü (boy, omuz genişliği ya da baş) ve lensin görüş açısıyla tahmin edilir. Adıma çevrilir (1 adım ≈ 0,75 m) ve yuvarlanır:
@@ -86,7 +87,8 @@ Bugün en fazla 3 madde var ve "en önemli olandan" sıralanıyor. Yeni kuralda 
 
   Sahte bir kesinlik gösterilmez (spec 05 FR-021). Nesnede uzaklık yazılmaz; nesnelerin gerçek boyu bilinmez.
 - **Arka plan netliği:** öznenin içi ile dışı arasındaki keskinlik farkından. Kişide `PersonMask`, nesnede saliency kutusu kullanılır. "Arka plan bulanık" ise adım uzaklıkla birleşir: "Kişiyi arka plandan uzaklaştır".
-- **Canlı kamerada:** örneğin lensi şu anki lensten farklıysa, lens düğmesinin çevresinde bir halka çizilir. Bu tek işaret sırasında en öndedir, çünkü lens değişince yer, boy ve yükseklik işaretlerinin hepsi değişir (bkz. Öncelik). Açık soru 1 "otomatik geç" diye kapanırsa bu işaret yalnızca kullanıcı lensi elle değiştirdiğinde görünür.
+- **Kamerada (karar 1):** örnek seçilince kamera kendiliğinden örneğin lensine geçer ve kartın Kamera satırı "Kamera Yakın lense geçti." der. Kullanıcı lensi elle değiştirirse uygulama karışmaz: işaret çizilmez, lens geri alınmaz. Yalnızca kart, açıldığında "Yakın lense geç" adımını gösterir. Uygulama yeniden açılıp son örnekle geldiğinde de lens örneğinkine geçer.
+- **Uzaklık Ayrıntılar'da (karar 2):** kartta adım yazar; Ayrıntılar'daki ölçümlerde metre olarak da durur ("≈ 2,3 m").
 
 ### 3. Işık ayrıntısı
 
@@ -101,7 +103,7 @@ Bugün en fazla 3 madde var ve "en önemli olandan" sıralanıyor. Yeni kuralda 
   | Flaş | EXIF'te flaş patlamış |
 
 - **Yüzdeki ışık:** yüz bulunursa yüzün iki yanağının parlaklığı karşılaştırılır. Fark belirginse "Yüzün sağı aydınlık" yazılır (sağ ve sol kullanıcının baktığı görüntüye göredir). Fark çok büyükse "Yüzde derin gölge" yazılır. Kişili örnekte bu bilgi bugünkü "Işık soldan" cümlesinden daha güvenilirdir ve onun yerine geçer.
-- **Eğik kadraj:** ufuk çizgisi belirgin olarak eğikse (≈ 5°'den fazla) ve bu güvenli okunduysa "Kadraj bilerek eğik" yazılır. Canlı kamerada spec 04'ün "telefonu düzelt" işareti bu örnekte örneğin eğimine göre çalışır: eğik örnekte düz tutmak hata değil, örnekten farklı olmaktır.
+- **Eğik kadraj:** ufuk çizgisi belirgin olarak eğikse (≈ 5°'den fazla) ve bu güvenli okunduysa "Kadraj bilerek eğik" yazılır. İlk sürümde yalnızca kartta. Örnekli modda bugün telefonun yana yatıklığı için bir işaret yok (spec 09'un düzlük işareti örneksiz moddadır), bu yüzden eğik örnekle çatışan bir işaret de yok. "Örnek gibi eğ" işareti yükseklikle aynı kuralla, ölçüm tutunca eklenir.
 
 ### 4. Konunun adı
 
@@ -121,16 +123,7 @@ Bugün en fazla 3 madde var ve "en önemli olandan" sıralanıyor. Yeni kuralda 
 
 ## Öncelik (canlı kamera)
 
-Spec 10'un tek işaret sırasının başına bir madde eklenir, ikinci madde genişler:
-
-1. **Lens** (örneğin lensi farklıysa; yalnızca örnekli mod)
-2. Yatık telefon, yere paralel değil (spec 09). Örnekli modda telefonun açısı (spec 04) **ve örneğin eğimi**.
-3. Yükseklik (spec 10; hedef örnekten okunan yükseklik)
-4. Kişiyi kareye al
-5. Yerleşim (spec 10)
-6. Poz
-7. Eklem yerinden kesim
-8. Işık (spec 04; kişili örnekte yüzdeki ışığa göre)
+İlk sürümde spec 10'un tek işaret sırası değişmez. Lens işaretle değil kendiliğinden ayarlanır (karar 1); yükseklik ve eğim kartta kalır (karar 3). Ölçüm tutunca yükseklik işaretinin hedefi örnekten gelir ve örneğin eğimi telefon açısı maddesine eklenir.
 
 ## Kullanıcı senaryoları
 
@@ -140,12 +133,12 @@ Spec 10'un tek işaret sırasının başına bir madde eklenir, ikinci madde gen
    - Konu: "Bir kişi, tam boy." "Ayakta, yarı yana dönük."
    - Kamera: "2x lensle çekilmiş." "Yaklaşık 5 adım uzaktan." "Bel hizasından çekilmiş."
    - Böyle çek: "2x'e geç" → "Yaklaşık 5 adım uzakta dur" → "Telefonu bel hizasına indir" → "Yarı yana dön".
-2. **Verilen:** aynı örnek seçili, kamera 1x'te. **O zaman:** lens düğmesinin çevresinde halka görünür. Kullanıcı 2x'e geçince halka kalkar, spec 10'un işaretleri başlar.
-3. **Verilen:** kullanıcı 2x'te, telefon göz hizasında. **O zaman:** yükseklik işareti bel hizasını hedefler ve "indir" der.
+2. **Verilen:** kamera Normal lensteyken bu örnek seçildi. **O zaman:** kamera Yakın lense geçer; Kamera satırı "Kamera Yakın lense geçti." der ve lens adımı yazılmaz.
+3. **Verilen:** kullanıcı sonra Normal'e döndü. **O zaman:** uygulama lensi geri almaz. Kart açılınca ilk adım "Yakın lense geç" olur.
 
 ### Hikâye 2 — Ekran görüntüsü (P1)
 
-1. **Verilen:** fotoğraf bilgisi olmayan bir ekran görüntüsü. **O zaman:** lens ve uzaklık yazılmaz, lens halkası çıkmaz. Kişi ayrıntıları, yükseklik, ışık ve konu görüntüden okunduğu için yazılır.
+1. **Verilen:** fotoğraf bilgisi olmayan bir ekran görüntüsü. **O zaman:** lens ve uzaklık yazılmaz, kamera lensi değiştirmez. Kişi ayrıntıları, yükseklik, ışık ve konu görüntüden okunduğu için yazılır.
 
 ### Hikâye 3 — Kafe örneği (P1)
 
@@ -166,7 +159,7 @@ Spec 10'un tek işaret sırasının başına bir madde eklenir, ikinci madde gen
 
 ### Hikâye 6 — Eğik kadraj (P3)
 
-1. **Verilen:** bilerek 15° eğik çekilmiş bir örnek. **O zaman:** "Kadraj bilerek eğik." yazılır. Canlı kamerada telefon düz tutulunca "örnek gibi eğ" işareti çıkar, eğince söner.
+1. **Verilen:** bilerek 15° eğik çekilmiş bir örnek. **O zaman:** "Kadraj bilerek eğik." yazılır. (Canlı işaret ölçüm tutunca, karar 3.)
 
 ## Uç durumlar
 
@@ -183,8 +176,8 @@ Spec 10'un tek işaret sırasının başına bir madde eklenir, ikinci madde gen
 - **FR-002:** "Böyle çek" en fazla 5 madde içerir. Maddeler bu bölümdeki önceliğe göre seçilir ve yapılma sırasına (lens → mesafe → yükseklik → duruş → ışık) konur. Her cümle iki dilde en fazla 6 kelimedir.
 - **FR-003:** Yeni okumalar (kişi sayısı, duruş, bakış, gözlerin yeri, kameranın yüksekliği, lens, uzaklık, arka plan, ışık türü, yüzdeki ışık, eğik kadraj, konunun adı) beyinde, saf ve deterministik fonksiyonlardır ve macOS'ta test edilir. Vision çağrıları yalnızca girdiyi (yüz, ufuk, sınıf etiketleri, hayvan kutusu) üretir (Constitution IV).
 - **FR-004:** Her okumanın bir güven eşiği vardır. Eşiğin altında okuma yoktur.
-- **FR-005:** Örnek analizi kayıtlı örnekte saklanır (spec 05 `ReferenceStore`). Eski örnekler, yeniden açıldığında arka planda bir kez yeniden okunur; kart bunu beklemez.
-- **FR-006:** Canlı kamerada lens halkası, örneğin eğimine göre telefon açısı ve örnekten okunan yüksekliğe göre yükseklik işareti uygulanır (Öncelik).
+- **FR-005:** Örnek analizi kayıtlı örnekte saklanır (spec 05 `ReferenceStore`). Asıl fotoğraf saklanmadığı için eski örnekler, kart ilk açıldığında küçük resimlerinden (300 piksel) bir kez okunur; kart bunu beklemez. Küçük resimde okunamayan satır yazılmaz. Uzaklık ve lens fotoğraf bilgisinden geldiği için eski örneklerde de doğrudur.
+- **FR-006:** Örnek seçilince kamera örneğin lensine kendiliğinden geçer; kullanıcının sonraki lens seçimine karışılmaz (karar 1). Canlı yükseklik ve eğim işaretleri karar 3'e göre sonra gelir.
 - **FR-007:** Örneğin işlenmesi spec 05 SC-001'in ≤ 2 sn sınırında kalır (iPhone 15'e denk yük; iPhone 17'de ölçülür, cihaz adıyla yazılır). Canlı analiz döngüsüne yeni bir Vision isteği eklenmez.
 - **FR-008:** Bütün yeni cümleler String Catalog'da Türkçe ve İngilizcedir; konu adlarının çekimli halleri ayrı anahtarlardır.
 
@@ -197,7 +190,7 @@ Spec 00 şemasına isteğe bağlı alanlar eklenir:
 | `subject_name` | listedeki adlardan biri ya da `other` |
 | `posture` | `standing` / `sitting` / `other` |
 | `gaze` | `camera` / `left` / `right` / `down` / `away` |
-| `camera_height` | spec 10'daki alan genişler: `knee` / `waist` / `eye` / `above` |
+| `shot_height` | `knee` / `waist` / `eye` / `above` (kameranın kişiye göre yüksekliği; spec 10'un `camera_height` alanı canlı karede telefonun doğru yüksekliğe göre yerini anlatır, ayrı alandır) |
 | `light_type` | `golden` / `window` / `overcast` / `night` / `flash` / `other` |
 | `face_light` | `left` / `right` / `even` |
 | `tilted` | `true` / `false` |
@@ -214,7 +207,7 @@ Kişili kareler spec 10'daki karara göre yerelde kalır, depoya girmez. Nesne v
   - Duruş ve bakış yazıldığında en az %85 doğru.
   - Uzaklık, kayıtlı ölçümü olan karelerde ±1 adım içinde en az %70.
 - **SC-005 (test seti):** Işık türü yazıldığında en az %80 doğru. Yüzdeki ışığın tarafı en az %85 doğru.
-- **SC-006 (UI testi):** Sabit bir örnek analiziyle kart yeni satırları ve 5 adımı gösterir; lens farklıyken halka görünür, aynı lenste görünmez.
+- **SC-006 (UI testi):** Sabit bir örnek analiziyle kart yeni satırları ve en fazla 5 adımı gösterir. Yakın lensli örnek seçilince kamera Yakın lense geçer.
 - **SC-007 (süre):** FR-007.
 
 Test setinde yeterli kare yoksa ilgili SC atlanır ve raporlanır. 10'ar kare olunca zorunlu olur (spec 10 ile aynı kural).
@@ -226,25 +219,25 @@ Test setinde yeterli kare yoksa ilgili SC atlanır ve raporlanır. 10'ar kare ol
 - [ ] Kafede tepeden fincan: "Fincan" adı ve yeri doğru mu
 - [ ] Pencere önü portre: "Pencere ışığı" ve yüzün aydınlık yanı doğru mu
 - [ ] Gün batımı örneği: ışık türü doğru mu, adım "güneşi arkaya al" mı
-- [ ] 1x'teyken 2x örnek: lens halkası çıkıyor, 2x'e geçince kalkıyor mu
-- [ ] Eğik örnek: düz tutunca işaret, eğince sönüyor mu
+- [ ] Normal lensteyken 2x örnek: kamera Yakın'a geçiyor, kart "Kamera Yakın lense geçti" diyor mu
+- [ ] Elle Normal'e dönünce lens geri alınmıyor, kartta "Yakın lense geç" adımı çıkıyor mu
+- [ ] Eğik örnek: kartta "Kadraj bilerek eğik" yazıyor mu
 - [ ] Oturan grup: "Oturuyorlar" ve kişi sayısı doğru mu
 - [ ] Örnek ekleme hâlâ 2 saniyenin altında mı
 
 ## Constitution
 
-Değişiklik gerekmiyor (taslağın değerlendirmesi):
-- Yeni okumalar Apple'ın telefondaki araçlarıyla yapılır (I, V).
-- Sayılar 2.0.0'dan beri gösterilebilir (II).
-- Lens halkası tek işaret kuralına uyar (II). Lens düğmesi zaten çekim kontrolleri listesindedir.
-- Cümleler en fazla 6 kelimedir (VI).
+Yeni okumalar Apple'ın telefondaki araçlarıyla yapılır (I, V), sayılar 2.0.0'dan beri gösterilebilir (II), cümleler en fazla 6 kelimedir (VI).
 
-Açık soru 1 "otomatik geç" diye kapanırsa durum değişebilir. Uygulamanın lensi kendiliğinden değiştirmesi II'ye ("Kullanıcı hiçbir teknik ayar yapmaz") uygundur. Ama kullanıcının seçtiği bir kontrolü uygulamanın değiştirmesi olduğu için ilke metninde bir cümleyle netleştirilmesi önerilir (PATCH, 2.4.1).
+İki nokta II'nin metnine dokunuyor. **Constitution 2.5.0 (MINOR) önerildi, geliştiricinin onayını bekliyor:**
+- II, kart maddesi: kartın altındaki adımlar "2–3 madde" yerine "en fazla 5 madde, yapılacak sırayla" olur. Okunanlar listesine lens, uzaklık, kişinin duruşu, ışığın türü ve konunun adı eklenir.
+- II, yeni cümle: örnek seçilince uygulama lensi örneğinkine kendiliğinden geçirebilir. Bu, kullanıcıya ayar yaptırmamanın bir parçasıdır. Kullanıcı lensi elle değiştirirse uygulama onun seçimini geri almaz.
+- **Gerekçe:** "Daha detaylı bir yönlendirme gerekiyor" (2026-12-20). Kart 2–3 maddeyle örneği yeniden çekmeye yetmiyor. Lensi kullanıcıya bırakmak teknik bir ayarı ona yaptırmak olurdu.
 
 ## Açık sorular
 
-1. **Lens: otomatik mi, işaretle mi?** Örnek 2x ile çekildiyse kamera örnek seçilince kendiliğinden 2x'e mi geçsin, yoksa düğmede halka mı görünsün?
-   - **Önerim:** otomatik geçsin, kartta "Kamera 2x'e geçti" yazsın. Kullanıcı elle değiştirirse uygulama ona karışmaz, yalnızca halka görünür. Teknik ayarı kullanıcıya bırakmamak ürünün vaadi.
-2. **Uzaklığı adımla mı, metreyle mi?** **Önerim:** adım ("Yaklaşık 3 adım"). Çekerken metreyi kimse ölçmez, adım atar. Ayrıntılar'da metre de yazılabilir.
-3. **Kameranın yüksekliği güvenilmez olabilir.** Görüntüden yükseklik tahmini en zor okuma. Test setinde SC-004'ü tutturamazsa ne olacak? **Önerim:** yalnızca kartta yazılsın, canlı işarete bağlanması SC-004 tuttuğunda açılsın (bayrakla).
-4. **Konu adları listesi** yeterli mi? Eklemek ya da çıkarmak istediğin konu var mı (ör. "manzara" yerine "deniz", "dağ"; "bebek", "evcil hayvan")?
+**Kapatılanlar (geliştiricinin kararları, 2026-12-20):**
+1. **Lens:** otomatik geçer, kartta "Kamera Yakın lense geçti" yazar; kullanıcı elle değiştirirse uygulama karışmaz. (Kart düğmenin adını kullanır; düğmelerde "2x" yazmadığı için.)
+2. **Uzaklık:** kartta adımla ("Yaklaşık 3 adım"); metre Ayrıntılar'da.
+3. **Kameranın yüksekliği:** önce yalnızca kartta. Canlı işarete, kişili fotoğraflarla yerel ölçümde en az %75 doğru çıkınca bağlanır.
+4. **Konu adları:** liste olduğu gibi kalır.

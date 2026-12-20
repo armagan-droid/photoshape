@@ -33,11 +33,20 @@ public struct ExampleSummaryInput: Codable, Sendable, Hashable {
         - Write in \(languageName). Write two or three sentences, never more; join related facts in one sentence. At most \(SummaryChecker.maxWords) words in total.
         - Mention where the subject is, or left and right, only when a fact says so.
         - No numbers or digits. No technical settings.
-        - Do not name what the subject is (no cup, coffee, food, plate, flower). Say "the subject"\(language == "tr" ? " (\"konu\")" : "") or, if a fact says person, "the person"\(language == "tr" ? " (\"kişi\")" : "").
+        - \(namingRule)
         - Do not tell the reader what to do. Describe the photo.
         - Left and right are as seen by the photographer.
         - Answer with the description only.
         """
+    }
+
+    /// The subject may be named only as a fact names it (spec 11 "Konunun adı").
+    var namingRule: String {
+        let say = "Say \"the subject\"\(language == "tr" ? " (\"konu\")" : "") or, if a fact says person, \"the person\"\(language == "tr" ? " (\"kişi\")" : "")"
+        if facts.contains(where: { $0.hasPrefix("name.") }) {
+            return "Name what the subject is only with the word a fact gives; name nothing else. Otherwise \(say.prefix(1).lowercased() + say.dropFirst())."
+        }
+        return "Do not name what the subject is (no cup, coffee, food, plate, flower). \(say)."
     }
 
     /// The facts in plain English, one per line.
@@ -67,12 +76,55 @@ public struct ExampleSummaryInput: Codable, Sendable, Hashable {
         case "angle.eyeLevel": "Shot at eye level."
         case "subject.person.fills", "subject.object.fills": "The \(subjectWord(fact)) fills most of the frame."
         case "subject.person.small", "subject.object.small": "The \(subjectWord(fact)) is small in the frame."
+        case let f where f.hasPrefix("people."):
+            f == "people.crowd" ? "A crowd of people." : "\(Self.number(f) ?? "one") \(f == "people.1" ? "person" : "people") in the photo."
+        case "framing.close": "A close-up: head and shoulders."
+        case "framing.half": "Framed from the waist up."
+        case "framing.full": "The whole body is in the frame."
+        case "posture.standing", "posture.group.standing": "Standing."
+        case "posture.sitting", "posture.group.sitting": "Sitting."
+        case "facing.front": "The body faces the camera."
+        case "facing.half": "The body is half turned to the side."
+        case "facing.side": "The body is turned to the side."
+        case "gaze.camera": "Looking at the camera."
+        case "gaze.left": "Looking to the left."
+        case "gaze.right": "Looking to the right."
+        case "eyes.upperThird": "The eyes are on the upper third of the frame."
+        case "eyes.middle": "The eyes are in the middle of the frame."
+        case let f where f.hasPrefix("name."): "The subject is: \(f.dropFirst("name.".count))."
+        case "lens.wide", "lens.switched.wide": "Shot with the wide lens."
+        case "lens.normal": "Shot with the normal lens."
+        case "lens.close", "lens.switched.close": "Shot with the close-up (telephoto) lens."
+        case "distance.veryClose": "Shot from very close."
+        case "distance.far": "Shot from far away."
+        case let f where f.hasPrefix("distance."): "Shot from about \(Self.number(f) ?? "a few") steps away."
+        case "height.knee": "The camera was at knee height, looking up a little."
+        case "height.waist": "The camera was at waist height."
+        case "height.eye": "The camera was at eye level."
+        case "height.above": "The camera was above the person, looking down."
+        case "background.blurred": "The background is blurred."
+        case "tilt": "The frame is deliberately tilted."
+        case "lightType.golden": "Sunset (golden hour) light."
+        case "lightType.window": "Window light."
+        case "lightType.overcast": "Overcast or shade: soft daylight."
+        case "lightType.night": "Night, artificial light."
+        case "lightType.flash": "Shot with flash."
+        case "face.left": "The left side of the face is lit."
+        case "face.right": "The right side of the face is lit."
+        case "face.deep": "One side of the face is in deep shadow."
         case let f where f.hasPrefix("color."):
             colorDescription(String(f.dropFirst("color.".count)))
         case let f where f.hasPrefix("subject.at."):
             placeDescription(String(f.dropFirst("subject.at.".count)))
         default: nil
         }
+    }
+
+    /// "distance.3" → "three": the summary must not contain digits (FR-027), so the prompt has none either.
+    static func number(_ fact: String) -> String? {
+        guard let n = Int(fact.split(separator: ".").last ?? "") else { return nil }
+        let words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]
+        return words.indices.contains(n) ? words[n] : nil
     }
 
     static func subjectWord(_ fact: String) -> String { fact.hasPrefix("subject.person") ? "person" : "subject" }
@@ -129,7 +181,10 @@ public enum SummaryChecker {
                 out.append(.unsupported(phrase.joined(separator: " ")))
             }
         }
-        for noun in Lexicon.namedSubjects(in: words, language: input.language) { out.append(.namesSubject(noun)) }
+        let allowed = Lexicon.allowedNouns(facts: facts, language: input.language)
+        for noun in Lexicon.namedSubjects(in: words, language: input.language) where !allowed.contains(noun) {
+            out.append(.namesSubject(noun))
+        }
         return out
     }
 
@@ -182,12 +237,18 @@ public enum SummaryChecker {
             (["sağ", "sağda", "sağa", "sağına", "sağında", "sağdaki"], right),
             (["arkadan", "arkasından", "ters ışık", "ters ışıkta"], ["light.back"]),
             (["önden", "önünden"], ["light.front"]),
-            (["tepeden", "yukarıdan", "üstten"], ["light.top", "angle.topDown"]),
+            (["tepeden", "yukarıdan", "üstten"], ["light.top", "angle.topDown", "height.above"]),
             (["kuşbakışı"], ["angle.topDown"]),
-            (["göz hizası", "göz hizasında", "göz hizasından"], ["angle.eyeLevel"]),
-            (["eğik", "eğimli", "açılı", "çapraz"], ["angle.angled"]),
-            // The reading has no "from below" angle (spec 05 netleştirme 4): never allowed.
-            (["aşağıdan", "alttan", "aşağıdan bakılarak"], []),
+            (["göz hizası", "göz hizasında", "göz hizasından"], ["angle.eyeLevel", "height.eye"]),
+            (["eğik", "eğimli", "açılı", "çapraz"], ["angle.angled", "tilt"]),
+            // "From below" only when the camera height says so (spec 11); the angle reading has none.
+            (["aşağıdan", "alttan", "aşağıdan bakılarak"], ["height.knee", "height.waist"]),
+            (["bulanık", "flu"], ["background.blurred"]),
+            (["gün batımı", "gün batımında", "altın saat"], ["lightType.golden"]),
+            (["pencere", "pencereden"], ["lightType.window"]),
+            (["bulutlu", "gölgede"], ["lightType.overcast"]),
+            (["flaş", "flaşla"], ["lightType.flash"]),
+            (["gece"], ["lightType.night"]),
             (["sıcak"], ["color.warm"]),
             (["soğuk", "serin"], ["color.cool"]),
             (["canlı"], ["color.warmVivid", "color.coolVivid", "color.naturalVivid"]),
@@ -207,11 +268,18 @@ public enum SummaryChecker {
             (["right"], right),
             (["behind", "backlit", "backlight", "backlighting"], ["light.back"]),
             (["from the front", "front light", "frontal"], ["light.front"]),
-            (["above", "overhead", "from the top"], ["light.top", "angle.topDown"]),
+            (["above", "overhead", "from the top"], ["light.top", "angle.topDown", "height.above"]),
             (["top down", "bird's eye", "bird’s eye"], ["angle.topDown"]),
-            (["eye level"], ["angle.eyeLevel"]),
-            (["angled", "an angle", "tilted"], ["angle.angled"]),
-            (["from below", "low angle", "looking up"], []),
+            (["eye level"], ["angle.eyeLevel", "height.eye"]),
+            (["angled", "an angle"], ["angle.angled"]),
+            (["tilted"], ["angle.angled", "tilt"]),
+            (["from below", "low angle", "looking up"], ["height.knee", "height.waist"]),
+            (["blurred", "blurry"], ["background.blurred"]),
+            (["sunset", "golden hour"], ["lightType.golden"]),
+            (["window"], ["lightType.window"]),
+            (["overcast", "cloudy", "shade"], ["lightType.overcast"]),
+            (["flash"], ["lightType.flash"]),
+            (["night"], ["lightType.night"]),
             (["warm"], ["color.warm"]),
             (["cool", "cold"], ["color.cool"]),
             (["vivid", "vibrant", "saturated"], ["color.warmVivid", "color.coolVivid", "color.naturalVivid"]),
@@ -231,6 +299,17 @@ public enum SummaryChecker {
         static let turkishLookAlikes = ["kahverengi", "adamakıllı"]
         static let englishNouns = ["cup", "coffee", "latte", "plate", "food", "cake", "dessert", "flower", "drink",
                                    "mug", "glass", "woman", "women", "man", "men", "girl", "boy"]
+
+        /// Nouns a "name." fact allows (spec 11): the card says "Fincan", so the summary may too.
+        static let turkishNames: [String: [String]] = ["cup": ["fincan", "kahve", "kupa", "latte"], "drink": ["içecek", "bardak"],
+                                                       "food": ["yemek", "tabak"], "dessert": ["pasta"], "flower": ["çiçek"]]
+        static let englishNames: [String: [String]] = ["cup": ["cup", "coffee", "mug", "latte"], "drink": ["drink", "glass"],
+                                                       "food": ["food", "plate"], "dessert": ["cake", "dessert"], "flower": ["flower"]]
+
+        static func allowedNouns(facts: Set<String>, language: String) -> Set<String> {
+            let table = language == "tr" ? turkishNames : englishNames
+            return Set(facts.filter { $0.hasPrefix("name.") }.flatMap { table[String($0.dropFirst("name.".count))] ?? [] })
+        }
 
         static func namedSubjects(in words: [String], language: String) -> [String] {
             if language == "tr" {
