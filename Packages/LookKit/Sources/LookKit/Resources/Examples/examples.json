@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "examples": [
+    {
+      "image": "01-latte.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/coffee-cup-CQQMILRZPU (\"Coffee Cup\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "phatonlaphat thongsriphong / StockSnap (optional under CC0)",
+        "date": "2026-12-21"
+      }
+    },
+    {
+      "image": "02-window-breakfast.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/breakfast-table-ICNU11Y45B (\"Breakfast Table\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Matt Bango / StockSnap (optional under CC0)",
+        "date": "2026-12-21"
+      }
+    },
+    {
+      "image": "03-table-from-above.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/breakfast-food-OC8WX0E0X3 (\"Breakfast Food\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Ali Inay / StockSnap (optional under CC0)",
+        "date": "2026-12-21"
+      }
+    },
+    {
+      "image": "04-beach-sunset.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/sunset-beach-O4C0M574QJ (\"Sunset Beach\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Josh Willink / StockSnap (optional under CC0)",
+        "date": "2026-12-21"
+      }
+    },
+    {
+      "image": "05-tree-lined-street.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/city-street-LAVXQK6AUP (\"City Street\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Lerone Pieters / StockSnap (optional under CC0)",
+        "date": "2026-12-21"
+      }
+    },
+    {
+      "image": "06-cat-by-window.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/house-cat-MIZQ6V1ZJU (\"House Cat\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Ian Livesey / StockSnap (optional under CC0)",
+        "date": "2026-12-21"
+      }
+    },
+    {
+      "image": "07-three-dogs.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/boxerdog-portrait-KBZCTLSNWU (\"Boxerdog Portrait\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Nancy Guth / StockSnap (optional under CC0)",
+        "date": "2026-12-21"
+      }
+    }
+  ]
+}

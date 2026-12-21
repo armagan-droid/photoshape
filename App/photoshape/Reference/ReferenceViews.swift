@@ -30,21 +30,24 @@ struct ReferencePromptView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 Text("reference.samples").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.7))
-                HStack(spacing: 10) {
-                    ForEach(ReferenceStore.sampleNames, id: \.self) { name in
-                        Button { Task { await store.addSample(name) } } label: {
-                            Group {
-                                if let image = ReferenceStore.sampleImage(name) {
-                                    Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
-                                } else { Color.gray.opacity(0.3) }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(ReferenceStore.sampleNames, id: \.self) { name in
+                            Button { Task { await store.addSample(name) } } label: {
+                                Group {
+                                    if let image = ReferenceStore.sampleImage(name) {
+                                        Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
+                                    } else { Color.gray.opacity(0.3) }
+                                }
+                                .frame(width: 104, height: 128)
+                                .clipShape(RoundedRectangle(cornerRadius: 14))
                             }
-                            .frame(maxWidth: .infinity).frame(height: 128)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                            .accessibilityLabel(Text("reference.sample.label"))
+                            .accessibilityIdentifier("sample.\(name)")
                         }
-                        .accessibilityLabel(Text("reference.sample.label"))
-                        .accessibilityIdentifier("sample.\(name)")
                     }
                 }
+                .scrollClipDisabled()
                 .disabled(store.isAnalyzing)
             }
 

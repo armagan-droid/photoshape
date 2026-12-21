@@ -49,7 +49,7 @@ public struct ExampleReading: Sendable, Hashable {
 
         // Subject
         var subjectKeys: [String] = []
-        let name = person == nil ? DetailReader.name(details) : nil
+        let name = person == nil ? DetailReader.name(details, hasSubject: subject != nil) : nil
         if let person {
             let count = max(1, people.count)
             subjectKeys.append(count > DetailReader.maxPeopleCounted ? "reading.people.crowd" : "reading.people.\(count)")

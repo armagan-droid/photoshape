@@ -10,6 +10,9 @@
 - Arka plan bulanıklığı, yalnızca deseni olan bölgelerde ince ayrıntının kaba yapıya oranıyla ölçülür. Düz bir masa ya da duvar "bulanık" sayılmaz, hiçbir şey söylenmez (uygulamanın kendi örneklerinde ilk ölçüm düz zemini bulanık sanıyordu).
 - Uygulamanın kendi örnekleri çizim olduğu için konu adı ve ışık türü onlarda okunmaz; bu beklenen davranıştır.
 - Ek okuma Mac'te örnek başına yaklaşık 30 ms sürdü; telefonda SC-007 ile ölçülecek.
+- **İlk gerçek fotoğraflar (2026-12-21):** Açılış ekranının 7 CC0 fotoğrafı (spec 08 FR-005) macOS'ta okundu (`RealExampleTests`). Doğru: latte "Fincan", kedi, köpek, sahildeki kişi (bir kişi, tam boy, ayakta, göz hizası, gün batımı ışığı). Düzeltilen iki yanlış: stüdyodaki köpekler "eğik" okunuyordu (eğiklik artık yalnızca dışarıda), ağaçlı sokak "Bir araba" okunuyordu (özne yokken yalnızca genel ad). Açık kalan iki konu:
+  - Işığın sertliği (spec 05 FR-013) yedi fotoğrafın yedisinde "sert" çıkıyor. Ölçüm, konunun içindeki dokuyu (köpük, tüy, yemek) gölge kenarı sanıyor; eşikler sentetik sahnelerle ayarlanmıştı. Düzeltmek için ışığı etiketli gerçek kareler gerekir (test seti `light_quality`); tahminle değiştirilmedi.
+  - Tepeden çekilmiş masa fotoğrafında açı okunmadı ("Tepeden çekilmiş" yazmıyor).
 
 ## Ne ve neden
 
@@ -108,7 +111,7 @@ Bugün en fazla 3 madde var ve "en önemli olandan" sıralanıyor. Yeni kuralda 
   | Flaş | EXIF'te flaş patlamış |
 
 - **Yüzdeki ışık:** yüz bulunursa yüzün iki yanağının parlaklığı karşılaştırılır. Fark belirginse "Yüzün sağı aydınlık" yazılır (sağ ve sol kullanıcının baktığı görüntüye göredir). Fark çok büyükse "Yüzde derin gölge" yazılır. Kişili örnekte bu bilgi bugünkü "Işık soldan" cümlesinden daha güvenilirdir ve onun yerine geçer.
-- **Eğik kadraj:** ufuk çizgisi belirgin olarak eğikse (≈ 5°'den fazla) ve bu güvenli okunduysa "Kadraj bilerek eğik" yazılır. İlk sürümde yalnızca kartta. Örnekli modda bugün telefonun yana yatıklığı için bir işaret yok (spec 09'un düzlük işareti örneksiz moddadır), bu yüzden eğik örnekle çatışan bir işaret de yok. "Örnek gibi eğ" işareti yükseklikle aynı kuralla, ölçüm tutunca eklenir.
+- **Eğik kadraj:** ufuk çizgisi belirgin olarak eğikse (≈ 5°'den fazla) ve bu güvenli okunduysa "Kadraj bilerek eğik" yazılır. Yalnızca dışarıda okunur (2026-12-21): içeride ve stüdyoda ufuk yoktur, Vision'ın orada bulduğu çizgi (masa kenarı, fon) ufuk değildir; ilk gerçek fotoğraflarda stüdyodaki üç köpek "eğik" okunuyordu. İlk sürümde yalnızca kartta. Örnekli modda bugün telefonun yana yatıklığı için bir işaret yok (spec 09'un düzlük işareti örneksiz moddadır), bu yüzden eğik örnekle çatışan bir işaret de yok. "Örnek gibi eğ" işareti yükseklikle aynı kuralla, ölçüm tutunca eklenir.
 
 ### 4. Konunun adı
 
@@ -121,6 +124,7 @@ Bugün en fazla 3 madde var ve "en önemli olandan" sıralanıyor. Yeni kuralda 
   | Diğer | kitap, bina, manzara, deniz, araba |
 
   Listede olmayan ya da güveni düşük etiket kullanılmaz; o zaman bugünkü gibi "Konu" denir.
+- Özne bulunamadıysa yalnızca sahnenin genel adları (deniz, bina, manzara, bitki) kullanılır; karede bir yerde görülen belirli bir şey konu değildir (2026-12-21: park etmiş arabalı bir sokak "Bir araba" okunuyordu).
 - Köpek ve kedi için hayvan tanıma kutusu özne kutusu olarak da kullanılır. Böylece hayvan, nesne saliency'sinden daha iyi bulunur.
 - Kişi varsa kişi önce gelir: "İki kişi, bir köpek" gibi birleşik cümle yazılmaz. Kişi konudur, hayvan yazılmaz.
 - Ad hem satırda ("Fincan, sağ altta.") hem adımda ("Fincanı sağ alta koy") kullanılır. Türkçe ad çekimleri (fincanı, tabağı) String Catalog'da cümle olarak durur; kodda ek birleştirilmez.
@@ -226,7 +230,7 @@ Test setinde yeterli kare yoksa ilgili SC atlanır ve raporlanır. 10'ar kare ol
 - [ ] Gün batımı örneği: ışık türü doğru mu, adım "güneşi arkaya al" mı
 - [ ] Normal lensteyken 2x örnek: kamera Yakın'a geçiyor, kart "Kamera Yakın lense geçti" diyor mu
 - [ ] Elle Normal'e dönünce lens geri alınmıyor, kartta "Yakın lense geç" adımı çıkıyor mu
-- [ ] Eğik örnek: kartta "Kadraj bilerek eğik" yazıyor mu
+- [ ] Eğik örnek (dışarıda): kartta "Kadraj bilerek eğik" yazıyor mu
 - [ ] Oturan grup: "Oturuyorlar" ve kişi sayısı doğru mu
 - [ ] Örnek ekleme hâlâ 2 saniyenin altında mı
 

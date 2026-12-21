@@ -220,8 +220,10 @@ public enum DetailReader {
     }
 
     /// A clearly, deliberately tilted horizon (beyond what the hand does by accident).
+    /// Only outdoors: indoors and in a studio there is no horizon, and the line Vision finds there (a table edge,
+    /// a backdrop) is not one. First real photos: three dogs in a studio read as tilted.
     public static func tilted(_ d: ExampleDetails?) -> Bool {
-        guard let a = d?.horizonAngle else { return false }
+        guard let a = d?.horizonAngle, isOutdoor(d) else { return false }
         return (5...35).contains(abs(a))
     }
 
@@ -244,13 +246,15 @@ public enum DetailReader {
     }
 
     /// What the subject is, from the curated list only; nil rather than a wrong name (SC-003).
-    public static func name(_ d: ExampleDetails?) -> Name? {
+    /// - Parameter hasSubject: without a found subject only the scene's general names are used ("Deniz", "Bina"):
+    ///   a specific thing seen somewhere in the frame is not the subject (a street with parked cars is not "a car").
+    public static func name(_ d: ExampleDetails?, hasSubject: Bool = true) -> Name? {
         guard let d else { return nil }
         func best(_ list: [(Name, [String])], min: Double) -> Name? {
             let scored = list.map { name, ids in (name, ids.compactMap { max(d.labels[$0] ?? 0, d.subjectLabels[$0] ?? 0) }.max() ?? 0) }
             return scored.filter { $0.1 >= min }.max { $0.1 < $1.1 }?.0
         }
-        return best(specific, min: specificMin) ?? best(general, min: generalMin)
+        return (hasSubject ? best(specific, min: specificMin) : nil) ?? best(general, min: generalMin)
     }
 }
 

@@ -27,7 +27,9 @@ final class DistinctFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Ya da bunlarla dene"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.descendants(matching: .any)["referencePrompt"].staticTexts.matching(
             NSPredicate(format: "label CONTAINS 'Paylaş'")).firstMatch.exists, "the share menu is mentioned")
-        app.buttons["sample.01-morning-light.jpg"].tap()
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'sample.'")).count, 7,
+                       "the seven licensed photos are offered")
+        app.buttons["sample.01-latte.jpg"].tap()
         XCTAssertTrue(app.buttons["card.start"].waitForExistence(timeout: 10), "the example was added and its card opened")
         XCTAssertFalse(app.buttons["paywall.restore"].exists, "the app's examples do not count in the quota")
     }

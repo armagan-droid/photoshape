@@ -203,6 +203,40 @@ struct CatalogTests {
         #expect(LicenseCheck.problems(in: dir, release: false).contains { $0.hasPrefix("stray.jpg") })
     }
 
+    /// Spec 08 Hikâye 2: the first-screen examples are real photos, each with a complete, non-placeholder license.
+    @Test func bundledExamplesAreLicensed() throws {
+        let catalog = try ExampleCatalog.bundled()
+        #expect(catalog.entries.count == 7)
+        #expect(LicenseCheck.exampleProblems(in: catalog.directory) == [])
+        for name in catalog.names {
+            let url = try #require(catalog.url(for: name))
+            #expect(CGImageSourceCreateWithURL(url as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) } != nil, "\(name)")
+        }
+        #expect(catalog.url(for: "missing.jpg") == nil)
+    }
+
+    @Test func exampleCheckRefusesUnlicensedAndPlaceholderImages() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        #expect(LicenseCheck.exampleProblems(in: dir) == ["examples.json: missing or unreadable"])
+
+        try Data([0xFF, 0xD8]).write(to: dir.appendingPathComponent("a.jpg"))
+        try Data([0xFF, 0xD8]).write(to: dir.appendingPathComponent("stray.jpg"))
+        try Data("""
+        {"format": 1, "examples": [
+          {"image": "a.jpg", "license": {"source": "x", "type": "placeholder-generated", "date": "2026-12-21"}},
+          {"image": "gone.jpg", "license": {"source": "", "type": "CC0-1.0", "date": "2026-12-21"}}
+        ]}
+        """.utf8).write(to: dir.appendingPathComponent("examples.json"))
+        let problems = LicenseCheck.exampleProblems(in: dir)
+        #expect(problems.contains { $0.hasPrefix("a.jpg: placeholder") })
+        #expect(problems.contains { $0.hasPrefix("gone.jpg: incomplete") })
+        #expect(problems.contains { $0.hasPrefix("gone.jpg: named") })
+        #expect(problems.contains { $0.hasPrefix("stray.jpg: no license") })
+        #expect(ExampleCatalog(directory: dir).names == ["a.jpg"], "entries without a file are dropped")
+    }
+
     @Test func brokenFilesAreSkippedNotFatal() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

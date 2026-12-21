@@ -7,6 +7,8 @@
 > - "Yeniden çektim" paylaşımları ayrı bir içerik türü; insanlar örneğe ne kadar yaklaştıklarını görmek istiyor.
 > - Rakiplerde övülen tek şey taslağın kadrajı oturtmaya yardım etmesi; uygulamanın kendine ait görsel kimliği yok.
 >
+> **2026-12-21:** Hazır örnekler gerçek fotoğraflarla değiştirildi (geliştiricinin isteği: "Örnek fotoğraflar eklemek gerekli… telifsiz fotoğraflar ekle"). Çizimler kafe sahnesi yer tutucularıydı ve spec 11'in okumalarını (konunun adı, ışık türü, kişi) göstermiyordu. Hikâye 2 ve FR-005 buna göre güncellendi.
+>
 > **2026-12-04:** Fotoğrafı arkadaşın çektiği mod (tuvalde 2 ve 4) geliştiricinin kararıyla kaldırıldı; kapsam dışıdır. Constitution değişikliği önerisi geri çekildi.
 
 ## Kullanıcı senaryoları
@@ -24,7 +26,7 @@ Kullanıcı ekran görüntüsü aldığında köşedeki küçük resimden, Foto�
 ### Hikâye 2 — Hazır örneklerle dene (P2)
 
 **Kabul senaryoları**
-1. **Verilen:** ilk açılış, hiç örnek yok. **O zaman:** açılış ekranı galeriden seçmenin yanında uygulamayla gelen 3 örneği gösterir ("Bunlarla dene"). Birine dokunmak onu örnek olarak ekler ve kartı açar.
+1. **Verilen:** ilk açılış, hiç örnek yok. **O zaman:** açılış ekranı galeriden seçmenin yanında uygulamayla gelen 7 gerçek fotoğrafı yana kayan bir sırada gösterir ("Bunlarla dene"): latte, pencere önü kahvaltı, tepeden masa, gün batımında sahilde yürüyen kişi, ağaçlı sokak, pencere önünde kedi, üç köpek. Birine dokunmak onu örnek olarak ekler ve kartı açar. (2026-12-21'e kadar 3 çizim vardı.)
 2. Hazır örnekler kotaya sayılmaz (spec 07 Hikâye 2).
 3. Açılış ekranı paylaş menüsünden örnek gönderilebileceğini tek cümleyle söyler.
 
@@ -58,7 +60,11 @@ Deklanşörün çevresindeki halka, kare örneğe yaklaştıkça dolar.
 - **FR-002:** Uzantı ağa çıkmaz, resmi analiz etmez, kendi başına bir şey saklamaz (yalnızca uygulama alana kadar bekleyen tek resim).
 - **FR-003:** Benzerlik bir beyin modülüdür (CompositionKit `MatchScore`): girdi yönlendirmenin girdileri, çıktı 0…1 genel değer ve parça değerleri. macOS'ta test edilir. Her parça kendi yönlendirme eşiğine göre ölçülür; eşikte 0.85 verir.
 - **FR-004:** Çekim anındaki benzerlik ve parça değerleri fotoğrafla birlikte yalnızca bellekte tutulur (inceleme ekranı için); dosyaya yazılmaz.
-- **FR-005:** Hazır örnekler `LookKit` paketindeki örnek görsellerdir; kota sayacına eklenmez.
+- **FR-005:** Hazır örnekler `LookKit` paketindeki `Resources/Examples` klasöründeki gerçek fotoğraflardır (`ExampleCatalog`); kota sayacına eklenmez. Sıra ve lisans kayıtları `examples.json` dosyasındadır.
+  - **Lisans:** Yalnızca CC0 (kamu malı) fotoğraflar, StockSnap'ten (fotoğrafçılar doğrudan CC0 ile yükler; atıf gerekmez, kayıtta yine de yazılır). Rawpixel'in "public domain" etiketleri başka sitelerden alınmış fotoğraflara da konduğu için kullanılmaz. Lisans kontrolü (`LicenseCheck.exampleProblems`, spec 03 FR-009) her görselin kaydı olmasını ister; bu klasörde yer tutucu hiçbir derlemede kabul edilmez.
+  - **Kişiler:** CC0 yalnızca telif hakkını kapsar, kişilik hakkını kapsamaz. Bu yüzden yüzü tanınan kişi içeren fotoğraf alınmaz (yalnızca arkadan, uzaktan). Okunabilir marka da alınmaz.
+  - **Kamera bilgisi:** Bu fotoğraflarda EXIF yoktur; kartta lens ve uzaklık yazmaz. Ekran görüntüsü kırpması (spec 05 FR-003) bu fotoğraflara uygulanmaz.
+  - Boyut: uzun kenar 960 px (kaynağın verdiği), JPEG %80; toplam ≈ 1,5 MB.
 
 ## Başarı kriterleri
 
@@ -72,3 +78,4 @@ Deklanşörün çevresindeki halka, kare örneğe yaklaştıkça dolar.
 - [ ] iPhone 17: ekran görüntüsünden ve Fotoğraflar'dan paylaşım; Instagram bağlantısı paylaşınca açıklama cümlesi
 - [ ] Benzerlik halkası gerçek sahnede titriyor mu, "hazır" ile tutarlı mı
 - [ ] Yan yana görünüm dikey ve yatay örnekte doğru oranda mı
+- [ ] "Bunlarla dene" sırası yana kayıyor mu; 7 fotoğrafın her biri kartı açıyor mu

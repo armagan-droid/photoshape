@@ -124,17 +124,17 @@ final class ReferenceStore {
         await add(imageData: data)
     }
 
-    /// The app's own examples offered on the first screen (spec 08 Hikâye 2).
-    static let sampleNames = ["01-morning-light.jpg", "02-coffee-break.jpg", "03-moody-table.jpg"]
+    /// The app's own examples offered on the first screen: licensed real photos (spec 08 Hikâye 2, FR-005).
+    static let examples = try? ExampleCatalog.bundled()
+    static var sampleNames: [String] { examples?.names ?? [] }
 
     static func sampleImage(_ name: String) -> UIImage? {
-        guard let dir = try? LookCatalog.bundled().directory else { return nil }
-        return UIImage(contentsOfFile: dir.appendingPathComponent(name).path)
+        guard let url = examples?.url(for: name) else { return nil }
+        return UIImage(contentsOfFile: url.path)
     }
 
     func addSample(_ name: String) async {
-        guard let dir = try? LookCatalog.bundled().directory,
-              let data = try? Data(contentsOf: dir.appendingPathComponent(name)) else { return }
+        guard let url = Self.examples?.url(for: name), let data = try? Data(contentsOf: url) else { return }
         await add(imageData: data, sample: true)
     }
 
@@ -164,7 +164,8 @@ final class ReferenceStore {
             guard let full = Self.upright(imageData, maxSide: 1600) else { return nil }
             let settings = Self.cameraData(imageData)
             // A screenshot (no camera data): only the photo inside it, without the app's bars (FR-003, Hikâye 1.2).
-            let region = settings == nil ? ScreenshotCrop.photoRegion(in: full) : nil
+            // The app's own examples have no camera data either, but they are whole photos.
+            let region = settings == nil && !sample ? ScreenshotCrop.photoRegion(in: full) : nil
             let photo = region.flatMap { r in
                 full.cropping(to: CGRect(x: r.minX * CGFloat(full.width), y: r.minY * CGFloat(full.height),
                                          width: r.width * CGFloat(full.width), height: r.height * CGFloat(full.height)).integral)

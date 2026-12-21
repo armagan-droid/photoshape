@@ -36,4 +36,32 @@ public enum LicenseCheck {
         }
         return problems.sorted()
     }
+
+    /// Checks the first-screen examples folder: every image is named in `examples.json` with a complete license
+    /// record, and every named image exists. Placeholders are refused there in every build, not only for release.
+    public static func exampleProblems(in directory: URL) -> [String] {
+        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        let manifestURL = directory.appendingPathComponent(ExampleCatalog.manifestName)
+        guard let data = try? Data(contentsOf: manifestURL),
+              let manifest = try? JSONDecoder().decode(ExampleCatalog.Manifest.self, from: data) else {
+            return ["\(ExampleCatalog.manifestName): missing or unreadable"]
+        }
+        var problems: [String] = []
+        var licensed: Set<String> = []
+        for entry in manifest.examples {
+            let l = entry.license
+            if l.source.isEmpty || l.type.isEmpty || l.date.isEmpty {
+                problems.append("\(entry.image): incomplete license record in \(ExampleCatalog.manifestName)")
+            }
+            if l.type == placeholderType { problems.append("\(entry.image): placeholder image among the examples") }
+            if !licensed.insert(entry.image).inserted { problems.append("\(entry.image): listed twice") }
+            if !files.contains(where: { $0.lastPathComponent == entry.image }) {
+                problems.append("\(entry.image): named in \(ExampleCatalog.manifestName) but missing")
+            }
+        }
+        for file in files where imageExtensions.contains(file.pathExtension.lowercased()) && !licensed.contains(file.lastPathComponent) {
+            problems.append("\(file.lastPathComponent): no license record in \(ExampleCatalog.manifestName)")
+        }
+        return problems.sorted()
+    }
 }

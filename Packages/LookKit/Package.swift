@@ -11,7 +11,7 @@ let package = Package(
         .executable(name: "look-tool", targets: ["look-tool"]),
     ],
     targets: [
-        .target(name: "LookKit", resources: [.copy("Resources/Looks")]),
+        .target(name: "LookKit", resources: [.copy("Resources/Looks"), .copy("Resources/Examples")]),
         .executableTarget(name: "look-tool", dependencies: ["LookKit"]),
         .testTarget(name: "LookKitTests", dependencies: ["LookKit"]),
     ]

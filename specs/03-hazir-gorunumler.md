@@ -148,6 +148,7 @@ Kullanıcıyla ölçülenler:
 ## Kararlar (clarify, 2026-11-21)
 
 1. **Örnek görsel lisansı:** (a) Fotoğrafçıdan satın alınır. Sözleşme tamamlanana kadar lisans kaydı olan yer tutucu görseller kullanılır ("kendi üretimimiz" lisansıyla). Yer tutucularla App Store'a çıkılmaz.
+   - **2026-12-21:** Açılış ekranındaki hazır örnekler (spec 08 FR-005) için geliştiricinin isteğiyle telifsiz (CC0) fotoğraflar kullanıldı. Hazır görünümlerin beş örnek görseli hâlâ yer tutucu; şerit gösterilmediği için kullanıcı onları görmüyor, ama `check-licenses --release` onları reddetmeye devam eder.
 2. **Canlı önizlemede bulanıklık:** Derinlik verisi varsa önizlemede yaklaşık olarak gösterilir, böylece "gördüğün = çektiğin" korunur. Performans bütçesi (SC-004, ≥ 30 kare/sn) bozulursa önce önizlemedeki bulanıklığın çözünürlüğü düşürülür. Önizlemede bulanıklık hiç gösterilemiyorsa, bulanıklık isteyen görünümler MVP'den çıkarılır; kayıtta tek başına bulanıklık yapılmaz.
 3. **Görünüm gücünün hatırlanması:** Görünüm başına hatırlanır. Tek kayıt yeri Constitution değişiklik geçmişidir (1.1.2; o zamanki numarasıyla Constitution açık soru 2). 2026-11-21'den beri kaydırıcı kullanıcıya gösterilmiyor, bu yüzden karar şu an etkisiz.
 4. **"Doğal" seçeneğinin konumu:** Şeridin başında (Hikâye 1.2).

@@ -125,8 +125,9 @@ struct DetailTests {
         #expect(DetailReader.faceLight(ExampleDetails(faceBalance: 0.2)) == .right)
         #expect(DetailReader.faceLight(ExampleDetails(faceBalance: 0.6)) == .deep)
         #expect(DetailReader.faceLight(ExampleDetails(faceBalance: 0.05)) == nil)
-        #expect(DetailReader.tilted(ExampleDetails(horizonAngle: 14)))
-        #expect(!DetailReader.tilted(ExampleDetails(horizonAngle: 2)), "a hand's accidental lean")
+        #expect(DetailReader.tilted(ExampleDetails(horizonAngle: 14, labels: ["outdoor": 0.8])))
+        #expect(!DetailReader.tilted(ExampleDetails(horizonAngle: 14)), "no horizon indoors or in a studio")
+        #expect(!DetailReader.tilted(ExampleDetails(horizonAngle: 2, labels: ["outdoor": 0.8])), "a hand's accidental lean")
         #expect(!DetailReader.tilted(ExampleDetails()))
     }
 
@@ -137,6 +138,9 @@ struct DetailTests {
         #expect(DetailReader.name(ExampleDetails(labels: ["food": 0.4])) == nil, "a general name needs more confidence")
         #expect(DetailReader.name(ExampleDetails(labels: ["coffee": 0.2])) == nil, "unsure: no name rather than a wrong one")
         #expect(DetailReader.name(nil) == nil)
+        #expect(DetailReader.name(ExampleDetails(labels: ["car": 0.7, "outdoor": 0.9]), hasSubject: false) == nil,
+                "without a subject a thing in the frame is not named")
+        #expect(DetailReader.name(ExampleDetails(labels: ["ocean": 0.7, "cup": 0.6]), hasSubject: false) == .sea)
     }
 
     // MARK: - Gray-grid measurements
