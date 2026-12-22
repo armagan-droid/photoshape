@@ -73,6 +73,7 @@ struct CameraScreen: View {
     }
 
     private var needsPrompt: Bool {
+        if model.references.showingStart { return true }
         #if DEBUG
         // Launch arguments arrive as strings ("NO"), so read it as a string.
         if UserDefaults.standard.string(forKey: "ReferencePrompt")?.uppercased() == "NO" { return false }
@@ -160,6 +161,16 @@ struct CameraScreen: View {
             }
             .padding(10).padding(.top, frameInset)
         }
+        .overlay(alignment: .topTrailing) {
+            // Back to the first screen, where the app's own examples are (spec 08 Hikâye 2.4).
+            Button { model.references.showingStart = true } label: {
+                Image(systemName: "house").font(.title3).foregroundStyle(.white)
+                    .frame(width: 44, height: 44).background(Circle().fill(.black.opacity(0.4)))
+            }
+            .padding(10).padding(.top, frameInset)
+            .accessibilityLabel(Text("camera.home"))
+            .accessibilityIdentifier("homeButton")
+        }
         #if DEBUG
         .overlay(alignment: .topTrailing) {
             // Developer builds only (spec 03 Hikâye 4.5): the recipe editor.
@@ -167,7 +178,7 @@ struct CameraScreen: View {
                 Image(systemName: "slider.horizontal.3").font(.body).foregroundStyle(.white.opacity(0.7))
                     .frame(width: 40, height: 40).background(Circle().fill(.black.opacity(0.35)))
             }
-            .padding(10).padding(.top, frameInset)
+            .padding(10).padding(.top, frameInset + 54)
             .accessibilityLabel(Text("dev.title"))
             .accessibilityIdentifier("devTools")
             .sheet(isPresented: $developing) {

@@ -101,7 +101,7 @@ Kullanıcı örneği seçtiğinde "bu fotoğraf nasıl çekilmiş?" sorusunun ce
 **Kamera ekranı**
 1. Örnek, önizlemenin sol üst köşesinde küçük bir resim olarak durur (eskiden ekranın tepesinde yazılı bir kapsüldü). Dokunmak kartı açar (Hikâye 7.2). Basılı tutmak örneği, bırakılana kadar büyütülmüş gösterir; bu bir bilgi öğesidir, çekimi değiştirmez. Örnek yoksa aynı köşede "örnek seç" simgesi durur ve Örneklerim'i açar.
 2. Deklanşörün sağında Örneklerim düğmesi durur: örneği tek dokunuşla değiştirmek ya da kaldırmak için. Bu yeni bir kontrol değildir; kapalı listedeki "örnek fotoğraf seçimi"ne giden ikinci yoldur (Constitution II).
-3. Geliştirici derlemelerinde tarif düzenleyici önizlemenin sağ üst köşesine taşınır.
+3. Önizlemenin sağ üst köşesinde açılış ekranına dönen ev simgesi durur (2026-12-22, spec 08 Hikâye 2.4). Geliştirici derlemelerinde tarif düzenleyici onun altındadır.
 
 **Kart**
 4. Sıra: başlık ve örneğin resmi → özet (Hikâye 9, varsa) → "Böyle çek" maddeleri → "Ayrıntılar".

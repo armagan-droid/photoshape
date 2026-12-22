@@ -3537,6 +3537,40 @@
         }
       }
     },
+    "reference.backToCamera": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the camera"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kameraya dön"
+          }
+        }
+      }
+    },
+    "camera.home": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start screen"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açılış ekranı"
+          }
+        }
+      }
+    },
     "reference.skip": {
       "extractionState": "manual",
       "localizations": {

@@ -71,7 +71,11 @@ struct ReferencePromptView: View {
                 if store.failedToRead {
                     Text("reference.failed").font(.footnote).foregroundStyle(.orange).multilineTextAlignment(.center)
                 }
-                Button("reference.skip") { store.skippedPrompt = true }
+                // Back from the camera with an example: the way out keeps it (spec 08 Hikâye 2.4).
+                Button(store.current == nil ? "reference.skip" : "reference.backToCamera") {
+                    store.skippedPrompt = true
+                    store.showingStart = false
+                }
                     .foregroundStyle(.white.opacity(0.75))
                     .accessibilityIdentifier("skipReference")
             }

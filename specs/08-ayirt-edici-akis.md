@@ -29,6 +29,8 @@ Kullanıcı ekran görüntüsü aldığında köşedeki küçük resimden, Foto�
 1. **Verilen:** ilk açılış, hiç örnek yok. **O zaman:** açılış ekranı galeriden seçmenin yanında uygulamayla gelen 7 gerçek fotoğrafı yana kayan bir sırada gösterir ("Bunlarla dene"): latte, pencere önü kahvaltı, tepeden masa, gün batımında sahilde yürüyen kişi, ağaçlı sokak, pencere önünde kedi, üç köpek. Birine dokunmak onu örnek olarak ekler ve kartı açar. (2026-12-21'e kadar 3 çizim vardı.)
 2. Hazır örnekler kotaya sayılmaz (spec 07 Hikâye 2).
 3. Açılış ekranı paylaş menüsünden örnek gönderilebileceğini tek cümleyle söyler.
+4. **Verilen:** kamera açık, örnekli ya da örneksiz (2026-12-22). **Olduğunda:** önizlemenin sağ üst köşesindeki ev simgesine dokunulur. **O zaman:** açılış ekranı yeniden gelir. Seçili örnek silinmez: alttaki düğme "Kameraya dön" olur ve aynı örnekle kameraya döner (örnek yoksa "Örneksiz çek"). Ev simgesi yalnızca gezinme öğesidir (Constitution II, açık grup).
+5. Daha önce eklenmiş bir hazır örneğe yeniden dokunmak onu seçer ve kartını açar; Örneklerim'e kopya eklenmez.
 
 ### Hikâye 3 — Benzerlik halkası (P1)
 

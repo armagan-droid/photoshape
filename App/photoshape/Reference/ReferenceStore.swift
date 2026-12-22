@@ -31,6 +31,8 @@ final class ReferenceStore {
         /// Faces, horizon, classification and sharpness (spec 11). Nil when saved before 2026-12-20: read once
         /// from the small picture when the card opens (FR-005).
         var details: ExampleDetails?
+        /// File name of the app's own example this came from (spec 08 Hikâye 2); nil for the user's photos.
+        var sampleName: String?
 
         /// The people the spots come from (spec 10).
         var examplePeople: [Subject] {
@@ -61,6 +63,8 @@ final class ReferenceStore {
     private(set) var failedToRead = false
     /// "Örneksiz çek" for this session: the prompt is not shown again until the next launch.
     var skippedPrompt = false
+    /// The user went back to the first screen from the camera (spec 08 Hikâye 2.4). The current example stays.
+    var showingStart = false
     /// Incremented each time the user picks an example (new or from the list), not at launch: opens the card
     /// (spec 05 Hikâye 7.1).
     private(set) var selectionCount = 0
@@ -97,6 +101,7 @@ final class ReferenceStore {
 
     func select(_ id: UUID?) {
         currentID = id
+        showingStart = false
         defaults.set(id?.uuidString, forKey: Keys.current)
         if id != nil { selectionCount += 1 }
     }
@@ -133,9 +138,11 @@ final class ReferenceStore {
         return UIImage(contentsOfFile: url.path)
     }
 
+    /// Adds the app's own example, or picks it again when it is already in Örneklerim (no copies).
     func addSample(_ name: String) async {
+        if let existing = references.first(where: { $0.sampleName == name }) { select(existing.id); return }
         guard let url = Self.examples?.url(for: name), let data = try? Data(contentsOf: url) else { return }
-        await add(imageData: data, sample: true)
+        await add(imageData: data, sampleName: name)
     }
 
     func thumbnail(_ id: UUID) -> UIImage? {
@@ -154,8 +161,9 @@ final class ReferenceStore {
     }
 
     /// Analyzes a picked image off the main thread, stores it and makes it current.
-    /// - Parameter sample: one of the app's own examples ("Bunlarla dene"), not counted in the quota (spec 08 FR-005).
-    func add(imageData: Data, sample: Bool = false) async {
+    /// - Parameter sampleName: one of the app's own examples ("Bunlarla dene"), not counted in the quota (spec 08 FR-005).
+    func add(imageData: Data, sampleName: String? = nil) async {
+        let sample = sampleName != nil
         guard sample || mayAddExample else { paywallRequested = true; return }
         isAnalyzing = true
         failedToRead = false
@@ -198,6 +206,7 @@ final class ReferenceStore {
                                   aspect: result.aspect, light: result.light, angle: result.angle, settings: result.settings)
         reference.people = result.people
         reference.details = result.details
+        reference.sampleName = sampleName
         try? result.thumbnail.write(to: thumbnailURL(reference.id))
         try? result.ghost?.write(to: ghostURL(reference.id))
         let profile = result.profile

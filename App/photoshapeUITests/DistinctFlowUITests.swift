@@ -34,6 +34,41 @@ final class DistinctFlowUITests: XCTestCase {
         XCTAssertFalse(app.buttons["paywall.restore"].exists, "the app's examples do not count in the quota")
     }
 
+    /// Hikâye 2.4: the camera leads back to the first screen; leaving it keeps the example, and picking the same
+    /// example again makes no copy.
+    func testCameraLeadsBackToTheFirstScreen() {
+        let app = launch(["-ResetReferences", "YES"], language: "tr")
+        XCTAssertTrue(app.buttons["skipReference"].waitForExistence(timeout: 10))
+        app.buttons["skipReference"].tap()
+        XCTAssertTrue(app.buttons["homeButton"].waitForExistence(timeout: 5), "without an example")
+        app.buttons["homeButton"].tap()
+
+        let latte = app.buttons["sample.01-latte.jpg"]
+        XCTAssertTrue(latte.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["skipReference"].label, "Örneksiz çek")
+        latte.tap()
+        XCTAssertTrue(app.buttons["card.start"].waitForExistence(timeout: 10))
+        app.buttons["card.start"].tap()
+        XCTAssertTrue(app.buttons["card.start"].waitForNonExistence(timeout: 5))
+
+        app.buttons["homeButton"].tap()
+        XCTAssertTrue(latte.waitForExistence(timeout: 5), "with an example")
+        XCTAssertEqual(app.buttons["skipReference"].label, "Kameraya dön")
+        app.buttons["skipReference"].tap()
+        XCTAssertTrue(app.buttons["shutter"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["referenceChip"].label.contains("Örneğine göre"), "the example is still there")
+
+        app.buttons["homeButton"].tap()
+        XCTAssertTrue(latte.waitForExistence(timeout: 5))
+        latte.tap()
+        XCTAssertTrue(app.buttons["card.start"].waitForExistence(timeout: 10))
+        app.buttons["card.start"].tap()
+        XCTAssertTrue(app.buttons["card.start"].waitForNonExistence(timeout: 5))
+        app.buttons["referencesButton"].tap()
+        XCTAssertTrue(app.buttons["newReference"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons.matching(identifier: "reference.item").count, 1, "no copy")
+    }
+
     /// Hikâye 1: a picture left by the share extension becomes the example when the app opens.
     func testSharedPictureBecomesTheExample() {
         let app = launch(["-ResetReferences", "YES", "-UITestSharedSample", "02-coffee-break.jpg"])
