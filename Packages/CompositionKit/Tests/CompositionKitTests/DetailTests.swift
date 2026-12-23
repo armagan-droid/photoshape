@@ -127,6 +127,7 @@ struct DetailTests {
         #expect(DetailReader.faceLight(ExampleDetails(faceBalance: 0.05)) == nil)
         #expect(DetailReader.tilted(ExampleDetails(horizonAngle: 14, labels: ["outdoor": 0.8])))
         #expect(!DetailReader.tilted(ExampleDetails(horizonAngle: 14)), "no horizon indoors or in a studio")
+        #expect(!DetailReader.tilted(ExampleDetails(horizonAngle: -5.1, labels: ["outdoor": 0.7])), "a straight road photo")
         #expect(!DetailReader.tilted(ExampleDetails(horizonAngle: 2, labels: ["outdoor": 0.8])), "a hand's accidental lean")
         #expect(!DetailReader.tilted(ExampleDetails()))
     }
@@ -228,6 +229,44 @@ struct DetailTests {
                                details: ExampleDetails(faceBalance: -0.25))
         #expect(Self.keys(r, .light) == ["reading.face.left"])
         #expect(r.steps.contains("step.light.left") && !r.steps.contains("step.light.right"))
+    }
+
+    /// Real portraits (2026-12-23): Vision finds the face but no skeleton, and saliency calls the person an object.
+    @Test func closePortraitWithoutASkeletonIsAPerson() {
+        let object = Subject(kind: .object, box: CGRect(x: 0, y: 0, width: 1, height: 1))
+        func read(_ face: ExampleDetails.Face) -> ExampleReading {
+            ExampleReading(tone: Self.stats, isMonochrome: false, subject: object, light: nil, angle: nil,
+                           details: ExampleDetails(faces: [face], faceBalance: -0.25))
+        }
+        let away = read(.init(box: CGRect(x: 0.3, y: 0.2, width: 0.4, height: 0.3), yaw: -0.74))
+        #expect(Self.keys(away, .subject) == ["reading.people.1", "reading.framing.close", "reading.gaze.left", "reading.subject.at.center"])
+        #expect(away.steps.contains("step.gaze.left") && !away.steps.contains("step.size.fills"))
+        #expect(Self.keys(away, .light) == ["reading.face.left"])
+        #expect(Self.keys(read(.init(box: CGRect(x: 0.3, y: 0.2, width: 0.4, height: 0.3), yaw: 0.1)), .subject).contains("reading.gaze.camera"))
+        let behindTheCup = read(.init(box: CGRect(x: 0.3, y: 0.1, width: 0.08, height: 0.07), yaw: 0))
+        #expect(Self.keys(behindTheCup, .subject).first == "reading.subject.object.fills", "a small face is not the subject")
+    }
+
+    @Test func personSeenFromBehindDoesNotFaceTheCamera() {
+        let person = Self.person(Self.standing())
+        let r = ExampleReading(tone: Self.stats, isMonochrome: false, subject: person, light: nil, angle: nil, details: ExampleDetails())
+        #expect(!Self.keys(r, .subject).contains { $0.hasPrefix("reading.facing") || $0.hasPrefix("reading.gaze") })
+    }
+
+    @Test func friendSeenOnlyByTheFaceIsCounted() {
+        let person = Self.person(Self.standing(x: 0.3, top: 0.12, torso: 0.2))
+        let nose = person.pose!.joints[.nose]!
+        func face(_ x: CGFloat, _ h: CGFloat) -> ExampleDetails.Face {
+            .init(box: CGRect(x: x - h / 2, y: nose.y - h / 2, width: h, height: h), yaw: 0.5)
+        }
+        func first(_ faces: [ExampleDetails.Face]) -> String? {
+            Self.keys(ExampleReading(tone: Self.stats, isMonochrome: false, subject: person, light: nil, angle: nil,
+                                     people: [person], details: ExampleDetails(faces: faces)), .subject).first
+        }
+        #expect(first([face(nose.x, 0.1)]) == "reading.people.1", "their own face is not a second person")
+        #expect(first([face(nose.x, 0.1), face(0.7, 0.08)]) == "reading.people.2")
+        #expect(first([face(0.7, 0.12), face(nose.x, 0.1)]) == "reading.people.2", "the larger face may be the other's")
+        #expect(first([face(nose.x, 0.1), face(0.7, 0.03)]) == "reading.people.1", "a passer-by in the background")
     }
 
     @Test func groupIsCountedAndAtMostFiveStepsEverywhere() {

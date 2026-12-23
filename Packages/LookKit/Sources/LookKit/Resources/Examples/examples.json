@@ -63,6 +63,51 @@
         "attribution": "Nancy Guth / StockSnap (optional under CC0)",
         "date": "2026-12-21"
       }
+    },
+    {
+      "image": "08-walking-full-body.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/woman-walking-8DTQUBHHT3 (\"Woman Walking\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Matt Bango / StockSnap (optional under CC0)",
+        "date": "2026-12-23"
+      }
+    },
+    {
+      "image": "09-two-friends.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/people-man-IX1UW24CHV (\"People Man\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Vladimir Kudinov / StockSnap (optional under CC0)",
+        "date": "2026-12-23"
+      }
+    },
+    {
+      "image": "10-golden-hour.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/woman-girl-ELS8HDNC1V (\"Woman Girl\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Kristina Paukshtite / StockSnap (optional under CC0)",
+        "date": "2026-12-23"
+      }
+    },
+    {
+      "image": "11-sunset-silhouette.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/sunset-dusk-D0B13477F5 (\"Sunset Dusk\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Dingzeyu Li / StockSnap (optional under CC0)",
+        "date": "2026-12-23"
+      }
+    },
+    {
+      "image": "12-hat-by-window.jpg",
+      "license": {
+        "source": "https://stocksnap.io/photo/woman-girl-8PN8ECW1YP (\"Woman Girl\", found via Openverse)",
+        "type": "CC0-1.0",
+        "attribution": "Evan Kirby / StockSnap (optional under CC0)",
+        "date": "2026-12-23"
+      }
     }
   ]
 }

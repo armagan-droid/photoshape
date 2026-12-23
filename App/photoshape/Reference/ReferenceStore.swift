@@ -189,7 +189,7 @@ final class ReferenceStore {
             // Finer grid for the card's light character (spec 05 FR-013); the middle stands in without a subject.
             let light = LuminanceGrid(image: upright).flatMap { LightAnalyzer.readExample($0, subject: subject?.box) }
             // People's skin stays out of the colors (FR-004, Hikâye 4): only when the example has a person.
-            let skin = subject?.kind == .person
+            let skin = DetailReader.showsPerson(subject: subject, details: found.details)
                 ? PersonMask.grid(for: upright, width: SceneSample.gridWidth, height: SceneSample.gridHeight)
                     .map { SkinTone.skinCells(colors: sample.colors, personMask: $0) }
                 : nil

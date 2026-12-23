@@ -29,10 +29,14 @@ public enum SubjectDetector {
         detect(handler: VNImageRequestHandler(cvPixelBuffer: buffer, orientation: orientation, options: [:])).main
     }
 
+    private static let visionLock = NSLock()
+
     static func detect(handler: VNImageRequestHandler) -> Detection {
         let poseRequest = VNDetectHumanBodyPoseRequest()
         let saliency = VNGenerateObjectnessBasedSaliencyImageRequest()
-        try? handler.perform([poseRequest, saliency])
+        // One at a time: with many pose requests at once Vision silently returns fewer people, without an error
+        // (measured on the Mac, 2026-12-23). The live loop and an example being read may overlap.
+        visionLock.withLock { try? handler.perform([poseRequest, saliency]) }
 
         let poses = (poseRequest.results ?? []).compactMap(pose(from:))
         let people = foreground(poses.compactMap { p in p.bounds.map { Subject(kind: .person, box: $0, pose: p) } })

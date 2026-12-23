@@ -41,19 +41,24 @@ public struct ExampleReading: Sendable, Hashable {
         var steps: [Step] = []
 
         // People (spec 11 "Kişi ayrıntıları"): the tallest one is described; the count covers the group.
-        let people = DetailReader.people(allPeople.isEmpty ? [subject].compactMap { $0 } : allPeople)
-        let person = subject?.kind == .person ? (DetailReader.main(people) ?? subject) : nil
+        // Faces without a skeleton are people too: a close portrait, a friend half hidden behind the other.
+        let bodies = DetailReader.people(allPeople.isEmpty ? [subject].compactMap { $0 } : allPeople)
+        let faces = details?.faces ?? []
+        let alone = DetailReader.facesAlone(faces, bodies: bodies)
+        let person = DetailReader.main(bodies) ?? alone.first.map(DetailReader.portrait)
+        let peopleCount = bodies.count + alone.count
         let pose = person?.pose
-        let single = people.count <= 1
-        let face = details?.faces.first
+        let single = peopleCount <= 1
+        let face = bodies.isEmpty ? alone.first : person.flatMap { DetailReader.face(of: $0, in: faces) }
 
         // Subject
         var subjectKeys: [String] = []
         let name = person == nil ? DetailReader.name(details, hasSubject: subject != nil) : nil
         if let person {
-            let count = max(1, people.count)
+            let count = max(1, peopleCount)
             subjectKeys.append(count > DetailReader.maxPeopleCounted ? "reading.people.crowd" : "reading.people.\(count)")
             let framing = pose.map(Placement.framing)
+                ?? face.flatMap { $0.box.height >= DetailReader.closeFace ? .close : nil }
             if let framing { subjectKeys.append("reading.framing.\(framing)") }
             if count <= DetailReader.maxPeopleCounted, let pose {
                 if let posture = DetailReader.posture(pose, aspect: aspect) {
@@ -64,13 +69,18 @@ public struct ExampleReading: Sendable, Hashable {
                     let facing = Placement.facing(pose)
                     let gaze = face.flatMap { DetailReader.gaze(face: $0, pose: pose) }
                     let turn = facing.map { abs($0) == 2 ? "side" : abs($0) == 1 ? "half" : "front" }
-                    if let turn, !(turn == "front" && gaze == .camera) { subjectKeys.append("reading.facing.\(turn)") }
+                    // The skeleton looks the same from behind: "facing the camera" only when a face was seen.
+                    if let turn, turn != "front" || (face != nil && gaze != .camera) { subjectKeys.append("reading.facing.\(turn)") }
                     if let gaze { subjectKeys.append("reading.gaze.\(gaze.rawValue)") }
                     if let turn, turn != "front" { steps.append(Step(key: "step.facing.\(turn)", rank: 4, order: 3)) }
                     else if let gaze, gaze != .camera { steps.append(Step(key: "step.gaze.\(gaze.rawValue)", rank: 4, order: 3)) }
                     else if gaze == .camera { steps.append(Step(key: "step.gaze.camera", rank: 5, order: 3)) }
                 }
                 if let eyes = DetailReader.eyes(pose) { subjectKeys.append("reading.eyes.\(eyes.rawValue)") }
+            }
+            if pose == nil, single, let gaze = face.flatMap({ DetailReader.gaze(face: $0, pose: nil) }) {
+                subjectKeys.append("reading.gaze.\(gaze.rawValue)")
+                steps.append(Step(key: "step.gaze.\(gaze.rawValue)", rank: gaze == .camera ? 5 : 4, order: 3))
             }
             if let place = Self.place(person.box) {
                 if framing == nil, let size = place.size { subjectKeys.append("reading.subject.person.\(size)") }

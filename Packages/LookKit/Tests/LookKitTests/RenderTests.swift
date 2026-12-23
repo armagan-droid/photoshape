@@ -206,7 +206,7 @@ struct CatalogTests {
     /// Spec 08 Hikâye 2: the first-screen examples are real photos, each with a complete, non-placeholder license.
     @Test func bundledExamplesAreLicensed() throws {
         let catalog = try ExampleCatalog.bundled()
-        #expect(catalog.entries.count == 7)
+        #expect(catalog.entries.count == 12)
         #expect(LicenseCheck.exampleProblems(in: catalog.directory) == [])
         for name in catalog.names {
             let url = try #require(catalog.url(for: name))

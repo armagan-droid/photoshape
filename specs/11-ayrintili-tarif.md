@@ -13,6 +13,12 @@
 - **İlk gerçek fotoğraflar (2026-12-21):** Açılış ekranının 7 CC0 fotoğrafı (spec 08 FR-005) macOS'ta okundu (`RealExampleTests`). Doğru: latte "Fincan", kedi, köpek, sahildeki kişi (bir kişi, tam boy, ayakta, göz hizası, gün batımı ışığı). Düzeltilen iki yanlış: stüdyodaki köpekler "eğik" okunuyordu (eğiklik artık yalnızca dışarıda), ağaçlı sokak "Bir araba" okunuyordu (özne yokken yalnızca genel ad). Açık kalan iki konu:
   - Işığın sertliği (spec 05 FR-013) yedi fotoğrafın yedisinde "sert" çıkıyor. Ölçüm, konunun içindeki dokuyu (köpük, tüy, yemek) gölge kenarı sanıyor; eşikler sentetik sahnelerle ayarlanmıştı. Düzeltmek için ışığı etiketli gerçek kareler gerekir (test seti `light_quality`); tahminle değiştirilmedi.
   - Tepeden çekilmiş masa fotoğrafında açı okunmadı ("Tepeden çekilmiş" yazmıyor).
+- **Kişili gerçek fotoğraflar (2026-12-23):** Geliştiricinin yerel fotoğrafları (depoda yok) ve 5 yeni CC0 örnekle denendi. Düzeltilenler:
+  - Yakın portrede iskelet bulunmuyor ve kişi nesne okunuyordu. Artık iskeletsiz bir yüz de kişidir (yüz karenin en az %15'i; %20'den büyükse "yakın"). Bakış yönü bu durumda yüzün dönüşünden okunur. Portrenin cildi de renk eşleştirmesinin dışında kalır.
+  - Yüzü görünen ama iskeleti bulunmayan ikinci kişi sayılmıyordu; artık sayılır. Çok küçük yüzler (arka plan) sayılmaz.
+  - Arkası dönük kişi "Kameraya dönük" okunuyordu; artık yalnızca yüz bulunduysa yazılır.
+  - Düz bir yol fotoğrafı 5° ile "eğik" okunuyordu; eşik 8° oldu.
+  - Açık kalan: yüzü görünmeyen bazı siluetlerde (12 numara) kişi bulunamıyor. Canlı yönlendirme hâlâ iskelete dayanır; yakın portre örneğinde kişi işareti çıkmaz.
 
 ## Ne ve neden
 
@@ -111,7 +117,7 @@ Bugün en fazla 3 madde var ve "en önemli olandan" sıralanıyor. Yeni kuralda 
   | Flaş | EXIF'te flaş patlamış |
 
 - **Yüzdeki ışık:** yüz bulunursa yüzün iki yanağının parlaklığı karşılaştırılır. Fark belirginse "Yüzün sağı aydınlık" yazılır (sağ ve sol kullanıcının baktığı görüntüye göredir). Fark çok büyükse "Yüzde derin gölge" yazılır. Kişili örnekte bu bilgi bugünkü "Işık soldan" cümlesinden daha güvenilirdir ve onun yerine geçer.
-- **Eğik kadraj:** ufuk çizgisi belirgin olarak eğikse (≈ 5°'den fazla) ve bu güvenli okunduysa "Kadraj bilerek eğik" yazılır. Yalnızca dışarıda okunur (2026-12-21): içeride ve stüdyoda ufuk yoktur, Vision'ın orada bulduğu çizgi (masa kenarı, fon) ufuk değildir; ilk gerçek fotoğraflarda stüdyodaki üç köpek "eğik" okunuyordu. İlk sürümde yalnızca kartta. Örnekli modda bugün telefonun yana yatıklığı için bir işaret yok (spec 09'un düzlük işareti örneksiz moddadır), bu yüzden eğik örnekle çatışan bir işaret de yok. "Örnek gibi eğ" işareti yükseklikle aynı kuralla, ölçüm tutunca eklenir.
+- **Eğik kadraj:** ufuk çizgisi belirgin olarak eğikse (8°'den fazla; 2026-12-23'e kadar 5°) ve bu güvenli okunduysa "Kadraj bilerek eğik" yazılır. Yalnızca dışarıda okunur (2026-12-21): içeride ve stüdyoda ufuk yoktur, Vision'ın orada bulduğu çizgi (masa kenarı, fon) ufuk değildir; ilk gerçek fotoğraflarda stüdyodaki üç köpek "eğik" okunuyordu. İlk sürümde yalnızca kartta. Örnekli modda bugün telefonun yana yatıklığı için bir işaret yok (spec 09'un düzlük işareti örneksiz moddadır), bu yüzden eğik örnekle çatışan bir işaret de yok. "Örnek gibi eğ" işareti yükseklikle aynı kuralla, ölçüm tutunca eklenir.
 
 ### 4. Konunun adı
 

@@ -40,7 +40,16 @@ struct RealExampleTests {
 
     @Test func personOnTheBeachAtSunset() throws {
         let keys = Self.keys(try Self.read("04-beach-sunset.jpg"))
-        #expect(keys.isSuperset(of: ["reading.people.1", "reading.framing.full", "reading.lightType.golden"]))
+        #expect(keys.isSuperset(of: ["reading.people.1", "reading.framing.full", "reading.lightType.golden"]), "\(keys.sorted())")
+    }
+
+    @Test func peopleFromBehind() throws {
+        let walking = Self.keys(try Self.read("08-walking-full-body.jpg"))
+        #expect(walking.isSuperset(of: ["reading.people.1", "reading.framing.full", "reading.posture.standing"]))
+        #expect(!walking.contains("reading.tilt") && !walking.contains("reading.facing.front"))
+        #expect(Self.keys(try Self.read("09-two-friends.jpg")).isSuperset(of: ["reading.people.2", "reading.framing.half"]))
+        #expect(Self.keys(try Self.read("10-golden-hour.jpg")).isSuperset(of: ["reading.people.1", "reading.framing.full"]))
+        #expect(Self.keys(try Self.read("11-sunset-silhouette.jpg")).isSuperset(of: ["reading.people.1", "reading.light.back"]))
     }
 
     @Test func aStreetWithParkedCarsIsNotACar() throws {

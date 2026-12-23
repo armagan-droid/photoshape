@@ -8,7 +8,8 @@ public struct ExampleDetails: Codable, Sendable, Hashable {
     public struct Face: Codable, Sendable, Hashable {
         /// Normalized, origin top-left.
         public var box: CGRect
-        /// Turn of the face away from the camera, radians (sign not used: the side comes from the nose).
+        /// Turn of the face away from the camera, radians: positive toward the image's right. With a
+        /// skeleton the side comes from the nose; the sign is used only for a face without one.
         public var yaw: Double?
         public init(box: CGRect, yaw: Double? = nil) { self.box = box; self.yaw = yaw }
     }
@@ -74,6 +75,57 @@ public enum DetailReader {
     /// The person the card describes in detail: the tallest.
     static func main(_ people: [Subject]) -> Subject? { people.max { $0.box.height < $1.box.height } }
 
+    /// A face this tall (share of the frame) is a portrait even when no skeleton was found; smaller lone faces may be
+    /// someone behind the cup.
+    static let portraitFace: CGFloat = 0.15
+    /// From here on the frame can only hold head and shoulders.
+    static let closeFace: CGFloat = 0.2
+
+    /// The face that belongs to this skeleton: the one around its head joints.
+    static func face(of person: Subject, in faces: [ExampleDetails.Face]) -> ExampleDetails.Face? {
+        guard let pose = person.pose else { return faces.first { person.box.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) } }
+        let head = [Joint.nose, .leftEye, .rightEye].compactMap { pose.joints[$0] }
+        if !head.isEmpty {
+            return faces.first { f in
+                let near = f.box.insetBy(dx: -f.box.width * 0.2, dy: -f.box.height * 0.2)
+                return head.contains(where: near.contains)
+            }
+        }
+        // No head joints: the face over the shoulders, inside the skeleton's width.
+        let above = person.box.insetBy(dx: 0, dy: -person.box.height * 0.3)
+        return faces.first { above.contains(CGPoint(x: $0.box.midX, y: $0.box.midY)) }
+    }
+
+    /// Faces no skeleton claims: people Vision saw only by the face (a close portrait, a friend half hidden behind
+    /// the other). Much smaller faces are in the background, like small bodies (spec 10).
+    static func facesAlone(_ faces: [ExampleDetails.Face], bodies: [Subject]) -> [ExampleDetails.Face] {
+        var left = faces, claimed: [ExampleDetails.Face] = []
+        for body in bodies {
+            if let f = face(of: body, in: left) { claimed.append(f); left.removeAll { $0 == f } }
+        }
+        let reference: CGFloat
+        if let main = main(bodies) {
+            // Without a visible face of its own (turned away) a body's face would be about 1/12 of its height.
+            reference = claimed.map(\.box.height).max() ?? main.box.height / 12
+        } else {
+            guard let largest = left.map(\.box.height).max(), largest >= portraitFace else { return [] }
+            reference = largest
+        }
+        return left.filter { $0.box.height >= reference * SubjectDetector.backgroundShare }
+    }
+
+    /// Head and shoulders around a lone face, down to the bottom of the frame at most.
+    static func portrait(_ f: ExampleDetails.Face) -> Subject {
+        let b = f.box
+        let box = CGRect(x: b.midX - b.width * 1.25, y: b.minY - b.height * 0.3, width: b.width * 2.5, height: b.height * 3)
+        return Subject(kind: .person, box: box.intersection(CGRect(x: 0, y: 0, width: 1, height: 1)))
+    }
+
+    /// The example shows a person, by skeleton or by a portrait-size face: skin stays out of its colors.
+    public static func showsPerson(subject: Subject?, details: ExampleDetails?) -> Bool {
+        subject?.kind == .person || !facesAlone(details?.faces ?? [], bodies: []).isEmpty
+    }
+
     /// Standing or sitting, from the thigh: upright and as long as the shin when standing; level or foreshortened
     /// when sitting. Nil without hip and knee.
     public static func posture(_ p: BodyPose, aspect: Double) -> Posture? {
@@ -98,7 +150,8 @@ public enum DetailReader {
     /// Where the person looks: at the camera when the face is barely turned, else the side the nose points to.
     public static func gaze(face: ExampleDetails.Face, pose: BodyPose?) -> Gaze? {
         if let yaw = face.yaw, abs(yaw) < 15 * .pi / 180 { return .camera }
-        guard let nose = pose?.joints[.nose], face.box.width > 0 else { return nil }
+        guard let pose else { return face.yaw.map { $0 < 0 ? .left : .right } }
+        guard let nose = pose.joints[.nose], face.box.width > 0 else { return nil }
         let off = (nose.x - face.box.midX) / face.box.width
         if abs(off) < 0.12 { return face.yaw == nil ? .camera : nil }
         return off < 0 ? .left : .right
@@ -224,7 +277,8 @@ public enum DetailReader {
     /// a backdrop) is not one. First real photos: three dogs in a studio read as tilted.
     public static func tilted(_ d: ExampleDetails?) -> Bool {
         guard let a = d?.horizonAngle, isOutdoor(d) else { return false }
-        return (5...35).contains(abs(a))
+        // Under 8° nobody sees intent: a straight road photo reads 5°.
+        return (8...35).contains(abs(a))
     }
 
     // MARK: - Name

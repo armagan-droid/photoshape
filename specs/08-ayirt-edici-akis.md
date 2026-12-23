@@ -26,7 +26,7 @@ Kullanıcı ekran görüntüsü aldığında köşedeki küçük resimden, Foto�
 ### Hikâye 2 — Hazır örneklerle dene (P2)
 
 **Kabul senaryoları**
-1. **Verilen:** ilk açılış, hiç örnek yok. **O zaman:** açılış ekranı galeriden seçmenin yanında uygulamayla gelen 7 gerçek fotoğrafı yana kayan bir sırada gösterir ("Bunlarla dene"): latte, pencere önü kahvaltı, tepeden masa, gün batımında sahilde yürüyen kişi, ağaçlı sokak, pencere önünde kedi, üç köpek. Birine dokunmak onu örnek olarak ekler ve kartı açar. (2026-12-21'e kadar 3 çizim vardı.)
+1. **Verilen:** ilk açılış, hiç örnek yok. **O zaman:** açılış ekranı galeriden seçmenin yanında uygulamayla gelen 12 gerçek fotoğrafı yana kayan bir sırada gösterir ("Bunlarla dene"): latte, pencere önü kahvaltı, tepeden masa, gün batımında sahilde yürüyen kişi, ağaçlı sokak, pencere önünde kedi, üç köpek; 2026-12-23'te eklenen kişili sahneler: yolda yürüyen kişi (boydan), yan yana iki kişi, altın saat, gün batımı silueti, pencere önünde şapkalı siluet. Birine dokunmak onu örnek olarak ekler ve kartı açar. (2026-12-21'e kadar 3 çizim vardı.)
 2. Hazır örnekler kotaya sayılmaz (spec 07 Hikâye 2).
 3. Açılış ekranı paylaş menüsünden örnek gönderilebileceğini tek cümleyle söyler.
 4. **Verilen:** kamera açık, örnekli ya da örneksiz (2026-12-22). **Olduğunda:** önizlemenin sağ üst köşesindeki ev simgesine dokunulur. **O zaman:** açılış ekranı yeniden gelir. Seçili örnek silinmez: alttaki düğme "Kameraya dön" olur ve aynı örnekle kameraya döner (örnek yoksa "Örneksiz çek"). Ev simgesi yalnızca gezinme öğesidir (Constitution II, açık grup).
@@ -66,7 +66,7 @@ Deklanşörün çevresindeki halka, kare örneğe yaklaştıkça dolar.
   - **Lisans:** Yalnızca CC0 (kamu malı) fotoğraflar, StockSnap'ten (fotoğrafçılar doğrudan CC0 ile yükler; atıf gerekmez, kayıtta yine de yazılır). Rawpixel'in "public domain" etiketleri başka sitelerden alınmış fotoğraflara da konduğu için kullanılmaz. Lisans kontrolü (`LicenseCheck.exampleProblems`, spec 03 FR-009) her görselin kaydı olmasını ister; bu klasörde yer tutucu hiçbir derlemede kabul edilmez.
   - **Kişiler:** CC0 yalnızca telif hakkını kapsar, kişilik hakkını kapsamaz. Bu yüzden yüzü tanınan kişi içeren fotoğraf alınmaz (yalnızca arkadan, uzaktan). Okunabilir marka da alınmaz.
   - **Kamera bilgisi:** Bu fotoğraflarda EXIF yoktur; kartta lens ve uzaklık yazmaz. Ekran görüntüsü kırpması (spec 05 FR-003) bu fotoğraflara uygulanmaz.
-  - Boyut: uzun kenar 960 px (kaynağın verdiği), JPEG %80; toplam ≈ 1,5 MB.
+  - Boyut: uzun kenar 960 px (kaynağın verdiği), JPEG %80; toplam ≈ 2,3 MB.
 
 ## Başarı kriterleri
 
@@ -80,4 +80,4 @@ Deklanşörün çevresindeki halka, kare örneğe yaklaştıkça dolar.
 - [ ] iPhone 17: ekran görüntüsünden ve Fotoğraflar'dan paylaşım; Instagram bağlantısı paylaşınca açıklama cümlesi
 - [ ] Benzerlik halkası gerçek sahnede titriyor mu, "hazır" ile tutarlı mı
 - [ ] Yan yana görünüm dikey ve yatay örnekte doğru oranda mı
-- [ ] "Bunlarla dene" sırası yana kayıyor mu; 7 fotoğrafın her biri kartı açıyor mu
+- [ ] "Bunlarla dene" sırası yana kayıyor mu; 12 fotoğrafın her biri kartı açıyor mu
