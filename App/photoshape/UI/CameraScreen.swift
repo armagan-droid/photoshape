@@ -389,8 +389,10 @@ private struct GhostLayer: View {
     let model: CameraModel
     var body: some View {
         if let ref = model.references.current, ref.subject != nil || model.references.ghost(ref.id) != nil {
-            GhostOverlay(ghost: model.references.ghost(ref.id), subject: ref.subject, aspect: ref.aspect ?? 0.8,
+            GhostOverlay(ghost: model.references.ghost(ref.id), isSilhouette: ref.hasSilhouette == true, aspect: ref.aspect ?? 0.8,
                          isReady: model.isReady, debugLive: model.debugLiveSubject)
+                // Examples saved before the silhouette get theirs when first used.
+                .task(id: ref.id) { model.references.makeSilhouetteIfMissing(ref.id) }
         }
     }
 }

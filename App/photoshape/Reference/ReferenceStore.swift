@@ -2,6 +2,7 @@ import CompositionKit
 import CoreImage
 import Foundation
 import LookKit
+import SwiftUI
 import UIKit
 
 /// Example photos the user picked ("Örneklerim", spec 05 FR-007). Only a small icon and the statistics are
@@ -31,6 +32,9 @@ final class ReferenceStore {
         /// Faces, horizon, classification and sharpness (spec 11). Nil when saved before 2026-12-20: read once
         /// from the small picture when the card opens (FR-005).
         var details: ExampleDetails?
+        /// The outline over the live view is the shape of the people in the example (spec 04 "Taslak"); false when
+        /// no person's shape was found. Nil when not tried yet or saved before 2026-12-24.
+        var hasSilhouette: Bool?
         /// File name of the app's own example this came from (spec 08 Hikâye 2); nil for the user's photos.
         var sampleName: String?
 
@@ -199,7 +203,7 @@ final class ReferenceStore {
                             angle: ShotAngleEstimator.estimate(in: upright),
                             settings: settings,
                             aspect: Double(upright.width) / Double(max(upright.height, 1)),
-                            thumbnail: thumb, ghost: Self.outline(of: upright))
+                            thumbnail: thumb, ghost: Self.outline(of: upright), image: upright)
         }.value
         guard let result else { failedToRead = true; return }
         var reference = Reference(id: UUID(), created: Date(), profile: result.profile, subject: result.subject,
@@ -213,12 +217,44 @@ final class ReferenceStore {
         references.insert(reference, at: 0)
         saveIndex()
         if !sample { entitlements.didUse(.addExample) }
+        makeSilhouetteIfMissing(reference.id, from: result.image)
         select(reference.id)
         Diagnostics.log("reference added: meanL \(profile.stats.meanL), chroma \(profile.stats.meanChroma), neutralB \(profile.stats.neutralB ?? .nan), subject \(result.subject?.kind.rawValue ?? "none"), angle \(String(describing: result.angle)), light \(String(describing: result.light))")
         Diagnostics.log("settings: \(String(describing: result.settings))")
         Diagnostics.log("details: \(result.details)")
         Diagnostics.log("reading: \(reference.reading.lines.flatMap(\.phraseKeys)) steps \(reference.reading.steps)")
         summarize(reference.id)
+    }
+
+    // MARK: - Silhouette (spec 04 "Taslak", Constitution 2.6.0)
+
+    private var makingSilhouettes: Set<UUID> = []
+
+    /// Replaces the example's edge lines with the shape of its people, once; the card does not wait for it.
+    /// - Parameter image: the example itself; examples saved earlier have only the small picture.
+    func makeSilhouetteIfMissing(_ id: UUID, from image: CGImage? = nil) {
+        guard let reference = references.first(where: { $0.id == id }), reference.hasSilhouette == nil,
+              !makingSilhouettes.contains(id), let image = image ?? thumbnail(id)?.cgImage else { return }
+        makingSilhouettes.insert(id)
+        let known = DetailReader.showsPerson(subject: reference.subject, details: reference.details)
+        let line = UIColor(Color.accent).cgColor
+        Task {
+            let drawing = await Task.detached(priority: .userInitiated) { () -> Data? in
+                guard let mask = await PersonSilhouette.mask(in: image, personKnown: known),
+                      let cg = PersonSilhouette.drawing(mask, line: line) else { return nil }
+                return UIImage(cgImage: cg).pngData()
+            }.value
+            makingSilhouettes.remove(id)
+            guard let index = references.firstIndex(where: { $0.id == id }) else { return }
+            var made = false
+            if let drawing, (try? drawing.write(to: ghostURL(id), options: .atomic)) != nil {
+                ghosts[id] = UIImage(data: drawing)
+                made = true
+            }
+            references[index].hasSilhouette = made
+            saveIndex()
+            Diagnostics.log("silhouette: \(made), person known: \(known)")
+        }
     }
 
     // MARK: - Older examples (spec 11 FR-005)
@@ -289,6 +325,8 @@ final class ReferenceStore {
         let aspect: Double
         let thumbnail: Data
         let ghost: Data?
+        /// Kept only until the silhouette is made.
+        let image: CGImage
     }
 
     /// White edge lines on transparent, ≤ 720 px: enough to line up with, not a copy of the photo.

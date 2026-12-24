@@ -53,11 +53,15 @@ Spec 01 bu dilim için yeni bir şey gerektirmez; bugünkü uygulamada hepsi var
 - **FR-L3:** Tavsiyeler: ters ışık → "ışığı yanına al"; loş → "daha aydınlık yere geç"; örnekte belirgin yan ışık varken canlıda yoksa → "ışık soldan/sağdan gelsin" (fotoğrafçının gözünden). Örnek de ters ışıklıysa ters ışık uyarısı verilmez.
 - **FR-L4:** Tek kanal: ekranda yine tek cümle (Constitution II). Sıra: konuyu kareye al → ters ışık / loş → mesafe → konum → poz → ışık yönü. Hikâye 5.1'deki "bir kompozisyon + bir ışık" iki kanallı tanımın yerini bu sıra alır.
 
-## Taslak (2026-11-21, Constitution 1.2.0)
+## Taslak (2026-11-21, Constitution 1.2.0; 2026-12-24, Constitution 2.6.0)
 
-1. Örnek seçiliyken canlı görüntünün üstünde örneğin yarı saydam kenar çizgileri durur. Örnekte kişi varsa iskeleti de çizilir.
+1. Örnek seçiliyken canlı görüntünün üstünde örneğin taslağı durur. Örnekte kişi varsa taslak kişinin **siluetidir**: içi hafif beyaz, çevresi vurgu renginde çizgi. Kişi yoksa ya da siluet çıkarılamazsa örneğin yarı saydam kenar çizgileridir. İskelet (çöp adam) kullanıcıya gösterilmez; poz karşılaştırması (FR-K2) onu hesapta kullanmayı sürdürür.
 2. Taslak örneğin oranını korur ve 4:5 çerçevenin içine yerleşir.
 3. Çerçeve uyduğunda (hazır) taslak solar.
+4. Siluet örnek başına bir kez, telefonda çıkarılır (`PersonSilhouette`: Vision'ın ön plan ve kişi maskelerinin ortak alanı) ve kartı bekletmez. Ön plandaki bütün kişiler çizilir; masadaki fincan ve arka plandaki küçük kişiler çizilmez, kişinin tuttuğu çanta çizilebilir.
+5. Yüz ya da iskelet bulunmadıysa siluet yalnızca tek, büyük ve boylu bir şekilse gösterilir (arkadan şapkalı kişi evet; masaya uzanan kollar ve kedi hayır).
+6. Eski örneklerin silueti, saklanan küçük resimden ilk kullanımda çıkarılır.
+7. Sınır: siluet derinliği anlatmaz (kameraya uzanan kol belli olmaz).
 
 ## Yerleşim (2026-11-25)
 

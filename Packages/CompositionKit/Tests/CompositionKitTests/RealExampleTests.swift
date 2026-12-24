@@ -7,7 +7,8 @@ import Testing
 
 /// The app's first-screen examples are real photos (spec 08 Hikâye 2). They are read the way the app reads an
 /// example (ReferenceStore.add, without camera data) and checked only for what is plain to see in them.
-@Suite("Real example photos (spec 11 on the app's own examples)")
+/// One photo at a time: Vision needs a free concurrency thread while `SubjectDetector` makes others wait.
+@Suite("Real example photos (spec 11 on the app's own examples)", .serialized)
 struct RealExampleTests {
     static func read(_ name: String) throws -> ExampleReading {
         let catalog = try ExampleCatalog.bundled()

@@ -3,15 +3,17 @@ import CompositionKit
 import FrameKit
 import SwiftUI
 
-/// The example's outline and, for people, its skeleton, fitted into the 4:5 frame (spec 04 "Taslak").
+/// The example's outline, fitted into the 4:5 frame (spec 04 "Taslak"): the shape of its people, or its edge
+/// lines when there is nobody in it.
 struct GhostOverlay: View {
     let ghost: UIImage?
-    let subject: Subject?
+    let isSilhouette: Bool
     let aspect: Double
     let isReady: Bool
     /// Developer builds only: the live subject, drawn in blue to check detection on the device.
     var debugLive: Subject? = nil
 
+    /// For the developer's live subject only; users see the silhouette.
     static let bones: [(Joint, Joint)] = [
         (.neck, .nose), (.leftShoulder, .rightShoulder), (.neck, .root),
         (.leftShoulder, .leftElbow), (.leftElbow, .leftWrist), (.rightShoulder, .rightElbow), (.rightElbow, .rightWrist),
@@ -31,17 +33,7 @@ struct GhostOverlay: View {
                     Image(uiImage: ghost).resizable()
                         .frame(width: region.width, height: region.height)
                         .offset(x: region.minX, y: region.minY)
-                        .opacity(isReady ? 0.15 : 0.55)
-                }
-                if let pose = subject?.pose {
-                    Path { path in
-                        for (a, b) in Self.bones {
-                            guard let p = pose.joints[a], let q = pose.joints[b] else { continue }
-                            path.move(to: CGPoint(x: region.minX + p.x * region.width, y: region.minY + p.y * region.height))
-                            path.addLine(to: CGPoint(x: region.minX + q.x * region.width, y: region.minY + q.y * region.height))
-                        }
-                    }
-                    .stroke(Color.accent.opacity(isReady ? 0.25 : 0.8), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .opacity(isSilhouette ? (isReady ? 0.3 : 1) : (isReady ? 0.15 : 0.55))
                 }
                 if let live = debugLive {
                     let b = live.box
