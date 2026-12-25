@@ -216,8 +216,28 @@ Amaç: yükseklik işaretini profesyonel kurala göre değil **örneğin gerçek
 | 05 sokak | 0,70 | 0,66 | 0,70 |
 | 08 yürüyen | 0,44 | 0,39 | 0,48 |
 | 09 iki kişi | 0,39 | 0,39 | 0,40 |
-| 11 oturan, ters ışık | 0,88 | 0,85 | **0,60 (yanlış)** |
+| 11 oturan, ters ışık | görünmüyor* | 0,85 | 0,60 |
+
+\* Düzeltme (2026-12-25): önce 0,88 yazılmıştı; orası büyük olasılıkla kadının oturduğu duvarın kenarı. Gerçek ufuk görünmediği için bu fotoğraf hiçbir yöntem için kanıt sayılmaz.
 
 - **GeoCalib:** Dış mekânda iyi. Tepeden çekilen masayı 36° okuyor, şapkalı pencere fotoğrafında yanılıyor ve kendi belirsizlik değeri bu hataları ayırmıyor. 8° sanal eğmeyi kişili dış mekân fotoğraflarında 6–17° okudu. 29 milyon parametre (Float16 ile yaklaşık 58 MB daha); iPhone'a çevrilmesi denenmedi.
 - **Derinlik modelinden zemin:** Zemine düzlem oturtulur, uzaklığın sonsuza gittiği satır ufuktur. Ek boyut yok (spec 04 "Taslak" 8'deki model). Zemin görünmüyorsa (yakın portre, masa) kullanılamaz.
-- **Karar için eksik:** Beş fotoğraf yetmez. Ufku gözle işaretlenmiş 20–30 kişili dış mekân fotoğrafında ölçülmeli; işaret ancak "indir / kaldır / iyi" kararı en az %75 doğruysa bağlanır.
+- **Karar için eksik (aşağıdaki ikinci ölçümle tamamlandı):** Beş fotoğraf yetmez. Ufku gözle işaretlenmiş 20–30 kişili dış mekân fotoğrafında ölçülmeli; işaret ancak "indir / kaldır / iyi" kararı en az %75 doğruysa bağlanır.
+
+### İkinci ölçüm: 23 yeni fotoğraf (2026-12-25)
+
+CC0 / kamu malı filtresiyle bulunan 23 kişili dış mekân fotoğrafı (depoya girmedi). Ufuk, yöntemler çalıştırılmadan önce gözle işaretlendi; kabul kuralları da önceden sabitlendi: sonuç ayna ve %10 kırpmada en çok 0,05 oynar; derinlikte alt yarının en az %50'si zemin düzlemine oturur; kaçış noktasında tepe, ikinci adayın en az 1,45 katıdır.
+
+"Doğru karar": canlı telefon, doğru yüksekliğin yarım kişi boyu altından yarım kişi boyu üstüne kadar gezdirilir; "indir / kaldır / iyi" (eşik 0,08 kişi boyu) kararının gerçek ufukla aynı çıktığı pay.
+
+| Yöntem | Kabul edilen | Doğru karar | Ters ok | Ortanca hata (kişi boyu) |
+|---|---|---|---|---|
+| Kaçış noktası | 6 / 23 | %86 | %0 | 0,03 |
+| **Derinlik modelinden zemin** | **17 / 23** | **%82** (%95 aralık: 75–88) | %2 | 0,07 |
+| Önce kaçış noktası, yoksa derinlik | 19 / 23 | %83 | %2 | 0,06 |
+| Karşılaştırma: hep aynı yükseklik (ortanca) | 23 / 23 | %72 | %8 | 0,15 |
+
+- **En az %75 koşulu tuttu**, ama aralığın alt ucu sınırda. En büyük hata yere yakın çekilen koşucu (0,84 yerine 0,64).
+- **Kaçış noktası az şey katıyor:** yalnızca 2 fotoğraf ekliyor ve derinlik ikisinde de en az onun kadar yakın. Tek yöntem (derinlik) yeterli ve daha basit.
+- **Susması gereken 24 fotoğraf** (masa, yakın portre, zemini görünmeyen): derinlik 22'sinde sustu; yanlış kabul: tepeden çekilen sokak ve şehir önünde yakın silüet. Kaçış noktası 23'ünde sustu; kabul ettiği köprü fotoğrafının doğru cevabı bilinmiyor.
+- **Sınırlar:** Ufku gözle seçilebilen fotoğraflar seçildi; işaretlemeyi tek göz yaptı; canlı telefon benzetimdir. Uygulamaya bağlanmadı; bağlanması ayrı onay ister.
