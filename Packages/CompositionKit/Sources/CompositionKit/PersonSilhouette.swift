@@ -65,6 +65,16 @@ public enum PersonSilhouette {
         return cleaned(result)
     }
 
+    /// The mask and the relief that gives it volume; the relief is nil when the depth could not be read.
+    public static func shape(in image: CGImage, personKnown: Bool) async -> (mask: Mask, relief: [Float]?)? {
+        await withCheckedContinuation { done in
+            queue.async {
+                let mask = find(in: image, personKnown: personKnown)
+                done.resume(returning: mask.map { ($0, PersonRelief.read(image, mask: $0)) })
+            }
+        }
+    }
+
     /// Without a skeleton or a face the mask may be arms over a table or a cat: only one large, tall shape that
     /// does not come in from the top counts.
     static func looksLikeOnePerson(_ mask: Mask) -> Bool {
@@ -140,9 +150,10 @@ public enum PersonSilhouette {
         return (0..<(w * h)).map { rgba[$0 * 4] }
     }
 
-    /// The shape as the user sees it: a light fill with a colored line around it, on transparent. A thin dark
-    /// edge keeps the line readable on a bright scene. No line where the person leaves the picture.
-    public static func drawing(_ mask: Mask, line: CGColor) -> CGImage? {
+    /// The shape as the user sees it: the person as a softly lit gray figure (a plain light fill without a
+    /// relief) with a colored line around it, on transparent. A thin dark edge keeps the line readable on a
+    /// bright scene. No line where the person leaves the picture.
+    public static func drawing(_ mask: Mask, relief: [Float]? = nil, line: CGColor) -> CGImage? {
         let bytes = Data(mask.pixels.flatMap { on -> [UInt8] in let v: UInt8 = on ? 255 : 0; return [v, v, v, 255] })
         let extent = CGRect(x: 0, y: 0, width: mask.width, height: mask.height)
         let hard = CIImage(bitmapData: bytes, bytesPerRow: mask.width * 4, size: extent.size, format: .RGBA8, colorSpace: nil)
@@ -159,7 +170,19 @@ public enum PersonSilhouette {
             ]).composited(over: under)
         }
         // A close portrait covers most of the view: a lighter fill, so the live face stays visible.
-        let filled = paint(CIColor(red: 1, green: 1, blue: 1, alpha: mask.coverage > 0.4 ? 0.14 : 0.28), through: shape, over: CIImage(color: .clear))
+        let close = mask.coverage > 0.4
+        let filled: CIImage
+        if let relief, relief.count == mask.pixels.count {
+            let alpha: CGFloat = close ? 0.35 : 0.55
+            let gray = Data(relief.flatMap { v -> [UInt8] in let b = UInt8(max(0, min(1, v)) * 255); return [b, b, b, 255] })
+            let lit = CIImage(bitmapData: gray, bytesPerRow: mask.width * 4, size: extent.size, format: .RGBA8, colorSpace: nil)
+                .applyingFilter("CIColorMatrix", parameters: ["inputAVector": CIVector(x: 0, y: 0, z: 0, w: alpha)])
+            filled = lit.applyingFilter("CIBlendWithMask", parameters: [
+                kCIInputBackgroundImageKey: CIImage(color: .clear), kCIInputMaskImageKey: shape,
+            ])
+        } else {
+            filled = paint(CIColor(red: 1, green: 1, blue: 1, alpha: close ? 0.14 : 0.28), through: shape, over: CIImage(color: .clear))
+        }
         let edged = paint(CIColor(red: 0, green: 0, blue: 0, alpha: 0.35), through: ring(4), over: filled)
         let drawn = paint(CIColor(cgColor: line), through: ring(2), over: edged).cropped(to: extent)
         return context.createCGImage(drawn, from: extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)

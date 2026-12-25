@@ -1,0 +1,5 @@
+Depth Anything V2 Small (Core ML, Float16)
+Source: https://huggingface.co/apple/coreml-depth-anything-v2-small (converted by Apple)
+Original: https://github.com/DepthAnything/Depth-Anything-V2 (Lihe Yang et al., 2024)
+License: Apache License 2.0, see LICENSE.txt. Downloaded 2026-12-25; compiled with coremlcompiler, weights unchanged.
+weight.bin SHA-256: fa60d9b6a155734f59029ebb882fd54e549bfaee3539c1a9cbd2cbbab64a0fed

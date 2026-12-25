@@ -61,7 +61,13 @@ Spec 01 bu dilim için yeni bir şey gerektirmez; bugünkü uygulamada hepsi var
 4. Siluet örnek başına bir kez, telefonda çıkarılır (`PersonSilhouette`: Vision'ın ön plan ve kişi maskelerinin ortak alanı) ve kartı bekletmez. Ön plandaki bütün kişiler çizilir; masadaki fincan ve arka plandaki küçük kişiler çizilmez, kişinin tuttuğu çanta çizilebilir.
 5. Yüz ya da iskelet bulunmadıysa siluet yalnızca tek, büyük ve boylu bir şekilse gösterilir (arkadan şapkalı kişi evet; masaya uzanan kollar ve kedi hayır).
 6. Eski örneklerin silueti, saklanan küçük resimden ilk kullanımda çıkarılır.
-7. Sınır: siluet derinliği anlatmaz (kameraya uzanan kol belli olmaz).
+7. **Hacim (2026-12-25):** Siluetin içi düz değil, sol üstten ışık alan gri bir figür gibi gölgelidir (`PersonRelief`): hangi kolun önde olduğu ve vücudun dönüşü okunur. Derinlik okunamazsa düz açık dolgu kullanılır. Kişi karenin %40'ından fazlasını kaplıyorsa dolgu hafifler, canlı yüz görünür kalır.
+8. **Derinlik modeli (Constitution V koşulları):** Depth Anything V2 Small, Apple'ın Core ML çevirisi (Float16).
+   - (a) Boşluk: Apple'ın çerçeveleri hazır bir fotoğraftan derinlik vermiyor (derinlik yalnızca kameranın kaydettiği dosyada olur). Vision'ın 3B pozu denendi: aynı fotoğrafın kırpılmış ve aynalanmış hâllerinde arkadan çekilen kişide açı 100°'den fazla oynadı, yakın portrede sonuç vermedi.
+   - (b) Lisans: Apache 2.0, ticari kullanıma uygun; metin ve kaynak kaydı modelin yanında (`Resources/Depth`).
+   - (c) Ağ erişimi yok, telefonda çalışır; örnek başına bir kez, canlı döngüde değil.
+   - (d) Boyut: uygulamaya yaklaşık 48 MB ekler. Geliştiricinin onayı: 2026-12-25.
+9. Derinlik görecelidir (metre değildir), yalnızca çizimi gölgeler; hiçbir yönlendirme kararı vermez.
 
 ## Yerleşim (2026-11-25)
 

@@ -52,6 +52,18 @@ struct PersonSilhouetteTests {
         #expect(!ok([CGRect(x: 10, y: 60, width: 60, height: 40)]), "a low, wide shape")
     }
 
+    /// A ball lit from the upper left; nearer is larger in the depth.
+    @Test func reliefIsLitFromTheUpperLeft() throws {
+        let n = 100
+        func d(_ i: Int) -> Float { let x = Float(i % n - 50) / 45, y = Float(i / n - 50) / 45; return max(0, 1 - x * x - y * y).squareRoot() }
+        let depth = (0..<(n * n)).map(d)
+        let ball = PersonSilhouette.Mask(width: n, height: n, pixels: depth.map { $0 > 0 })
+        let lit = try #require(PersonRelief.lit(depth: depth, mask: ball))
+        #expect(lit[30 * n + 30] > lit[70 * n + 70] + 0.3)
+        #expect(lit[0] == 0, "nothing outside the person")
+        #expect(PersonRelief.lit(depth: [Float](repeating: 0.5, count: n * n), mask: ball) == nil, "flat: the plain fill is used")
+    }
+
     static func read(_ name: String, longSide: Int? = nil) async throws -> PersonSilhouette.Mask? {
         let url = try #require(try ExampleCatalog.bundled().url(for: name))
         let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
@@ -60,10 +72,12 @@ struct PersonSilhouetteTests {
         let detection = SubjectDetector.detectAll(in: image)
         let found = DetailDetector.detect(in: image, subject: detection.main)
         let known = DetailReader.showsPerson(subject: found.animal ?? detection.main, details: found.details)
-        let mask = await PersonSilhouette.mask(in: image, personKnown: known)
+        let shape = await PersonSilhouette.shape(in: image, personKnown: known)
+        let mask = shape?.mask
+        if shape != nil { #expect(shape?.relief != nil, "the depth model ships with the package") }
         // Look at the drawings: SILHOUETTE_OUT=<folder> swift test --filter PersonSilhouette
         if let out = ProcessInfo.processInfo.environment["SILHOUETTE_OUT"], let mask,
-           let drawing = PersonSilhouette.drawing(mask, line: CGColor(red: 1, green: 0.72, blue: 0.3, alpha: 1)),
+           let drawing = PersonSilhouette.drawing(mask, relief: shape?.relief, line: CGColor(red: 1, green: 0.706, blue: 0.42, alpha: 1)),
            let ctx = CGContext(data: nil, width: drawing.width, height: drawing.height, bitsPerComponent: 8, bytesPerRow: 0,
                                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) {
             let all = CGRect(x: 0, y: 0, width: drawing.width, height: drawing.height)

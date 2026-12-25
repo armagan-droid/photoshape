@@ -17,8 +17,10 @@
 - [x] Telefon eğimi (tepeden çekim) — CoreMotion (2026-11-24): `PhoneTilt` yerçekimi vektöründen telefonun aşağı bakma açısını okur; örnek tepedense < 60° → "Telefonu tepeden, yere paralel tut", eğikse < 15° / > 80°, göz hizasıysa > 40° → ipucu. Örneğin açısı yalnızca güvenle okunduysa kullanılır. Açı ipucu sıranın en başında (yanlış yükseklikten kadraj zaten uymaz). Simülatörde hareket sensörü yok; `-UITestPhoneDownward` ile sabit açı verilebilir
 - [ ] Test setine kişili kareler (spec 00) ve SC-K4 kullanıcı denemesi
 - [x] İskelet yerine siluet (2026-12-24): `PersonSilhouette`, kişili 6 ve kişisiz 6 hazır örnekte test edilir. Simülatörde Vision çalışmadığı için uygulamada yalnızca telefonda görülür
+- [x] Siluete hacim (2026-12-25): `PersonRelief`, Depth Anything V2 Small; eski düz siluetler ilk kullanımda yenilenir
 
 ## Elle (iPhone 17)
+- [ ] Hacimli siluet: dönüş ve öndeki kol anlaşılıyor mu; canlı kişiyi fazla kapatıyor mu; örnek ekledikten sonra ne kadar sürüyor (teşhis satırı "silhouette")
 - [ ] Siluet: kişili örnekte (ayakta, oturan, yakın portre, iki kişi) anlaşılıyor mu, kart kapandığında hazır mı; önceden eklenmiş örnekte de çıkıyor mu; kadraj uyunca soluyor mu
 - [ ] Işık: pencere önünde (ters ışık) "Işığı yanına al"; yan ışıklı örnekte "Işık soldan/sağdan gelsin"; loş odada "Daha aydınlık yere geç"
 - [x] Kişili bir örnekle (2026-11-21, kısa kabloyla): örnekte kişi ve 17 eklem bulundu; canlıda kişi 144 ölçümün 39'unda (17–19 eklem). Üretilen talimatlar sayılarla tutarlı: boy %65 → yaklaş, %108 → geri çekil, merkez 0,36 → sola çevir, ardından kol talimatları. Sol/sağın kişinin kendi tarafı olduğu henüz gözle doğrulanmadı.

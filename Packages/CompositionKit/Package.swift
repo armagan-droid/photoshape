@@ -15,7 +15,9 @@ let package = Package(
         .package(path: "../TestSetKit"),
     ],
     targets: [
-        .target(name: "CompositionKit", dependencies: ["FrameKit", "LookKit"]),
+        .target(name: "CompositionKit", dependencies: ["FrameKit", "LookKit"],
+                // The depth model (Constitution V, spec 04 "Taslak" 8): compiled, ~48 MB, with its license.
+                resources: [.copy("Resources/Depth")]),
         .testTarget(name: "CompositionKitTests", dependencies: [
             "CompositionKit",
             .product(name: "TestSetKit", package: "TestSetKit", condition: .when(platforms: [.macOS])),

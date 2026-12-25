@@ -35,6 +35,8 @@ final class ReferenceStore {
         /// The outline over the live view is the shape of the people in the example (spec 04 "Taslak"); false when
         /// no person's shape was found. Nil when not tried yet or saved before 2026-12-24.
         var hasSilhouette: Bool?
+        /// The way the silhouette was drawn (`silhouetteStyle`); an older one is drawn again. Nil: the flat one.
+        var silhouetteStyle: Int?
         /// File name of the app's own example this came from (spec 08 Hikâye 2); nil for the user's photos.
         var sampleName: String?
 
@@ -229,31 +231,36 @@ final class ReferenceStore {
     // MARK: - Silhouette (spec 04 "Taslak", Constitution 2.6.0)
 
     private var makingSilhouettes: Set<UUID> = []
+    /// 2: the figure has volume (2026-12-25).
+    private static let silhouetteStyle = 2
 
     /// Replaces the example's edge lines with the shape of its people, once; the card does not wait for it.
     /// - Parameter image: the example itself; examples saved earlier have only the small picture.
     func makeSilhouetteIfMissing(_ id: UUID, from image: CGImage? = nil) {
-        guard let reference = references.first(where: { $0.id == id }), reference.hasSilhouette == nil,
+        guard let reference = references.first(where: { $0.id == id }), reference.hasSilhouette == nil || (reference.hasSilhouette == true && (reference.silhouetteStyle ?? 1) < Self.silhouetteStyle),
               !makingSilhouettes.contains(id), let image = image ?? thumbnail(id)?.cgImage else { return }
         makingSilhouettes.insert(id)
         let known = DetailReader.showsPerson(subject: reference.subject, details: reference.details)
         let line = UIColor(Color.accent).cgColor
         Task {
-            let drawing = await Task.detached(priority: .userInitiated) { () -> Data? in
-                guard let mask = await PersonSilhouette.mask(in: image, personKnown: known),
-                      let cg = PersonSilhouette.drawing(mask, line: line) else { return nil }
-                return UIImage(cgImage: cg).pngData()
+            let started = Date()
+            let (drawing, hasVolume) = await Task.detached(priority: .userInitiated) { () -> (Data?, Bool) in
+                guard let shape = await PersonSilhouette.shape(in: image, personKnown: known),
+                      let cg = PersonSilhouette.drawing(shape.mask, relief: shape.relief, line: line) else { return (nil, false) }
+                return (UIImage(cgImage: cg).pngData(), shape.relief != nil)
             }.value
             makingSilhouettes.remove(id)
             guard let index = references.firstIndex(where: { $0.id == id }) else { return }
-            var made = false
+            // A failed second try keeps the silhouette that is already there.
+            var made = references[index].hasSilhouette == true
             if let drawing, (try? drawing.write(to: ghostURL(id), options: .atomic)) != nil {
                 ghosts[id] = UIImage(data: drawing)
                 made = true
             }
             references[index].hasSilhouette = made
+            references[index].silhouetteStyle = Self.silhouetteStyle
             saveIndex()
-            Diagnostics.log("silhouette: \(made), person known: \(known)")
+            Diagnostics.log("silhouette: \(made), volume: \(hasVolume), person known: \(known), \(Date().timeIntervalSince(started)) s")
         }
     }
 
