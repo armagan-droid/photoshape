@@ -78,7 +78,8 @@ Profesyonel portre kuralı: telefon dik tutulur ve **yüksekliği kadraja göre*
 
 1. Hedefe uzaklık kişinin boyunun %8'inden azsa işaret çıkmaz; bir kez çıktıysa %5'e inene kadar kalır (titreme yok).
 2. Telefon dikten 15°'den fazla aşağı ya da yukarı eğikse önce bu yükseklik işareti çıkar ("indir ve düz tut"); yükseklik doğruysa eğim zaten hedefe yakındır.
-3. Örnek varsa örneğin açısı geçerlidir (spec 04 `PhoneTilt`); bu işaret yalnızca örneksiz modda ya da örnek `eye_level` ise çıkar. Örnek bilerek alttan ya da üstten çekilmişse ona uyulur.
+3. **Örneğin yüksekliği okunduysa (2026-12-25) hedef odur**, yukarıdaki tablo değil: aşağıdan çekilmiş örnekte telefon aşağı ister. Tepeden çekilmiş örnekte çıkmaz. Ayrıntı: "Örneğin kamera yüksekliği".
+   Okunmadıysa eski kural sürer: örneğin açısı geçerlidir (spec 04 `PhoneTilt`); bu işaret yalnızca örneksiz modda ya da örnek `eye_level` ise çıkar. Örnek bilerek alttan ya da üstten çekilmişse ona uyulur.
 4. Ufuk çizgisi kişinin üstünde ya da altında kalıyorsa (çok eğik tutuş) işaret yön olarak yine doğrudur; ray üstünde nokta rayın ucunda durur.
 
 ## Vücut yönü
@@ -240,4 +241,13 @@ CC0 / kamu malı filtresiyle bulunan 23 kişili dış mekân fotoğrafı (depoya
 - **En az %75 koşulu tuttu**, ama aralığın alt ucu sınırda. En büyük hata yere yakın çekilen koşucu (0,84 yerine 0,64).
 - **Kaçış noktası az şey katıyor:** yalnızca 2 fotoğraf ekliyor ve derinlik ikisinde de en az onun kadar yakın. Tek yöntem (derinlik) yeterli ve daha basit.
 - **Susması gereken 24 fotoğraf** (masa, yakın portre, zemini görünmeyen): derinlik 22'sinde sustu; yanlış kabul: tepeden çekilen sokak ve şehir önünde yakın silüet. Kaçış noktası 23'ünde sustu; kabul ettiği köprü fotoğrafının doğru cevabı bilinmiyor.
-- **Sınırlar:** Ufku gözle seçilebilen fotoğraflar seçildi; işaretlemeyi tek göz yaptı; canlı telefon benzetimdir. Uygulamaya bağlanmadı; bağlanması ayrı onay ister.
+- **Sınırlar:** Ufku gözle seçilebilen fotoğraflar seçildi; işaretlemeyi tek göz yaptı; canlı telefon benzetimdir. 
+
+### Uygulama (onaylandı ve bağlandı, 2026-12-25)
+
+- **Okuma:** `ExampleHorizon`, örnek eklenince bir kez ve telefonda çalışır; kabul kuralları ölçümdekiyle aynı. Yalnızca iskeleti görünen kişili örnekte okunur. Eski örnekler ilk kullanımda küçük resimden okunur. Sonuç `Reference.horizon` olarak saklanır.
+- **Hedef:** Örnekte ufkun gövdeyi (boyun–kalça) kestiği yer, canlı kişinin gövdesine taşınır. Kişinin uzaklığı, lens ve telefonun eğimi sonucu değiştirmez.
+- **Susar:** ufuk okunamadıysa ve örnek `eye_level` değilse; iki kişiden birinde boyun ya da kalça görünmüyorsa; gövde yaklaşık 35°'den fazla eğikse; yükseklik kişinin boyunun 1,4 katından fazlaysa (elle tutulamaz); örnek tepeden çekilmişse.
+- **Kart:** bacak oranından okunan yükseklik ölçümle çelişiyorsa kartta yazılmaz.
+- **Uçtan uca ölçüm (aynı 23 fotoğraf, gerçek iskeletle):** 14 fotoğrafta ok çıktı, doğru karar %85, ters ok %3. Tek büyük hata öne eğilmiş koşucuydu. Eğik gövde kuralı **bu hata görüldükten sonra** eklendi; onunla 13 fotoğraf, %89, ters ok %0. Bu ikinci sayı bağımsız bir kanıt değildir.
+- **Telefonda bekleyen denemeler:** örnekle aynı yüksekliğe gelince işaret sönüyor mu; aşağıdan çekilmiş örnekte "indir" diyor mu; yakın portrede susuyor mu; okuma süresi (Tanılama'da "example horizon").

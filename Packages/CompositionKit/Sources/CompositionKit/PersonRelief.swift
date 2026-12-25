@@ -6,10 +6,10 @@ import Vision
 
 /// Gives the silhouette volume: which arm is in front, which way the body turns (spec 04 "Taslak" 8).
 /// The depth comes from Depth Anything V2 Small, on the device, once per example. It is relative (nearer is
-/// larger), not in meters: it shades the figure and decides nothing.
+/// larger), not in meters. `ExampleHorizon` reads the ground from the same model.
 enum PersonRelief {
     /// The model is loaded for one example and let go: it is large and rarely needed.
-    private static func model() -> VNCoreMLModel? {
+    static func model() -> VNCoreMLModel? {
         guard let url = Bundle.module.url(forResource: "DepthAnythingV2SmallF16", withExtension: "mlmodelc", subdirectory: "Depth") else { return nil }
         let configuration = MLModelConfiguration()
         #if targetEnvironment(simulator)
@@ -23,20 +23,29 @@ enum PersonRelief {
 
     /// Brightness 0…1 of the lit figure for every pixel of the mask, top row first.
     static func read(_ image: CGImage, mask: PersonSilhouette.Mask) -> [Float]? {
-        guard let model = model() else { return nil }
+        guard let model = model(), let raw = depth(of: image, model: model) else { return nil }
+        let w = mask.width, h = mask.height
+        let sized = raw.transformed(by: CGAffineTransform(scaleX: CGFloat(w) / raw.extent.width, y: CGFloat(h) / raw.extent.height))
+        // The model's own fine texture is not the body: smooth it away.
+        let smooth = sized.clampedToExtent().applyingGaussianBlur(sigma: Double(max(w, h)) / 95)
+        return lit(depth: values(smooth, width: w, height: h), mask: mask)
+    }
+
+    /// The model's depth picture at the model's own size.
+    static func depth(of image: CGImage, model: VNCoreMLModel) -> CIImage? {
         let request = VNCoreMLRequest(model: model)
         request.imageCropAndScaleOption = .scaleFill
         guard (try? VNImageRequestHandler(cgImage: image, options: [:]).perform([request])) != nil,
               let buffer = (request.results?.first as? VNPixelBufferObservation)?.pixelBuffer else { return nil }
-        let w = mask.width, h = mask.height
-        let raw = CIImage(cvPixelBuffer: buffer, options: [.colorSpace: NSNull()])
-        let sized = raw.transformed(by: CGAffineTransform(scaleX: CGFloat(w) / raw.extent.width, y: CGFloat(h) / raw.extent.height))
-        // The model's own fine texture is not the body: smooth it away.
-        let smooth = sized.clampedToExtent().applyingGaussianBlur(sigma: Double(max(w, h)) / 95)
+        return CIImage(cvPixelBuffer: buffer, options: [.colorSpace: NSNull()])
+    }
+
+    /// One value per pixel, top row first.
+    static func values(_ picture: CIImage, width w: Int, height h: Int) -> [Float] {
         var rgba = [Float](repeating: 0, count: w * h * 4)
-        context.render(smooth, toBitmap: &rgba, rowBytes: w * 16, bounds: CGRect(x: 0, y: 0, width: w, height: h),
+        context.render(picture, toBitmap: &rgba, rowBytes: w * 16, bounds: CGRect(x: 0, y: 0, width: w, height: h),
                        format: .RGBAf, colorSpace: nil)
-        return lit(depth: (0..<(w * h)).map { rgba[$0 * 4] }, mask: mask)
+        return (0..<(w * h)).map { rgba[$0 * 4] }
     }
 
     /// Light from the upper left on the surface the depth describes. Nil when the person's depth is flat.

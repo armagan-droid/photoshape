@@ -188,6 +188,17 @@ public enum DetailReader {
         }
     }
 
+    /// Whether the height read from the legs fits the measured horizon; true without a measurement.
+    static func agrees(_ h: ShotHeight, pose: BodyPose, horizon: Double?) -> Bool {
+        guard let horizon, let measured = Placement.cameraHeight(pose, horizon: horizon) else { return true }
+        return switch h {
+        case .knee: measured < 0.5
+        case .waist: (0.35...0.8).contains(measured)
+        case .eye: (0.75...1.15).contains(measured)
+        case .above: measured > 0.95
+        }
+    }
+
     // MARK: - Lens and distance
 
     /// The lens button the example's focal length is closest to. Nil without camera data or for the front camera,

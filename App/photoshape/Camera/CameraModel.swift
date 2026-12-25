@@ -259,13 +259,20 @@ final class CameraModel {
         #endif
         let region = exampleRegion(exampleAspect: CGFloat(aspect))
         var exampleInFrame = example.placed(in: region)
+        var exampleHorizon = reference.horizon.map { Double(region.minY) + $0 * Double(region.height) }
         var examplePeople = reference.examplePeople.map { $0.placed(in: region) }
         #if DEBUG
         if let people = testExamplePeople { examplePeople = people; exampleInFrame = people[0] }
+        if let row = UserDefaults.standard.string(forKey: "UITestExampleHorizon").flatMap(Double.init) { exampleHorizon = row }
         #endif
-        let exampleAngle = reference.angle.flatMap { $0.confidence >= ShotAngleEstimator.minimumConfidence ? $0.angle : nil }
+        var exampleAngle = reference.angle.flatMap { $0.confidence >= ShotAngleEstimator.minimumConfidence ? $0.angle : nil }
+        #if DEBUG
+        // The test people are not in the example photo: its own angle does not apply to them.
+        if UserDefaults.standard.string(forKey: "UITestExampleHorizon") != nil { exampleAngle = nil }
+        #endif
         let people = CompositionGuide.PeopleContext(live: livePeople, example: examplePeople, gravity: motion.gravity,
-                                                    verticalFOV: await outputFieldOfView(), showing: guidance)
+                                                    verticalFOV: await outputFieldOfView(), exampleHorizon: exampleHorizon,
+                                                    showing: guidance)
         let raw = CompositionGuide.instruction(live: liveInFrame, example: exampleInFrame, light: light,
                                                phoneDownward: motion.downwardAngle, exampleAngle: exampleAngle, people: people)
         #if DEBUG

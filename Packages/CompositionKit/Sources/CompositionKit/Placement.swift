@@ -29,6 +29,8 @@ public enum Placement {
         public var heightSettle: Double = 0.05
         /// Pitch (degrees, positive down) inside which the phone is taken as held for a portrait.
         public var portraitPitch: ClosedRange<Double> = -45...45
+        /// Camera heights a person can hold a phone at, in the example person's standing height.
+        public var reachable: ClosedRange<Double> = -0.1...1.4
         public init() {}
     }
 
@@ -258,14 +260,46 @@ public enum Placement {
         return h.isEmpty ? nil : h.map(\.y).reduce(0, +) / CGFloat(h.count)
     }
 
+    /// Rows of the neck and the hips. Nil when the body leans over (about 35° or more): its torso is then no ruler.
+    private static func uprightTorso(_ p: BodyPose) -> (neck: CGFloat, hip: CGFloat)? {
+        guard let neck = p.joints[.neck], let hip = hips(p), hip - neck.y > 0.02 else { return nil }
+        let x = p.joints[.root]?.x ?? [p.joints[.leftHip], p.joints[.rightHip]].compactMap { $0?.x }.reduce(0, +)
+            / CGFloat(max(1, [p.joints[.leftHip], p.joints[.rightHip]].compactMap { $0 }.count))
+        // The 4:5 frame is narrower than it is high.
+        return abs(x - neck.x) * 0.8 <= (hip - neck.y) * 0.7 ? (neck.y, hip) : nil
+    }
+
+    /// How high the camera was against a standing person: 0 = the ankles, 1 = the top of the head, more = above it.
+    /// Read from the row `horizon` crosses the body at, so distance, lens and phone angle do not matter.
+    public static func cameraHeight(_ p: BodyPose, horizon: Double) -> Double? {
+        guard let (neck, hip) = uprightTorso(p) else { return nil }
+        // An adult's neck and hips stand at about 0.82 and 0.53 of the body's height.
+        return 0.53 + 0.29 * (Double(hip) - horizon) / Double(hip - neck)
+    }
+
+    /// The row in the live frame that is as high on the live body as the example's horizon is on the example's.
+    /// Measured on the torso, which people in any pose and any framing down to the hips share.
+    static func exampleHeight(live: BodyPose, example: BodyPose, horizon: Double, _ t: Thresholds) -> CGFloat? {
+        guard let height = cameraHeight(example, horizon: horizon), t.reachable.contains(height),
+              let (neck, hip) = uprightTorso(live) else { return nil }
+        return hip - (hip - neck) * CGFloat((height - 0.53) / 0.29)
+    }
+
     /// "Lower / raise the phone" for the person, or nil when the phone is at the right height.
-    /// - Parameter showing: the kind on screen now, so the mark is held until the phone is really there.
+    /// - Parameters:
+    ///   - example: with `exampleHorizon`, the right height is the one the example was shot from; otherwise it comes
+    ///     from the portrait rules. When the two bodies cannot be compared, nothing is said.
+    ///   - showing: the kind on screen now, so the mark is held until the phone is really there.
     public static func heightInstruction(person: Subject?, gravity: FreeFraming.Gravity?, verticalFOV: Double?,
+                                         example: BodyPose? = nil, exampleHorizon: Double? = nil,
                                          showing: String? = nil, thresholds t: Thresholds = .init()) -> GuidanceInstruction? {
         guard let person, person.kind == .person, let pose = person.pose, let g = gravity, let fov = verticalFOV, fov > 1,
               let pitch = pitch(g), t.portraitPitch.contains(pitch) else { return nil }
         let framing = framing(pose)
-        guard let target = targetHeight(pose, framing) else { return nil }
+        let wanted = exampleHorizon.map { horizon in
+            example.flatMap { exampleHeight(live: pose, example: $0, horizon: horizon, t) }
+        } ?? targetHeight(pose, framing)
+        guard let target = wanted else { return nil }
         let top = max(0, person.box.minY)
         let bottom = min(1, framing == .full ? (feet(pose)?.y ?? person.box.maxY) : person.box.maxY)
         let height = bottom - top
@@ -276,9 +310,12 @@ public enum Placement {
         guard abs(off) > limit else { return nil }
         // The horizon above the target means the camera is higher than it.
         let lower = off < 0
+        // An example shot from above the head or near the ground: the notch stays on screen, past the person's end.
+        let drawn = min(0.97, max(0.03, Double(target)))
         let x = person.box.maxX + 0.04 <= 0.95 ? person.box.maxX + 0.04 : max(0.05, person.box.minX - 0.04)
         return GuidanceInstruction(kind: "place.height", direction: lower ? .down : .up, priority: 0,
                                    phraseKey: lower ? "guide.height.lower" : "guide.height.raise",
-                                   mark: .height(x: Double(x), top: Double(top), bottom: Double(bottom), current: current, target: Double(target)))
+                                   mark: .height(x: Double(x), top: min(Double(top), drawn), bottom: max(Double(bottom), drawn),
+                                                 current: current, target: drawn))
     }
 }

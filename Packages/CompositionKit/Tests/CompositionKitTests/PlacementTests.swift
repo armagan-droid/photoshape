@@ -264,3 +264,102 @@ struct PhoneHeightTests {
         #expect(unknown == nil)
     }
 }
+
+/// Spec 10 "Örneğin kamera yüksekliği": the phone goes to the height the example was shot from.
+@Suite("Spec 10: the example's camera height")
+struct ExampleHeightTests {
+    static let example = PlacementTests.person(0.6, 0.5, height: 0.6)
+    /// The row at which `s` is as high as the example is at `row` (same body, other size and place).
+    static func same(_ row: Double, on s: Subject) -> Double {
+        let a = example.pose!, b = s.pose!
+        let r = (row - a.joints[.neck]!.y) / (a.joints[.root]!.y - a.joints[.neck]!.y)
+        return b.joints[.neck]!.y + r * (b.joints[.root]!.y - b.joints[.neck]!.y)
+    }
+    static func ask(_ live: Subject, exampleRow: Double?, liveRow: Double, angle: ShotAngle? = nil,
+                    example: Subject = example) -> GuidanceInstruction? {
+        let gravity = PhoneHeightTests.pitched(PhoneHeightTests.pitch(horizonAt: liveRow))
+        return CompositionGuide.instruction(live: live, example: example, exampleAngle: angle,
+                                            people: .init(live: [live], example: [example], gravity: gravity, verticalFOV: 60,
+                                                          exampleHorizon: exampleRow))
+    }
+
+    /// From the knees to above the head, for a nearer and a farther person: the right arrow, and none when right.
+    @Test(arguments: [0.3, 0.45, 0.7], [0.4, 0.6, 0.8])
+    func theArrowGoesToTheExamplesHeight(_ row: Double, _ size: Double) {
+        let live = PlacementTests.person(0.6, 0.5, height: size), right = Self.same(row, on: live)
+        #expect(Self.ask(live, exampleRow: row, liveRow: right)?.kind != "place.height")
+        #expect(Self.ask(live, exampleRow: row, liveRow: right - 0.2 * size)?.phraseKey == "guide.height.lower")
+        #expect(Self.ask(live, exampleRow: row, liveRow: right + 0.2 * size)?.phraseKey == "guide.height.raise")
+    }
+
+    @Test func aLowExampleIsFollowedNotCorrected() {
+        // Shot from the knees: the portrait rules would ask for the hips.
+        let row = 0.72
+        #expect(Self.ask(Self.example, exampleRow: row, liveRow: row, angle: .eyeLevel)?.kind != "place.height")
+        #expect(Self.ask(Self.example, exampleRow: nil, liveRow: row, angle: .eyeLevel)?.phraseKey == "guide.height.raise")
+    }
+
+    @Test func unreadHeightOrAnUnknownAngleSaysNothing() {
+        #expect(Self.ask(Self.example, exampleRow: nil, liveRow: 0.2)?.kind != "place.height")
+        #expect(Self.ask(Self.example, exampleRow: 0.5, liveRow: 0.2, angle: .topDown)?.kind != "place.height")
+        #expect(Self.ask(Self.example, exampleRow: -0.9, liveRow: 0.5, angle: .eyeLevel)?.kind != "place.height", "from a roof: nobody can hold a phone there")
+        let close = PlacementTests.person(0.6, 0.7, height: 0.9, feet: false, hips: false)
+        #expect(Self.ask(close, exampleRow: 0.5, liveRow: 0.9, angle: .eyeLevel)?.kind != "place.height", "no torso to compare")
+    }
+
+    @Test func aPersonCutAtTheKneesIsStillMeasured() {
+        let live = PlacementTests.person(0.5, 0.7, height: 0.9, feet: false), right = Self.same(0.4, on: live)
+        #expect(Self.ask(live, exampleRow: 0.4, liveRow: right)?.kind != "place.height")
+        #expect(Self.ask(live, exampleRow: 0.4, liveRow: right - 0.25)?.phraseKey == "guide.height.lower")
+    }
+
+    @Test func aBodyLeaningOverIsNotARuler() {
+        var runner = Self.example.pose!
+        runner.joints[.neck]!.x += 0.3
+        #expect(Placement.cameraHeight(runner, horizon: 0.5) == nil)
+        #expect(Placement.cameraHeight(Self.example.pose!, horizon: 0.5) != nil)
+    }
+
+    @Test func aNotchPastTheHeadStaysOnScreen() {
+        let live = PlacementTests.person(0.6, 0.35, height: 0.8)
+        guard case .height(_, let top, let bottom, _, let target) = Self.ask(live, exampleRow: 0.2, liveRow: 0.6)?.mark else {
+            Issue.record("no height mark"); return
+        }
+        #expect(target >= 0.03 && top <= target && bottom >= target)
+    }
+
+    // MARK: - Reading the horizon
+
+    /// Ground whose depth reaches the farthest value at `row`, sky above; `slope` leans it sideways.
+    static func ground(row: Double, slope: Double = 0) -> [Float] {
+        (0..<(120 * 90)).map { i in
+            let x = (Double(i % 120) + 0.5) / 120 - 0.5, y = (Double(i / 120) + 0.5) / 90
+            return Float(max(0, y - row + slope * x))
+        }
+    }
+
+    @Test(arguments: [0.1, 0.35, 0.5])
+    func theHorizonIsWhereTheGroundEnds(_ row: Double) throws {
+        let h = try #require(ExampleHorizon.horizon(depth: Self.ground(row: row), width: 120, height: 90))
+        #expect(abs(h.row - row) < 0.02 && h.share > 0.95)
+    }
+
+    @Test func aPersonOnTheGroundDoesNotMoveIt() throws {
+        var d = Self.ground(row: 0.4)
+        for y in 20..<85 { for x in 45..<70 { d[y * 120 + x] = 0.55 } }
+        let h = try #require(ExampleHorizon.horizon(depth: d, width: 120, height: 90))
+        #expect(abs(h.row - 0.4) < 0.03)
+    }
+
+    @Test func flatOrBrokenDepthGivesNothing() {
+        #expect(ExampleHorizon.horizon(depth: [Float](repeating: 1, count: 120 * 90), width: 120, height: 90) == nil)
+        #expect(ExampleHorizon.horizon(depth: [Float](repeating: .nan, count: 120 * 90), width: 120, height: 90) == nil)
+    }
+
+    /// The card does not name a height the live mark contradicts.
+    @Test func theCardAgreesWithTheMeasurement() {
+        let p = PlacementTests.person(0.5, 0.5).pose!, hips = Double(p.joints[.root]!.y)
+        #expect(DetailReader.agrees(.waist, pose: p, horizon: hips) && !DetailReader.agrees(.eye, pose: p, horizon: hips))
+        #expect(DetailReader.agrees(.eye, pose: p, horizon: nil), "nothing measured: the legs decide")
+    }
+}

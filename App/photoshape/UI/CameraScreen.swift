@@ -392,7 +392,10 @@ private struct GhostLayer: View {
             GhostOverlay(ghost: model.references.ghost(ref.id), isSilhouette: ref.hasSilhouette == true, aspect: ref.aspect ?? 0.8,
                          isReady: model.isReady, debugLive: model.debugLiveSubject)
                 // Examples saved before the silhouette get theirs when first used.
-                .task(id: ref.id) { model.references.makeSilhouetteIfMissing(ref.id) }
+                .task(id: ref.id) {
+                    model.references.makeSilhouetteIfMissing(ref.id)
+                    model.references.readHorizonIfMissing(ref.id)
+                }
         }
     }
 }

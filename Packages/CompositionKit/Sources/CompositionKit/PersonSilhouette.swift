@@ -28,7 +28,7 @@ public enum PersonSilhouette {
 
     /// One at a time, on its own thread: Vision's mask requests wait for a free Swift concurrency thread, so
     /// blocking those threads (a lock, many calls at once) stops everything (seen on the Mac, 2026-12-24).
-    private static let queue = DispatchQueue(label: "photoshape.silhouette", qos: .userInitiated)
+    static let queue = DispatchQueue(label: "photoshape.silhouette", qos: .userInitiated)
 
     /// - Parameter personKnown: a skeleton or a face was found in the picture.
     public static func mask(in image: CGImage, personKnown: Bool) async -> Mask? {

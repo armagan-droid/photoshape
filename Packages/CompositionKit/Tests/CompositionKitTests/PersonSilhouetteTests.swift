@@ -107,4 +107,14 @@ struct PersonSilhouetteTests {
     func noShapeWithoutAPerson(_ name: String) async throws {
         #expect(try await Self.read(name) == nil)
     }
+
+    /// Spec 10: the ground gives the camera height; in this suite because it uses the same model and queue.
+    @Test(arguments: [("08-walking-full-body.jpg", 0.44), ("04-beach-sunset.jpg", 0.39), ("01-latte.jpg", nil), ("03-table-from-above.jpg", nil),
+                      ("06-cat-by-window.jpg", nil), ("07-three-dogs.jpg", nil), ("12-hat-by-window.jpg", nil)] as [(String, Double?)])
+    func theHorizonInRealPhotos(_ name: String, _ seen: Double?) async throws {
+        let url = try #require(try ExampleCatalog.bundled().url(for: name))
+        let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
+        let read = await ExampleHorizon.read(try #require(CGImageSourceCreateImageAtIndex(source, 0, nil)))
+        if let seen { #expect(abs(try #require(read) - seen) < 0.08) } else { #expect(read == nil) }
+    }
 }

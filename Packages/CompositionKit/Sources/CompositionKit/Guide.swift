@@ -31,8 +31,12 @@ public enum CompositionGuide {
                                    thresholds t: Thresholds = .init()) -> GuidanceInstruction? {
         // The angle comes first: from the wrong height, the subject's place and size cannot match anyway.
         if let angle = PhoneTilt.instruction(downward: phoneDownward, example: exampleAngle) { return angle }
-        if let people, exampleAngle == .eyeLevel, example.kind == .person,
+        // A measured example height holds for any example but one from straight above; without it the portrait rules
+        // stand in for eye-level examples only.
+        if let people, example.kind == .person,
+           people.exampleHorizon != nil ? exampleAngle != .topDown : exampleAngle == .eyeLevel,
            let height = Placement.heightInstruction(person: live, gravity: people.gravity, verticalFOV: people.verticalFOV,
+                                                    example: example.pose, exampleHorizon: people.exampleHorizon,
                                                     showing: people.showing?.kind) { return height }
 
         guard let live, live.kind == example.kind || example.kind == .object else {
@@ -79,11 +83,14 @@ public enum CompositionGuide {
         public var gravity: FreeFraming.Gravity?
         /// Vertical field of view of the output frame, degrees.
         public var verticalFOV: Double?
+        /// The example's horizon row in the output frame, like the example's people (spec 10); nil when unread.
+        public var exampleHorizon: Double?
         /// What is on screen now (keeps filled spots filled until the person really leaves).
         public var showing: GuidanceInstruction?
         public init(live: [Subject], example: [Subject], gravity: FreeFraming.Gravity? = nil, verticalFOV: Double? = nil,
-                    showing: GuidanceInstruction? = nil) {
-            self.live = live; self.example = example; self.gravity = gravity; self.verticalFOV = verticalFOV; self.showing = showing
+                    exampleHorizon: Double? = nil, showing: GuidanceInstruction? = nil) {
+            self.live = live; self.example = example; self.gravity = gravity; self.verticalFOV = verticalFOV
+            self.exampleHorizon = exampleHorizon; self.showing = showing
         }
     }
 

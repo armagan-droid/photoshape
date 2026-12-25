@@ -67,7 +67,7 @@ Spec 01 bu dilim için yeni bir şey gerektirmez; bugünkü uygulamada hepsi var
    - (b) Lisans: Apache 2.0, ticari kullanıma uygun; metin ve kaynak kaydı modelin yanında (`Resources/Depth`).
    - (c) Ağ erişimi yok, telefonda çalışır; örnek başına bir kez, canlı döngüde değil.
    - (d) Boyut: uygulamaya yaklaşık 48 MB ekler. Geliştiricinin onayı: 2026-12-25.
-9. Derinlik görecelidir (metre değildir), yalnızca çizimi gölgeler; hiçbir yönlendirme kararı vermez.
+9. Derinlik görecelidir (metre değildir). Çizimi gölgeler; 2026-12-25'ten beri zemininden örneğin kamera yüksekliği de okunur (spec 10 "Örneğin kamera yüksekliği"). Başka bir yönlendirme kararı vermez.
 
 ## Yerleşim (2026-11-25)
 

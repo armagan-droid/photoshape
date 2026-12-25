@@ -84,6 +84,7 @@ Bugün en fazla 3 madde var ve "en önemli olandan" sıralanıyor. Yeni kuralda 
   - Güven düşükse yazılmaz.
 
   **Karar 3:** tahmin önce **yalnızca kartta** yazılır. Canlı yükseklik işaretine (spec 10) bağlanması, kişili fotoğraflarla yerelde yapılan ölçümde SC-004'ün yükseklik maddesi (en az %75 doğru) tuttuğunda açılır. O zaman hedef eklem örnekten okunan yükseklik olur: "diz hizası" okunduysa ufuk çizgisi dizlere gelene kadar "indir". O güne kadar spec 10'un bugünkü kuralı geçerlidir.
+  **2026-12-25:** Canlı işaret bağlandı, ama vücut oranlarıyla değil, örneğin zemininden okunan ufukla (spec 10 "Örneğin kamera yüksekliği"). Kart, bu ölçümle çelişen yüksekliği yazmaz.
   İlk sürümde yalnızca vücut oranları kullanılır. Dikey çizgilerin yaklaşması ikinci adımdır: ölçüm vücut oranlarıyla tutmazsa eklenir.
 
 ### 2. Mesafe ve lens

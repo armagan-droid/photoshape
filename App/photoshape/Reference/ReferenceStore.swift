@@ -37,6 +37,10 @@ final class ReferenceStore {
         var hasSilhouette: Bool?
         /// The way the silhouette was drawn (`silhouetteStyle`); an older one is drawn again. Nil: the flat one.
         var silhouetteStyle: Int?
+        /// Row of the horizon in the example, 0 top … 1 bottom (spec 10): how high the phone was held. Nil when it
+        /// could not be read; `horizonRead` tells that from not tried yet (saved before 2026-12-25).
+        var horizon: Double?
+        var horizonRead: Bool?
         /// File name of the app's own example this came from (spec 08 Hikâye 2); nil for the user's photos.
         var sampleName: String?
 
@@ -53,7 +57,7 @@ final class ReferenceStore {
         func reading(currentLens: String?) -> ExampleReading {
             ExampleReading(tone: profile.stats, isMonochrome: profile.isMonochrome, subject: subject, light: light, angle: angle,
                            people: people ?? [], settings: settings, measurements: measurements, details: details,
-                           aspect: aspect, currentLens: currentLens)
+                           aspect: aspect, currentLens: currentLens, horizon: horizon)
         }
 
         var reading: ExampleReading { reading(currentLens: nil) }
@@ -220,6 +224,7 @@ final class ReferenceStore {
         saveIndex()
         if !sample { entitlements.didUse(.addExample) }
         makeSilhouetteIfMissing(reference.id, from: result.image)
+        readHorizonIfMissing(reference.id, from: result.image)
         select(reference.id)
         Diagnostics.log("reference added: meanL \(profile.stats.meanL), chroma \(profile.stats.meanChroma), neutralB \(profile.stats.neutralB ?? .nan), subject \(result.subject?.kind.rawValue ?? "none"), angle \(String(describing: result.angle)), light \(String(describing: result.light))")
         Diagnostics.log("settings: \(String(describing: result.settings))")
@@ -261,6 +266,29 @@ final class ReferenceStore {
             references[index].silhouetteStyle = Self.silhouetteStyle
             saveIndex()
             Diagnostics.log("silhouette: \(made), volume: \(hasVolume), person known: \(known), \(Date().timeIntervalSince(started)) s")
+        }
+    }
+
+    // MARK: - The example's camera height (spec 10)
+
+    private var readingHorizons: Set<UUID> = []
+
+    /// Reads once how high the phone was held, when the example has a person to measure it against.
+    /// - Parameter image: the example itself; examples saved earlier have only the small picture.
+    func readHorizonIfMissing(_ id: UUID, from image: CGImage? = nil) {
+        guard let reference = references.first(where: { $0.id == id }), reference.horizonRead != true,
+              reference.subject?.kind == .person, reference.subject?.pose != nil,
+              !readingHorizons.contains(id), let image = image ?? thumbnail(id)?.cgImage else { return }
+        readingHorizons.insert(id)
+        Task {
+            let started = Date()
+            let horizon = await ExampleHorizon.read(image)
+            readingHorizons.remove(id)
+            guard let index = references.firstIndex(where: { $0.id == id }) else { return }
+            references[index].horizon = horizon
+            references[index].horizonRead = true
+            saveIndex()
+            Diagnostics.log("example horizon: \(horizon.map { String(format: "%.2f", $0) } ?? "unread"), \(Date().timeIntervalSince(started)) s")
         }
     }
 

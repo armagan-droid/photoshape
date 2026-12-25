@@ -30,9 +30,11 @@ public struct ExampleReading: Sendable, Hashable {
 
     /// - Parameter currentLens: the camera's lens now (`LensKind` raw value). Equal to the example's: the card says the
     ///   camera switched and gives no lens step. Different or nil: a lens step.
+    /// - Parameter horizon: the example's measured horizon row (`ExampleHorizon`), if any.
     public init(tone: ColorStats, isMonochrome: Bool, subject: Subject?, light: LightReading?, angle: ShotAngleEstimate?,
                 people allPeople: [Subject] = [], settings: ExampleSettings? = nil, measurements: ExampleMeasurements? = nil,
-                details: ExampleDetails? = nil, aspect: Double? = nil, currentLens: String? = nil) {
+                details: ExampleDetails? = nil, aspect: Double? = nil, currentLens: String? = nil,
+                horizon: Double? = nil) {
         let aspect = details?.aspect ?? aspect ?? 0.8
         let shotAngle = angle.flatMap { $0.confidence >= ShotAngleEstimator.minimumConfidence ? $0.angle : nil }
         var source = light.flatMap { LightCharacter.source($0, angle: shotAngle) }
@@ -115,7 +117,10 @@ public struct ExampleReading: Sendable, Hashable {
             cameraKeys.append("reading.distance.\(d.key)")
             steps.append(Step(key: "step.distance.\(d.key)", rank: 2, order: 1))
         }
-        let height = pose.flatMap { DetailReader.shotHeight($0, aspect: aspect) }
+        // The live height mark follows the measured horizon: the card must not say something else.
+        let height = pose.flatMap { p in
+            DetailReader.shotHeight(p, aspect: aspect).flatMap { DetailReader.agrees($0, pose: p, horizon: horizon) ? $0 : nil }
+        }
         if let height {
             cameraKeys.append("reading.height.\(height.rawValue)")
             steps.append(Step(key: "step.height.\(height.rawValue)", rank: 0, order: 2))

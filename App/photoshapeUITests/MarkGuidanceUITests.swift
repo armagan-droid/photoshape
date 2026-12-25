@@ -45,6 +45,19 @@ final class MarkGuidanceUITests: XCTestCase {
         XCTAssertEqual(mark.label, "Hold the phone lower")
     }
 
+    /// Spec 10: the example was shot from below the hips, the phone is at the chest: lower, whatever the portrait rules say.
+    func testPhoneHeightFromTheExample() {
+        let app = launch(["-ResetReferences", "YES", "-UITestReference", "01-morning-light.jpg", "-UITestPhoneRoll", "0",
+                          "-UITestFieldOfView", "60", "-UITestExamplePeople", "0.5,0.5,0.6", "-UITestExampleHorizon", "0.7",
+                          "-UITestPeople", "0.5,0.6,0.6"], language: "tr")
+        XCTAssertTrue(app.buttons["card.start"].waitForExistence(timeout: 10))
+        app.buttons["card.start"].tap()
+        let mark = app.descendants(matching: .any)["guidance"]
+        XCTAssertTrue(mark.waitForExistence(timeout: 10))
+        XCTAssertEqual(mark.value as? String, "place.height")
+        XCTAssertEqual(mark.label, "Telefonu biraz indir")
+    }
+
     /// Spec 10 SC-006: two people in the example, two spots.
     func testTwoSpotsFromATwoPersonExample() {
         let app = launch(["-ResetReferences", "YES", "-UITestReference", "02-coffee-break.jpg",
