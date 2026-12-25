@@ -205,3 +205,19 @@ Gereken en az kare: tek kişi 10, 2–3 kişi 6, 4–6 kişi 4; `camera_height =
 2. Ön kamera: **ayrı bir spec, sonra.**
 3. Vücut yönü: **önce 2B tahmin**; test setinde yön doğruluğu %70'in altında kalırsa tek kişide Apple'ın 3B poz algılaması denenir.
 4. Kişili test kareleri: **telefonda ve yerelde kalır, depoya girmez**; alanlar spec 00 şemasına eklenir.
+
+## Örneğin kamera yüksekliği: Mac'te deneme (2026-12-25)
+
+Amaç: yükseklik işaretini profesyonel kurala göre değil **örneğin gerçek açısına** göre vermek. Örnekte ufkun karedeki yeri (0 = üst, 1 = alt) bilinirse, kişinin o hizaya düşen yeri örnekteki telefonun yüksekliğidir ("Ölçüm" formülünün tersi). Uygulamaya bağlanmadı.
+
+| Fotoğraf | Gözle ufuk (yaklaşık) | GeoCalib | Derinlik modelinden zemin |
+|---|---|---|---|
+| 04 sahil | 0,39 | 0,40 | 0,45 |
+| 05 sokak | 0,70 | 0,66 | 0,70 |
+| 08 yürüyen | 0,44 | 0,39 | 0,48 |
+| 09 iki kişi | 0,39 | 0,39 | 0,40 |
+| 11 oturan, ters ışık | 0,88 | 0,85 | **0,60 (yanlış)** |
+
+- **GeoCalib:** Dış mekânda iyi. Tepeden çekilen masayı 36° okuyor, şapkalı pencere fotoğrafında yanılıyor ve kendi belirsizlik değeri bu hataları ayırmıyor. 8° sanal eğmeyi kişili dış mekân fotoğraflarında 6–17° okudu. 29 milyon parametre (Float16 ile yaklaşık 58 MB daha); iPhone'a çevrilmesi denenmedi.
+- **Derinlik modelinden zemin:** Zemine düzlem oturtulur, uzaklığın sonsuza gittiği satır ufuktur. Ek boyut yok (spec 04 "Taslak" 8'deki model). Zemin görünmüyorsa (yakın portre, masa) kullanılamaz.
+- **Karar için eksik:** Beş fotoğraf yetmez. Ufku gözle işaretlenmiş 20–30 kişili dış mekân fotoğrafında ölçülmeli; işaret ancak "indir / kaldır / iyi" kararı en az %75 doğruysa bağlanır.
