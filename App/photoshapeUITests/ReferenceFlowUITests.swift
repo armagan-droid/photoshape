@@ -28,6 +28,8 @@ final class ReferenceFlowUITests: XCTestCase {
         let details = app.buttons["card.details"]
         if !details.isHittable { app.swipeUp() }
         details.tap()
+        // A tap while the card is still growing can miss; try once more only when nothing opened.
+        if !app.descendants(matching: .any)["settings"].waitForExistence(timeout: 3) { details.tap() }
         app.swipeUp()
     }
 

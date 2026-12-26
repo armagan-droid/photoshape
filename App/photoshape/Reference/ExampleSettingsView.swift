@@ -20,7 +20,7 @@ struct ExampleSettingsView: View {
             if let settings {
                 section("settings.real") { realRows(settings) }
             } else {
-                Text("settings.noCameraData").font(.footnote).foregroundStyle(.white.opacity(0.6))
+                Text("settings.noCameraData").font(.footnote).foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("settings.noCameraData")
             }
@@ -31,14 +31,14 @@ struct ExampleSettingsView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.sand))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("settings")
     }
 
     private func section(_ title: LocalizedStringKey, @ViewBuilder rows: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.6)).textCase(.uppercase)
+            Text(title).font(.caption.weight(.semibold)).foregroundStyle(Color.inkSoft).textCase(.uppercase)
             rows()
         }
     }
@@ -107,15 +107,15 @@ private struct SettingRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).foregroundStyle(.white.opacity(0.75))
+                Text(title).foregroundStyle(Color.ink)
                 Spacer(minLength: 8)
                 Text(verbatim: value).font(.body.monospacedDigit().weight(.semibold))
             }
             if explanation != nil || camera != nil {
                 HStack(alignment: .firstTextBaseline) {
-                    if let explanation { Text(LocalizedStringKey(explanation)).foregroundStyle(.white.opacity(0.6)) }
+                    if let explanation { Text(LocalizedStringKey(explanation)).foregroundStyle(Color.inkSoft) }
                     Spacer(minLength: 8)
-                    if let camera { Text(verbatim: camera).foregroundStyle(Color.accent.opacity(0.9)) }
+                    if let camera { Text(verbatim: camera).foregroundStyle(Color.rust) }
                 }
                 .font(.footnote)
             }

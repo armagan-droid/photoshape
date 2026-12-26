@@ -7,6 +7,8 @@
 > - "Yeniden çektim" paylaşımları ayrı bir içerik türü; insanlar örneğe ne kadar yaklaştıklarını görmek istiyor.
 > - Rakiplerde övülen tek şey taslağın kadrajı oturtmaya yardım etmesi; uygulamanın kendine ait görsel kimliği yok.
 >
+> **2026-12-26, 70'ler şeridi:** Görsel kimlik (Hikâye 5) retro bir görünüme geçti. Üç yön çizildi (metal gövde, 90'lar kompakt, 70'ler şeridi); geliştirici 70'ler şeridini seçti. Tek vurgu rengi, New York başlıklar ve "yazı karakteri dosyası eklenmez" kararı değişti. Düğmelerin işlevi, işaretlerin anlamı ve kaydedilen fotoğraf değişmedi.
+>
 > **2026-12-21:** Hazır örnekler gerçek fotoğraflarla değiştirildi (geliştiricinin isteği: "Örnek fotoğraflar eklemek gerekli… telifsiz fotoğraflar ekle"). Çizimler kafe sahnesi yer tutucularıydı ve spec 11'in okumalarını (konunun adı, ışık türü, kişi) göstermiyordu. Hikâye 2 ve FR-005 buna göre güncellendi.
 >
 > **2026-12-04:** Fotoğrafı arkadaşın çektiği mod (tuvalde 2 ve 4) geliştiricinin kararıyla kaldırıldı; kapsam dışıdır. Constitution değişikliği önerisi geri çekildi.
@@ -29,7 +31,7 @@ Kullanıcı ekran görüntüsü aldığında köşedeki küçük resimden, Foto�
 1. **Verilen:** ilk açılış, hiç örnek yok. **O zaman:** açılış ekranı galeriden seçmenin yanında uygulamayla gelen 12 gerçek fotoğrafı yana kayan bir sırada gösterir ("Bunlarla dene"): latte, pencere önü kahvaltı, tepeden masa, gün batımında sahilde yürüyen kişi, ağaçlı sokak, pencere önünde kedi, üç köpek; 2026-12-23'te eklenen kişili sahneler: yolda yürüyen kişi (boydan), yan yana iki kişi, altın saat, gün batımı silueti, pencere önünde şapkalı siluet. Birine dokunmak onu örnek olarak ekler ve kartı açar. (2026-12-21'e kadar 3 çizim vardı.)
 2. Hazır örnekler kotaya sayılmaz (spec 07 Hikâye 2).
 3. Açılış ekranı paylaş menüsünden örnek gönderilebileceğini tek cümleyle söyler.
-4. **Verilen:** kamera açık, örnekli ya da örneksiz (2026-12-22). **Olduğunda:** önizlemenin sağ üst köşesindeki ev simgesine dokunulur. **O zaman:** açılış ekranı yeniden gelir. Seçili örnek silinmez: alttaki düğme "Kameraya dön" olur ve aynı örnekle kameraya döner (örnek yoksa "Örneksiz çek"). Ev simgesi yalnızca gezinme öğesidir (Constitution II, açık grup).
+4. **Verilen:** kamera açık, örnekli ya da örneksiz (2026-12-22). **Olduğunda:** kamera ekranının sağ üst köşesindeki ev simgesine dokunulur. **O zaman:** açılış ekranı yeniden gelir. Seçili örnek silinmez: alttaki düğme "Kameraya dön" olur ve aynı örnekle kameraya döner (örnek yoksa "Örneksiz çek"). Ev simgesi yalnızca gezinme öğesidir (Constitution II, açık grup).
 5. Daha önce eklenmiş bir hazır örneğe yeniden dokunmak onu seçer ve kartını açar; Örneklerim'e kopya eklenmez.
 
 ### Hikâye 3 — Benzerlik halkası (P1)
@@ -52,9 +54,15 @@ Deklanşörün çevresindeki halka, kare örneğe yaklaştıkça dolar.
 
 ### Hikâye 5 — Görsel kimlik (P2)
 
-1. Tek bir vurgu rengi (sıcak kehribar) Apple Kamera'nın sarısının yerine kullanılır: seçili lens, "Böyle çek" numaraları, benzerlik halkası, taslak çizgisi.
-2. Kart ve sonuç ekranındaki büyük başlıklar sistemin serif yazı karakteriyle (New York) yazılır; uygulamaya yazı karakteri dosyası eklenmez.
-3. Dinamik yazı boyutuna ve kontrast kurallarına uyulur (vurgu rengi siyah zeminde en az 4.5:1).
+Görünüm (2026-12-26): **70'ler şeridi**. Renkler ve ortak parçalar `UI/Theme.swift` dosyasındadır.
+
+1. **Dört şerit** (dıştan içe kırmızı, turuncu, sarı, yeşil) uygulamanın işaretidir: açılış ekranının köşesinde kavis, kamera ekranında deklanşörün arkasından geçen bant. Deklanşörün çevresindeki üç halka ilk üç şerittir ve benzerlikle birlikte dolar (Hikâye 3); şerit orada süs değil bilgidir.
+2. **Okunan ekranlar krem kâğıttır** (açılış, kart, Örneklerim, ödeme, diğer kareler, paylaşım penceresi). **Fotoğrafa bakılan ekranlar koyudur** (kamera, sonuç): açık zemin, çekerken görüntünün parlaklığını ve rengini yanlış algılatır.
+3. Örnekler ve çekilen kareler beyaz kenarlı baskı gibi gösterilir. Sonuç ekranında iki fotoğraf ince kenarlıdır ki boyları aynı kalsın.
+4. Vurgu rengi koyu zeminde sarı şerit (#F7BD45), krem zeminde koyu kırmızıdır (#A8321A). Eski örneklerin kayıtlı taslakları önceki kehribarla kalır; yenileri sarı şeritle çizilir.
+5. Büyük başlıklar Fraunces Black ile yazılır (SIL OFL 1.1; `Fonts/Fraunces-Black.ttf`, 48 KB, yalnızca Latin harfleri, lisans metni yanında ve uygulamanın içinde). Diğer yazılar sistemin yuvarlak yazısıdır. Paylaşım penceresinde dosya yoktur, başlığı sistemin serif yazısıdır.
+6. Lens düğmeleri ve ev simgesi önizlemenin dışındadır; görüntünün üstünde yalnızca örneğin küçük resmi, taslak, işaret ve gerektiğinde cümle durur.
+7. Dinamik yazı boyutuna ve kontrast kurallarına uyulur (yazı, bulunduğu zeminde en az 4.5:1). Açılış ekranı büyük yazıda kayar, düğmeleri altta sabit kalır; sabit boyutlu yuvarlak düğmelerin içi belli bir boyuttan sonra büyümez.
 
 ## Fonksiyonel gereksinimler
 

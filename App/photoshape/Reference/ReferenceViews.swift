@@ -8,28 +8,31 @@ struct ReferencePromptView: View {
     @State private var item: PhotosPickerItem?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 26) {
+        // Scrolls only when large text needs it; the buttons stay at the bottom.
+        ScrollView {
+        VStack(alignment: .leading, spacing: 24) {
+            Wordmark()
             VStack(alignment: .leading, spacing: 10) {
-                Text("reference.prompt.title").font(.display(.largeTitle)).foregroundStyle(.white)
+                Text("reference.prompt.title").displayFont(.largeTitle)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("reference.prompt.body").foregroundStyle(.white.opacity(0.72))
+                Text("reference.prompt.body").foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, 24)
+            .padding(.top, 40)
 
             HStack(spacing: 12) {
-                Image(systemName: "square.and.arrow.up").font(.title3).foregroundStyle(Color.accent)
-                    .frame(width: 44, height: 44).background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.08)))
-                Text("reference.shareHint").font(.subheadline).foregroundStyle(.white.opacity(0.85))
+                Image(systemName: "square.and.arrow.up").font(.title3).foregroundStyle(Color.rust)
+                    .frame(width: 32, height: 44)
+                Text("reference.shareHint").font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18).fill(.white.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: 18).fill(Color.sand))
             .accessibilityElement(children: .combine)
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("reference.samples").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.7))
+                Text("reference.samples").font(.subheadline.weight(.semibold))
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(ReferenceStore.sampleNames, id: \.self) { name in
@@ -37,10 +40,10 @@ struct ReferencePromptView: View {
                                 Group {
                                     if let image = ReferenceStore.sampleImage(name) {
                                         Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
-                                    } else { Color.gray.opacity(0.3) }
+                                    } else { Color.sand }
                                 }
-                                .frame(width: 104, height: 128)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                                .frame(width: 110, height: 136).clipped()
+                                .printed()
                             }
                             .accessibilityLabel(Text("reference.sample.label"))
                             .accessibilityIdentifier("sample.\(name)")
@@ -51,38 +54,42 @@ struct ReferencePromptView: View {
                 .disabled(store.isAnalyzing)
             }
 
-            Spacer(minLength: 0)
-
+        }
+        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 16)
+        .background(alignment: .topTrailing) { StripeCorner().padding(.top, -70) }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
             VStack(spacing: 14) {
                 if store.isAnalyzing {
                     HStack(spacing: 10) {
-                        ProgressView().tint(.white)
-                        Text("reference.analyzing").font(.footnote).foregroundStyle(.white.opacity(0.7))
+                        ProgressView().tint(Color.ink)
+                        Text("reference.analyzing").font(.footnote).foregroundStyle(Color.inkSoft)
                     }
                     .frame(height: 56)
                 } else {
                     ReferencePicker(store: store, item: $item) {
                         Label("reference.pick", systemImage: "photo")
-                            .font(.headline).frame(maxWidth: .infinity).padding(.vertical, 16)
-                            .background(Color.white, in: Capsule()).foregroundStyle(.black)
+                            .mainButton()
                     }
                     .accessibilityIdentifier("pickReference")
                 }
                 if store.failedToRead {
-                    Text("reference.failed").font(.footnote).foregroundStyle(.orange).multilineTextAlignment(.center)
+                    Text("reference.failed").font(.footnote).foregroundStyle(Color.rust).multilineTextAlignment(.center)
                 }
                 // Back from the camera with an example: the way out keeps it (spec 08 Hikâye 2.4).
                 Button(store.current == nil ? "reference.skip" : "reference.backToCamera") {
                     store.skippedPrompt = true
                     store.showingStart = false
                 }
-                    .foregroundStyle(.white.opacity(0.75))
+                    .font(.body.weight(.medium)).foregroundStyle(Color.ink)
                     .accessibilityIdentifier("skipReference")
             }
             .frame(maxWidth: .infinity)
+            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 12)
+            .background(Color.cream)
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 12)
+        .foregroundStyle(Color.ink)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("referencePrompt")
         .paywall(store: store)
@@ -135,9 +142,8 @@ struct ExampleCorner: View {
             if let current = store.current, let image = store.thumbnail(current.id) {
                 Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
                     .frame(width: Self.size.width, height: Self.size.height)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.85), lineWidth: 1.5))
-                    .shadow(color: .black.opacity(0.4), radius: 4, y: 1)
+                    .clipped()
+                    .printed(edge: 4, bottom: 11)
                     .overlay(alignment: .topLeading) {
                         if peeking { enlarged(image).allowsHitTesting(false) }
                     }
@@ -153,9 +159,9 @@ struct ExampleCorner: View {
                     .accessibilityAction(named: Text("reference.corner.peek")) { peeking.toggle() }
             } else {
                 Button(action: open) {
-                    Image(systemName: "photo.badge.plus").font(.title3).foregroundStyle(.white)
+                    Image(systemName: "photo.badge.plus").font(.title3).foregroundStyle(Color.cream)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(.black.opacity(0.4)))
+                        .background(Circle().fill(Color.night.opacity(0.6)))
                 }
                 .accessibilityLabel(Text("reference.choose"))
             }
@@ -169,9 +175,7 @@ struct ExampleCorner: View {
         let height = Self.size.height * 3.5
         return Image(uiImage: image).resizable().aspectRatio(contentMode: .fit)
             .frame(width: height * aspect, height: height)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.85), lineWidth: 1.5))
-            .shadow(color: .black.opacity(0.5), radius: 10, y: 3)
+            .printed(edge: 8, bottom: 26)
             .transition(.scale(scale: 0.3, anchor: .topLeading).combined(with: .opacity))
             .accessibilityHidden(true)
     }
@@ -188,9 +192,7 @@ struct ReferencesSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     ReferencePicker(store: store, item: $item) {
-                        Label("references.new", systemImage: "plus").font(.headline)
-                            .frame(maxWidth: .infinity).padding(.vertical, 12)
-                            .background(Color.white, in: Capsule()).foregroundStyle(.black)
+                        Label("references.new", systemImage: "plus").mainButton()
                     }
                     .accessibilityIdentifier("newReference")
                     if store.isAnalyzing { ProgressView().frame(maxWidth: .infinity) }
@@ -201,12 +203,12 @@ struct ReferencesSheet: View {
                                 Group {
                                     if let image = store.thumbnail(ref.id) {
                                         Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
-                                    } else { Color.gray.opacity(0.3) }
+                                    } else { Color.sand }
                                 }
-                                .frame(height: 120).frame(maxWidth: .infinity)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .overlay(RoundedRectangle(cornerRadius: 8)
-                                    .stroke(ref.id == store.currentID ? Color.accent : .clear, lineWidth: 2))
+                                .frame(height: 116).frame(minWidth: 0, maxWidth: .infinity).clipped()
+                                .printed(edge: 6, bottom: 18)
+                                .overlay(RoundedRectangle(cornerRadius: 3)
+                                    .stroke(ref.id == store.currentID ? Color.rust : .clear, lineWidth: 3))
                             }
                             .contextMenu {
                                 Button("references.delete", systemImage: "trash", role: .destructive) { store.delete(ref.id) }
@@ -221,6 +223,7 @@ struct ReferencesSheet: View {
                 }
                 .padding(20)
             }
+            .background(Color.cream.ignoresSafeArea())
             .navigationTitle(Text("references.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -228,7 +231,7 @@ struct ReferencesSheet: View {
             }
             .onChange(of: store.currentID) { old, new in if new != nil, old != new, !store.isAnalyzing { dismiss() } }
         }
-        .preferredColorScheme(.dark)
+        .paperScreen()
         .paywall(store: store)
     }
 }

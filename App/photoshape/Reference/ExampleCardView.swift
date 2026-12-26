@@ -33,6 +33,7 @@ struct ExampleCardView: View {
                 }
                 .padding(20)
             }
+            .background(Color.cream.ignoresSafeArea())
             .safeAreaInset(edge: .bottom) { buttons }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -41,7 +42,7 @@ struct ExampleCardView: View {
         }
         .presentationDetents([.fraction(0.72), .large])
         .presentationDragIndicator(.visible)
-        .preferredColorScheme(.dark)
+        .paperScreen()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("exampleCard")
         // Older examples and a changed language get their summary when the card is opened (FR-028, 9.5).
@@ -70,7 +71,7 @@ struct ExampleCardView: View {
                 }
                 .contentShape(Rectangle())
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.ink)
             .accessibilityIdentifier("card.details")
             .accessibilityValue(Text(showingDetails ? "card.details.open" : "card.details.closed"))
             if showingDetails {
@@ -85,9 +86,9 @@ struct ExampleCardView: View {
         HStack(alignment: .center, spacing: 14) {
             if let image = store.thumbnail(reference.id) {
                 Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
-                    .frame(width: 48, height: 60).clipShape(RoundedRectangle(cornerRadius: 8))
+                    .frame(width: 52, height: 62).clipped().printed(edge: 5, bottom: 14)
             }
-            Text("card.title").font(.display(.title)).fixedSize(horizontal: false, vertical: true)
+            Text("card.title").displayFont(.title).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -96,8 +97,8 @@ struct ExampleCardView: View {
             Text("card.steps").font(.headline)
             ForEach(Array(keys.enumerated()), id: \.offset) { index, key in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("\(index + 1)").font(.subheadline.monospacedDigit().bold())
-                        .frame(width: 24, height: 24).background(Circle().fill(Color.accent)).foregroundStyle(.black)
+                    Text("\(index + 1)").font(.subheadline.monospacedDigit().bold()).dynamicTypeSize(...DynamicTypeSize.xLarge)
+                        .frame(width: 24, height: 24).background(Circle().fill(Color.rust)).foregroundStyle(Color.cream)
                     Text(LocalizedStringKey(key)).fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
@@ -106,15 +107,14 @@ struct ExampleCardView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.sand))
     }
 
     /// Fixed under the scrolling content (Yerleşim 6).
     private var buttons: some View {
         VStack(spacing: 12) {
             Button { dismiss() } label: {
-                Text("card.start").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 12)
-                    .background(Color.white, in: Capsule()).foregroundStyle(.black)
+                Text("card.start").mainButton()
             }
             .accessibilityIdentifier("card.start")
             HStack {
@@ -123,10 +123,11 @@ struct ExampleCardView: View {
                 Button("card.none", action: shootWithout).accessibilityIdentifier("card.none")
             }
             .font(.subheadline)
-            .foregroundStyle(.white.opacity(0.85))
+            .foregroundStyle(Color.ink)
         }
         .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 8)
-        .background(.bar)
+        .background(Color.cream)
+        .overlay(alignment: .top) { Color.sand.frame(height: 1) }
     }
 }
 
@@ -135,11 +136,11 @@ private struct LineRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol).font(.title3).frame(width: 28).foregroundStyle(Color.accent)
+            Image(systemName: symbol).font(.title3).frame(width: 28).foregroundStyle(Color.rust)
             VStack(alignment: .leading, spacing: 2) {
                 // A plain String variable: an interpolated literal would become the format key "reading.topic.%@".
                 Text(LocalizedStringKey(titleKey)).font(.caption.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.6)).textCase(.uppercase)
+                    .foregroundStyle(Color.inkSoft).textCase(.uppercase)
                 sentences.fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -176,7 +177,7 @@ private struct SummaryView: View {
             Text(text).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("card.summary.text")
             Label("card.summary.note", systemImage: "sparkles")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color.inkSoft)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)

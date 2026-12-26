@@ -21,7 +21,7 @@ struct CameraScreen: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            (onPaper ? Color.cream : Color.night).ignoresSafeArea()
             switch model.access {
             case .unknown: EmptyView()
             case .denied: PermissionDeniedView()
@@ -29,7 +29,9 @@ struct CameraScreen: View {
                 if needsPrompt { ReferencePromptView(store: model.references) } else { camera }
             }
         }
-        .preferredColorScheme(.dark)
+        .fontDesign(.rounded)
+        .tint(onPaper ? Color.rust : Color.accent)
+        .preferredColorScheme(onPaper ? .light : .dark)
         .task {
             await injectTestReferenceIfAsked()
             await model.references.takeShared()
@@ -72,6 +74,9 @@ struct CameraScreen: View {
         }
     }
 
+    /// The first screen is cream paper, the camera is dark.
+    private var onPaper: Bool { model.access == .authorized && needsPrompt }
+
     private var needsPrompt: Bool {
         if model.references.showingStart { return true }
         #if DEBUG
@@ -83,13 +88,34 @@ struct CameraScreen: View {
 
     private var camera: some View {
         VStack(spacing: 0) {
+            header
             preview
-                .padding(.top, 8)
-            Spacer(minLength: 8)
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .padding(.horizontal, 10)
+            Spacer(minLength: 6)
+            LensPicker(options: model.lensOptions, selected: model.selectedLens, select: model.select)
+            Spacer(minLength: 4)
             controls
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
         }
         .overlay(alignment: .top) { noticeBanner }
+    }
+
+    /// The name and the way back to the first screen, where the app's own examples are (spec 08 Hikâye 2.4).
+    private var header: some View {
+        HStack {
+            Wordmark().foregroundStyle(Color.cream)
+            Spacer()
+            Button { model.references.showingStart = true } label: {
+                Image(systemName: "house").font(.body.weight(.medium)).foregroundStyle(Color.cream)
+                    .frame(width: 44, height: 44).background(Circle().fill(Color.bark))
+            }
+            .accessibilityLabel(Text("camera.home"))
+            .accessibilityIdentifier("homeButton")
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 6)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge) // fixed-size buttons
     }
 
     /// Developer builds: `-UITestReference <sample file>` adds a bundled sample as the example (UI tests cannot
@@ -147,12 +173,9 @@ struct CameraScreen: View {
         .animation(.easeInOut(duration: 0.15), value: model.isComparing)
         .overlay { focusMarker.allowsHitTesting(false) }
         .overlay(alignment: .bottom) {
-            // The sentence sits above the lens buttons, off the subject (spec 04 "Yerleşim").
-            VStack(spacing: 10) {
-                SentenceView(model: model).transition(.opacity)
-                LensPicker(options: model.lensOptions, selected: model.selectedLens, select: model.select)
-            }
-            .padding(.bottom, 10 + frameInset)
+            // The sentence sits at the bottom of the frame, off the subject (spec 04 "Yerleşim").
+            SentenceView(model: model).transition(.opacity)
+                .padding(.bottom, 10 + frameInset)
         }
         .overlay(alignment: .topLeading) {
             // With an example the corner opens its card; without one, Örneklerim (spec 05 Hikâye 0.2, 7.2).
@@ -161,16 +184,6 @@ struct CameraScreen: View {
             }
             .padding(10).padding(.top, frameInset)
         }
-        .overlay(alignment: .topTrailing) {
-            // Back to the first screen, where the app's own examples are (spec 08 Hikâye 2.4).
-            Button { model.references.showingStart = true } label: {
-                Image(systemName: "house").font(.title3).foregroundStyle(.white)
-                    .frame(width: 44, height: 44).background(Circle().fill(.black.opacity(0.4)))
-            }
-            .padding(10).padding(.top, frameInset)
-            .accessibilityLabel(Text("camera.home"))
-            .accessibilityIdentifier("homeButton")
-        }
         #if DEBUG
         .overlay(alignment: .topTrailing) {
             // Developer builds only (spec 03 Hikâye 4.5): the recipe editor.
@@ -178,7 +191,7 @@ struct CameraScreen: View {
                 Image(systemName: "slider.horizontal.3").font(.body).foregroundStyle(.white.opacity(0.7))
                     .frame(width: 40, height: 40).background(Circle().fill(.black.opacity(0.35)))
             }
-            .padding(10).padding(.top, frameInset + 54)
+            .padding(10).padding(.top, frameInset)
             .accessibilityLabel(Text("dev.title"))
             .accessibilityIdentifier("devTools")
             .sheet(isPresented: $developing) {
@@ -219,9 +232,8 @@ struct CameraScreen: View {
                         Image(uiImage: last.thumbnail)
                             .resizable()
                             .aspectRatio(4.0 / 5.0, contentMode: .fill)
-                            .frame(width: 52, height: 65)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
-                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.7), lineWidth: 1))
+                            .frame(width: 50, height: 62).clipped()
+                            .printed(edge: 4, bottom: 11)
                     }
                     .accessibilityLabel(Text("camera.lastPhoto"))
                     .accessibilityIdentifier("lastPhoto")
@@ -238,14 +250,18 @@ struct CameraScreen: View {
             Spacer()
             // Örneklerim in one tap (spec 05 "Yerleşim" 2).
             Button { model.showingReferences = true } label: {
-                Image(systemName: "photo.stack").font(.title2).foregroundStyle(.white)
-                    .frame(width: 52, height: 52).background(Circle().fill(.white.opacity(0.12)))
+                Image(systemName: "photo.stack").font(.title3.weight(.medium)).foregroundStyle(Color.ink)
+                    .frame(width: 56, height: 56).background(Circle().fill(Color.cream))
             }
             .frame(width: 72, height: 72)
             .accessibilityLabel(Text("references.title"))
             .accessibilityIdentifier("referencesButton")
         }
-        .padding(.horizontal, 28)
+        .padding(.horizontal, 22)
+        .background { StripeBand() }
+        // Room for the match under the shutter.
+        .padding(.bottom, 24)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge) // fixed-size buttons
     }
 
     @ViewBuilder private var noticeBanner: some View {
@@ -254,7 +270,7 @@ struct CameraScreen: View {
                 switch notice.kind {
                 case .saveDenied:
                     Text("save.denied")
-                    Button("common.openSettings", action: openSettings).bold()
+                    Button("common.openSettings", action: openSettings).bold().tint(Color.rust)
                 case .saveFailed:
                     Text("save.failed")
                 }
@@ -262,7 +278,8 @@ struct CameraScreen: View {
             .font(.callout)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16).padding(.vertical, 10)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .foregroundStyle(Color.ink)
+            .background(Color.cream, in: RoundedRectangle(cornerRadius: 14))
             .padding(.top, 8).padding(.horizontal, 24)
             .accessibilityIdentifier("notice")
             .transition(.move(edge: .top).combined(with: .opacity))
@@ -282,35 +299,40 @@ struct FrameMask: View {
                 p.addRect(CGRect(origin: .zero, size: geo.size))
                 p.addRect(rect)
             }
-            .fill(Color.black.opacity(0.55), style: FillStyle(eoFill: true))
+            .fill(Color.night.opacity(0.6), style: FillStyle(eoFill: true))
         }
     }
 }
 
 struct ShutterButton: View {
     var isLocked = false
-    /// The shot matches the example (spec 04 Hikâye 5.3): the ring is full.
+    /// The shot matches the example (spec 04 Hikâye 5.3): the rings are full.
     var isReady = false
     /// How close the shot is to the example, 0…1 (spec 08 Hikâye 3); nil without an example subject.
     var match: Double? = nil
     let action: () -> Void
+    private static let size: CGFloat = 122
 
     var body: some View {
         Button(action: action) {
             ZStack {
-                Circle().stroke(.white.opacity(match == nil && !isReady ? 1 : 0.22), lineWidth: 4).frame(width: 76, height: 76)
-                // With an example the ring fills with the match; without one it is full when the frame is clean (spec 09 Hikâye 6).
-                if match != nil || isReady {
-                    Circle().trim(from: 0, to: isReady ? 1 : (match ?? 0))
-                        .stroke(Color.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .frame(width: 76, height: 76)
-                        .animation(.easeOut(duration: 0.3), value: match)
-                        .animation(.easeInOut(duration: 0.25), value: isReady)
+                Circle().fill(Color.night).frame(width: Self.size, height: Self.size)
+                // With an example the stripes fill with the match; without one they are full when the frame is clean (spec 09 Hikâye 6).
+                ForEach(0..<3) { i in
+                    let ring = Circle().inset(by: 3 + CGFloat(i) * 7)
+                    ring.stroke(Color.stripes[i].opacity(0.25), lineWidth: 6)
+                    if match != nil || isReady {
+                        ring.trim(from: 0, to: isReady ? 1 : (match ?? 0))
+                            .stroke(Color.stripes[i], lineWidth: 6)
+                            .rotationEffect(.degrees(-90))
+                    }
                 }
-                Circle().fill(.white.opacity(isLocked ? 0.5 : 1)).frame(width: 62, height: 62)
+                .frame(width: Self.size - 6, height: Self.size - 6)
+                .animation(.easeOut(duration: 0.3), value: match)
+                .animation(.easeInOut(duration: 0.25), value: isReady)
+                Circle().fill(Color.cream.opacity(isLocked ? 0.5 : 1)).frame(width: 66, height: 66)
                 if isLocked {
-                    Image(systemName: "lock.fill").font(.title2).foregroundStyle(.black)
+                    Image(systemName: "lock.fill").font(.title2).foregroundStyle(Color.ink)
                 }
             }
         }
@@ -322,7 +344,7 @@ struct ShutterButton: View {
                     .font(.footnote.weight(.semibold).monospacedDigit())
                     .foregroundStyle(Color.accent)
                     .fixedSize()
-                    .offset(y: 22)
+                    .offset(y: 20)
                     .accessibilityHidden(true)
             }
         }
@@ -348,7 +370,7 @@ private struct ShutterPressStyle: ButtonStyle {
     }
 }
 
-/// Lens buttons, drawn inside the preview (plan layout).
+/// Lens buttons, under the preview.
 struct LensPicker: View {
     let options: [LensOption]
     let selected: LensKind
@@ -360,10 +382,11 @@ struct LensPicker: View {
                 let isSelected = option.kind == selected
                 Button { select(option) } label: {
                     Text(label(for: option.kind))
-                        .font(.footnote.weight(isSelected ? .semibold : .regular))
-                        .foregroundStyle(isSelected ? Color.accent : .white)
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(Capsule().fill(.black.opacity(isSelected ? 0.55 : 0.35)))
+                        .font(.subheadline.weight(isSelected ? .semibold : .medium))
+                        .foregroundStyle(isSelected ? Color.ink : Color.cream)
+                        .padding(.horizontal, 18).padding(.vertical, 8)
+                        .background(Capsule().fill(isSelected ? Color.accent : Color.bark))
+                        .padding(.vertical, 4).contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("lens.\(option.kind.rawValue)")
                 .accessibilityAddTraits(isSelected ? .isSelected : [])

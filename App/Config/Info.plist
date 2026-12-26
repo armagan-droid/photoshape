@@ -29,6 +29,11 @@
 	<!-- Only Apple's standard encryption (HTTPS for StoreKit); no export compliance question per build. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Spec 08 Hikâye 5: the title font (SIL OFL). -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>Fraunces-Black.ttf</string>
+	</array>
 	<key>PhotoshapeAppGroup</key>
 	<string>$(APP_GROUP)</string>
 	<key>PhotoshapePrivacyPolicyURL</key>

@@ -14,12 +14,12 @@ struct PaywallView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Image(systemName: "photo.stack").font(.system(size: 44)).foregroundStyle(Color.accent)
-                    Text("paywall.title").font(.title2.bold())
-                    Text("paywall.body").foregroundStyle(.secondary)
+                    StripeBand().clipShape(Capsule()).frame(width: 120)
+                    Text("paywall.title").displayFont(.title)
+                    Text("paywall.body").foregroundStyle(Color.inkSoft)
                     if let next = store.nextExampleSlot {
                         (Text("paywall.nextSlot") + Text(" ") + Text(next, style: .relative))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Color.inkSoft)
                             .accessibilityIdentifier("paywall.nextSlot")
                     }
                     Label("paywall.noSubscription", systemImage: "checkmark.seal")
@@ -39,12 +39,12 @@ struct PaywallView: View {
                         }
                     }
                     if store.isPending {
-                        Text("paywall.pending").font(.footnote).foregroundStyle(.orange)
+                        Text("paywall.pending").font(.footnote).foregroundStyle(Color.rust)
                     }
 
                     Button("paywall.restore") { Task { await store.restore(); if store.access.isPremium { dismiss() } } }
                         .accessibilityIdentifier("paywall.restore")
-                    Text("paywall.renewalTerms").font(.caption).foregroundStyle(.secondary)
+                    Text("paywall.renewalTerms").font(.caption).foregroundStyle(Color.inkSoft)
                     HStack(spacing: 16) {
                         Link("paywall.terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                         if let privacy = Self.privacyURL { Link("paywall.privacy", destination: privacy) }
@@ -53,11 +53,12 @@ struct PaywallView: View {
                 }
                 .padding(24)
             }
+            .background(Color.cream.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() }.accessibilityIdentifier("paywall.close") }
             }
         }
-        .preferredColorScheme(.dark)
+        .paperScreen()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("paywall")
         .onChange(of: store.access.isPremium) { _, premium in if premium { dismiss() } }
@@ -81,14 +82,14 @@ private struct ProductButton: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(product.id == ProductID.lifetime ? "paywall.lifetime" : "paywall.yearly").font(.headline)
                     Text(product.id == ProductID.lifetime ? "paywall.lifetime.detail" : "paywall.yearly.detail")
-                        .font(.caption).foregroundStyle(.black.opacity(0.6))
+                        .font(.caption).foregroundStyle(Color.inkSoft)
                 }
                 Spacer()
                 Text(product.displayPrice).font(.headline.monospacedDigit())
             }
             .padding(14)
-            .background(product.id == ProductID.lifetime ? Color.accent : Color.white, in: RoundedRectangle(cornerRadius: 12))
-            .foregroundStyle(.black)
+            .background(product.id == ProductID.lifetime ? Color.accent : Color.print, in: RoundedRectangle(cornerRadius: 14))
+            .foregroundStyle(Color.ink)
         }
         .disabled(isBusy)
         .accessibilityIdentifier("paywall.product.\(product.id == ProductID.lifetime ? "lifetime" : "yearly")")

@@ -28,7 +28,7 @@ struct ReviewView: View {
                 if hint.isVisible {
                     Text("review.revertHint")
                         .font(.footnote)
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(Color.cream.opacity(0.75))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
                         .padding(.top, 12)
@@ -46,23 +46,21 @@ struct ReviewView: View {
                 ShareLink(item: capture.shareURL,
                           preview: SharePreview(Text("share.previewTitle"), image: Image(uiImage: capture.thumbnail))) {
                     Label("share.button", systemImage: "square.and.arrow.up")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.white, in: Capsule())
-                        .foregroundStyle(.black)
+                        .mainButton(onDark: true)
                 }
                 .accessibilityIdentifier("share")
                 .padding(.horizontal, 32)
                 .padding(.bottom, 12)
             }
-            .background(Color.black.ignoresSafeArea())
+            .background(Color.night.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("common.close") { dismiss() }.accessibilityIdentifier("close")
                 }
             }
         }
+        .tint(Color.accent)
+        .fontDesign(.rounded)
         .preferredColorScheme(.dark)
         .confirmationDialog("share.instagram", isPresented: $choosingInstagram, titleVisibility: .hidden) {
             Button("share.instagram.post") { Task { await share { await InstagramShare.sharePost(assetID: capture.assetID) } } }
@@ -92,7 +90,7 @@ extension ReviewView {
             if let match = capture.match, match.overall > 0 {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("match.percent \(Int((match.overall * 100).rounded()))")
-                        .font(.display(.largeTitle))
+                        .displayFont(.largeTitle).foregroundStyle(Color.cream)
                         .accessibilityIdentifier("reviewMatch")
                     FlowNotes(keys: match.notes)
                 }
@@ -106,18 +104,23 @@ extension ReviewView {
             Image(uiImage: image).resizable().aspectRatio(4.0 / 5.0, contentMode: .fill)
                 .frame(maxWidth: .infinity)
                 .aspectRatio(4.0 / 5.0, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(highlighted ? Color.accent : .clear, lineWidth: 2))
+                .clipped()
+                .overlay { panelEdge(highlighted) }
             Text(label).font(.footnote.weight(highlighted ? .semibold : .regular))
-                .foregroundStyle(highlighted ? Color.accent : .secondary)
+                .foregroundStyle(highlighted ? Color.accent : Color.cream.opacity(0.75))
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// The user's photo is marked with the accent, on its edge so its size stays the example's.
+    private func panelEdge(_ highlighted: Bool) -> some View {
+        Rectangle().strokeBorder(highlighted ? Color.accent : Color.print, lineWidth: 3)
     }
 
     var alternatives: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
-                Text("review.otherFrames.hint").font(.footnote).foregroundStyle(.secondary)
+                Text("review.otherFrames.hint").font(.footnote).foregroundStyle(Color.inkSoft)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 10) {
                     ForEach(Array(capture.alternativeThumbnails.enumerated()), id: \.offset) { index, image in
                         Button {
@@ -125,7 +128,7 @@ extension ReviewView {
                             chooseAlternative(index)
                         } label: {
                             Image(uiImage: image).resizable().aspectRatio(4.0 / 5.0, contentMode: .fill)
-                                .frame(height: 150).clipShape(RoundedRectangle(cornerRadius: 8))
+                                .frame(height: 150).clipped().printed(edge: 5, bottom: 14)
                         }
                         .accessibilityIdentifier("otherFrame")
                     }
@@ -133,12 +136,13 @@ extension ReviewView {
                 Spacer()
             }
             .padding(20)
+            .background(Color.cream.ignoresSafeArea())
             .navigationTitle(Text("review.otherFrames"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("common.close") { showingAlternatives = false } } }
         }
         .presentationDetents([.medium])
-        .preferredColorScheme(.dark)
+        .paperScreen()
     }
 
     /// Two taps to Instagram's post screen (spec 07 SC-001): this button, then "Post".
@@ -184,11 +188,11 @@ struct RevertHint {
 struct PermissionDeniedView: View {
     var body: some View {
         VStack(spacing: 18) {
-            Image(systemName: "camera.fill").font(.system(size: 44)).foregroundStyle(.white.opacity(0.8))
-            Text("camera.denied.title").font(.title3.bold()).foregroundStyle(.white)
-            Text("camera.denied.body").multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.8))
+            Image(systemName: "camera.fill").font(.system(size: 44)).foregroundStyle(Color.accent)
+            Text("camera.denied.title").displayFont(.title2).foregroundStyle(Color.cream)
+            Text("camera.denied.body").multilineTextAlignment(.center).foregroundStyle(Color.cream.opacity(0.85))
             Button("common.openSettings", action: openSettings)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).foregroundStyle(Color.ink)
                 .accessibilityIdentifier("openSettings")
         }
         .padding(32)
@@ -212,9 +216,9 @@ private struct FlowNotes: View {
     @ViewBuilder private var chips: some View {
         ForEach(keys, id: \.self) { key in
             Text(LocalizedStringKey(key)).font(.footnote)
-                .foregroundStyle(key.hasSuffix(".off") ? .secondary : .primary)
+                .foregroundStyle(Color.cream.opacity(key.hasSuffix(".off") ? 0.75 : 1))
                 .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(Capsule().fill(.white.opacity(0.1)))
+                .background(Capsule().fill(Color.bark))
         }
     }
 }

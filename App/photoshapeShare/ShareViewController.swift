@@ -83,7 +83,10 @@ final class ShareModel {
 
 struct ShareView: View {
     @Bindable var model: ShareModel
-    private let accent = Color(red: 1.0, green: 0.706, blue: 0.42)
+    // The app's cream paper, ink and rust (spec 08 Hikâye 5); the extension has its own copy of the three.
+    private let rust = Color(red: 0.659, green: 0.196, blue: 0.102)
+    private let ink = Color(red: 0.180, green: 0.110, blue: 0.075)
+    private let cream = Color(red: 0.965, green: 0.910, blue: 0.804)
 
     var body: some View {
         VStack(spacing: 20) {
@@ -97,11 +100,14 @@ struct ShareView: View {
                 ProgressView()
             case .ready(let image):
                 Image(uiImage: image).resizable().aspectRatio(contentMode: .fit)
-                    .frame(maxHeight: 320).clipShape(RoundedRectangle(cornerRadius: 14))
-                Text("share.ext.title").font(.system(.title2, design: .serif)).multilineTextAlignment(.center)
+                    .frame(maxHeight: 320)
+                    .padding(EdgeInsets(top: 8, leading: 8, bottom: 26, trailing: 8))
+                    .background(Color(red: 1, green: 0.98, blue: 0.941), in: RoundedRectangle(cornerRadius: 3))
+                    .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
+                Text("share.ext.title").font(.system(.title2, design: .serif).weight(.black)).multilineTextAlignment(.center)
                 Button { model.send() } label: {
                     Text("share.ext.open").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 14)
-                        .background(Color.white, in: Capsule()).foregroundStyle(.black)
+                        .background(ink, in: Capsule()).foregroundStyle(cream)
                 }
                 .accessibilityIdentifier("share.ext.open")
             case .link:
@@ -115,14 +121,16 @@ struct ShareView: View {
             Spacer(minLength: 0)
         }
         .padding(24)
-        .tint(accent)
-        .preferredColorScheme(.dark)
-        .background(Color.black.ignoresSafeArea())
+        .foregroundStyle(ink)
+        .tint(rust)
+        .fontDesign(.rounded)
+        .preferredColorScheme(.light)
+        .background(cream.ignoresSafeArea())
     }
 
     private func message(_ symbol: String, _ key: LocalizedStringKey) -> some View {
         VStack(spacing: 14) {
-            Image(systemName: symbol).font(.system(size: 40)).foregroundStyle(accent)
+            Image(systemName: symbol).font(.system(size: 40)).foregroundStyle(rust)
             Text(key).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
     }
